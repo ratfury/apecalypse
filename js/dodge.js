@@ -1,0 +1,83 @@
+"use strict";
+/* ---------- Ausweichen ---------- */
+function roofAt(px) { let y = 0; while (y < H && !solid(px, y)) y++; return y; }
+// Landeplatz auf dem Nachbardach links (-1) oder rechts (1)
+function neighbour(g, dir) {
+  const i = buildings.findIndex(b => g.x >= b.x && g.x < b.x + b.w), b = buildings[i + dir];
+  if (!b) return null;
+  const px = b.x + b.w / 2;
+  if (gorillas.some(o => o !== g && !o.dead && Math.abs(o.x - px) < 30)) return null;
+  return { x: px, y: roofAt(px) };
+}
+function jump(g, dir) {
+  if (isGuest()) return ask(dir < 0 ? "jl" : "jr", g);
+  if (state !== "play" || g.dead || g.jump || g.jumpCd > 0 || g.vy > 0) return;
+  const to = neighbour(g, dir);
+  if (!to) return;
+  g.jump = { x0: g.x, y0: g.y, x1: to.x, y1: to.y, t: 0 }; g.jumpCd = 2;
+  tone(200, 600, .2, "triangle");
+}
+function fly(g, dt) {
+  const j = g.jump, k = Math.min(1, (j.t += dt) / .55);
+  const peak = Math.max(30, Math.min(j.y0, j.y1) - 70);
+  g.x = j.x0 + (j.x1 - j.x0) * k;
+  g.y = (1 - k) * (1 - k) * j.y0 + 2 * k * (1 - k) * peak + k * k * j.y1;
+  if (k === 1) { g.jump = null; if (j.y1 >= H - 4 || j.y1 - j.y0 > 150) kill(g, true); }
+}
+function darken(px, py) {
+  share("darken", [px, py]);
+  const r = windows.find(o => o.n > 0 && Math.abs(o.x - px) < 1 && Math.abs(o.y - py) < 1);
+  if (r) { r.n--; r.alive = r.n > 0; r.panic = 2.5; }
+}
+function addPart(p) { share("addPart", [p]); parts.push({ ...p }); }
+// Einmal pro Leben: ein Mieter als Kugelfang
+function hostage(g) {
+  if (isGuest()) return ask("shield", g);
+  if (state !== "play" || g.dead || g.shieldUsed) return;
+  if (CG) { g.shieldUsed = true; g.hostage = 3; tone(300, 200, .2, "triangle", .07); say("shieldT", "shieldB", 1.5); return; }
+  const free = windows.filter(w => w.alive);
+  if (!free.length) return;
+  const w = free.reduce((a, b) => Math.hypot(a.x - g.x, a.y - g.y) < Math.hypot(b.x - g.x, b.y - g.y) ? a : b);
+  g.shieldUsed = true; g.hostage = 3;
+  darken(w.x, w.y);
+  tone(800, 1200, .3, "triangle", .07);
+  say("shieldT", "shieldB", 1.5);
+}
+function sacrifice(g) {
+  g.hostage = 0; g.shield = .8;
+  if (CG) { spray(g.x, g.y - 20, 18, "star", 160); boom(.15); say("caughtT", "caughtB"); return; }
+  civ++;
+  if (gore) { spray(g.x, g.y - 20, gore * 20, "blood", 200); if (gore === 2) spray(g.x, g.y - 20, 4, "limb", 220); }
+  boom(.15);
+  say("caughtT", "caughtB");
+}
+// Der Computer sieht eine Banane kommen und reagiert manchmal
+function aiDodge(g) {
+  for (const b of bananas) {
+    if (b.owner === g.p || b.seen) continue;
+    const s = { ...b };
+    let danger = false;
+    for (let i = 0; i < 24 && !danger; i++) { step(s, 1 / 60); danger = Math.hypot(s.x - g.x, s.y - (g.y - 18)) < 32; }
+    if (!danger) continue;
+    b.seen = true;
+    const r = Math.random();
+    const dirs = [-1, 1].filter(d => { const to = neighbour(g, d); return to && to.y < H - 4 && to.y - g.y <= 150; });
+    if (r < .15 && dirs.length) jump(g, pick(dirs));
+    else if (r < .2) hostage(g);
+  }
+}
+// Zwei Bananen, die sich in der Luft treffen, gehen beide hoch
+function fruitSalad() {
+  for (let i = 0; i < bananas.length; i++) for (let k = i + 1; k < bananas.length; k++) {
+    const a = bananas[i], b = bananas[k];
+    if (a.owner === b.owner || (a.w === 8 && b.w === 8)) continue;
+    // kleinster Abstand während des letzten Zeitschritts, damit schnelle Bananen nicht durchrutschen
+    const x0 = a.px - b.px, y0 = a.py - b.py, dx = a.x - b.x - x0, dy = a.y - b.y - y0;
+    const t = clamp(-(x0 * dx + y0 * dy) / (dx * dx + dy * dy || 1), 0, 1);
+    if (Math.hypot(x0 + dx * t, y0 + dy * t) > 18) continue;
+    bananas.splice(k, 1); bananas.splice(i, 1);
+    say("saladT", "saladB");
+    explode((a.x + b.x) / 2, (a.y + b.y) / 2, 28);
+    return;
+  }
+}

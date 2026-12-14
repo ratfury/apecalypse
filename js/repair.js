@@ -13,7 +13,7 @@ const KINDS = {
 const skill = () => ({ cap: 72 - wins * 6, n: Math.max(1, 5 - (wins >> 1)), wait: 2 + wins * 1.2, pace: 1 + wins * .25 });
 
 function snapshotCity() { pcx.clearRect(0, 0, pristine.width, pristine.height); pcx.drawImage(city, 0, 0); holes = []; crews = []; }
-function noteHole(px, py, r) { if (mode === "ai" && r >= 10) holes.push({ x: px, y: py, r, age: 0 }); }
+function noteHole(px, py, r) { if ((mode === "ai" || mode === "cpu") && r >= 10) holes.push({ x: px, y: py, r, age: 0 }); }
 // Einsturz verschiebt Haus und Ausgangsbild gleichermaßen
 function sinkPristine(x0, w, d) {
   const px0 = Math.max(0, Math.round(x0 * RES)), pw = Math.min(pristine.width - px0, Math.round(w * RES));
@@ -51,7 +51,7 @@ function mend(h) {
   tone(520, 780, .18, "triangle", .06);
 }
 function updateRepair(dt) {
-  if (mode !== "ai") return;
+  if (mode !== "ai" && mode !== "cpu") return;
   const s = skill();
   for (const h of holes) h.age += dt;
   const near = h => gorillas.some(g => !g.dead && Math.hypot(g.x - h.x, g.y - 18 - h.y) < h.r + 30);

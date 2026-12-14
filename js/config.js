@@ -17,5 +17,5 @@ const CG = !!window.CG;
 let gore = CG ? 0 : +store.get("gt-gore", 2), sound = store.get("gt-snd", "1") === "1";
 let mode = "ai", state = "menu", wind = 0, left = DURATION, windT = 0, heliT = 0, mask;
 let gorillas = [], buildings = [], windows = [], parts = [], stains = [], graves = [];
-let bananas = [], heli = null, ghost = null, msg = null, shake = 0, civ = 0, endT = 0, sunMood = 0, sunHurt = false, aiShots = 0, time = 0, blessing = 0;
+let bananas = [], heli = null, ghost = null, msg = null, shake = 0, civ = 0, endT = 0, sunMood = 0, sunHurt = false, time = 0, blessing = 0;
 const score = [0, 0], names = ["Kong", "Bruno"];

@@ -10,27 +10,28 @@ function update(dt) {
 
   if (state === "play") {
     if ((left -= dt) <= 0) { left = 0; endMatch(); }
-    if ((windT -= dt) <= 0) { windT = 12; wind = Math.round(rnd(-60, 60)); }
-    if (!heli && (heliT -= dt) <= 0) { heli = { x: -60, y: rnd(50, 130), vx: rnd(35, 60), down: false, vy: 0 }; heliT = rnd(10, 25); }
+    if ((windT -= dt) <= 0) { windT = 12; wind = Math.round(rnd(-60, 60) * (CITIES[curCity].wind ?? 1)); }
+    if (!CITIES[curCity].space && !heli && (heliT -= dt) <= 0) { heli = { x: -60, y: rnd(50, 130), vx: rnd(35, 60), down: false, vy: 0 }; heliT = rnd(10, 25); }
   }
 
   for (const g of gorillas) {
     g.throwT = Math.max(0, g.throwT - dt); g.cd = Math.max(0, g.cd - dt);
-    g.shield = Math.max(0, g.shield - dt); g.jumpCd = Math.max(0, g.jumpCd - dt); g.hostage = Math.max(0, g.hostage - dt); g.blessT = Math.max(0, (g.blessT || 0) - dt);
+    g.shield = Math.max(0, g.shield - dt); g.jumpCd = Math.max(0, g.jumpCd - dt); g.hostage = Math.max(0, g.hostage - dt); g.blessT = Math.max(0, (g.blessT || 0) - dt); g.poison = Math.max(0, (g.poison || 0) - dt);
     if (g.dead) { if (state === "play" && (g.deadT -= dt) <= 0) resurrect(g); continue; }
     if (state === "play") {
       steer(g, dt);
       if (g.burst > 0 && (g.burstT -= dt) <= 0) { g.burstT += .055; shootBullet(g); g.burst--; }
-      if (isAI(g)) aiDodge(g);
-      if (isAI(g) && !g.cd && !g.jump && g.x < W - 10 && !gorillas[0].dead && !gorillas[0].jump) { aiAim(g); fire(g); g.cd = g.cdMax = Math.max(g.cdMax, rnd(2.8, 4.2)); }
+      if (isAI(g)) { aiDodge(g); aiMove(g, dt); }
+      const foe = gorillas[1 - g.p];
+      if (isAI(g) && !g.cd && !g.jump && g.x > 10 && g.x < W - 10 && !foe.dead && !foe.jump) { aiAim(g); fire(g); g.cd = g.cdMax = Math.max(g.cd, aiPause()); }
     }
     if (g.jump) { fly(g, dt); continue; }
     if (!solid(g.x - 8, g.y + 1) && !solid(g.x, g.y + 1) && !solid(g.x + 8, g.y + 1) && g.y < H) {
-      g.vy += G * 2 * dt;
+      g.vy += G * grav() * 2 * dt;
       for (let d = g.vy * dt; d > 0 && g.y < H && !solid(g.x, g.y + 1); d--) { g.y++; g.fall++; }
     } else {
       g.vy = 0;
-      if (g.fall > 70 && !g.shield) kill(g, true);
+      if (g.fall > 70 / grav() && !g.shield) kill(g, true);
       g.fall = 0;
     }
   }
@@ -45,14 +46,16 @@ function update(dt) {
 
   for (const b of bananas) { b.px = b.x; b.py = b.y; }
   updatePending(dt);
-  if (state === "play") { updateRepair(dt); updateFlyers(dt); }
-  const spawned = [];
+  if (state === "play") { updateRepair(dt); updateFlyers(dt); updateMartians(dt); }
+  const spawned = [], flying = bananas;
   bananas = bananas.filter(b => {
     for (let i = 0; i < 5; i++) {
       step(b, dt / 5);
+      trackShot(b);
       b.rot += dt / 5 * 12;
-      if (Math.hypot(b.x - W / 2, b.y - 60) < 30 && !sunHurt) { sunHurt = true; tone(500, 90, .5, "sawtooth"); say("ouch", phase === "night" ? "moon" : "sun"); }
+      if (Math.hypot(b.x - W / 2, b.y - 60) < 30 && !sunHurt && !CITIES[curCity].space) { sunHurt = true; tone(500, 90, .5, "sawtooth"); say("ouch", phase === "night" ? "moon" : "sun"); }
       if (Math.hypot(b.x - W / 2, b.y - 60) < 90) sunMood = .4;
+      hitMartians(b);
       if (hitFlyer(b)) return false;
       if (heli && !heli.down && Math.abs(b.x - heli.x) < 30 && Math.abs(b.y - heli.y) < 16) { heli.down = true; boom(); spray(b.x, b.y, 30, "fire"); return false; }
       const g = gorillas.find(g => !g.shield && hits(g, b.x, b.y) && (g.p !== b.owner || b.age > .35));
@@ -70,6 +73,7 @@ function update(dt) {
     }
     return true;
   });
+  for (const b of flying) if (!bananas.includes(b)) noteShot(b);
   bananas.push(...spawned);
   fruitSalad();
 
@@ -81,7 +85,7 @@ function update(dt) {
 // Springer fallen vor der Fassade bis auf die Straße
 function moveJumper(p, dt) {
   if (p.running) { p.x += p.vx * dt; return; }
-  p.vy += G * 1.2 * dt;
+  p.vy += G * grav() * 1.2 * dt;
   if (p.style === "brolly" && p.vy > 42) { p.vy = 42; p.vx += wind * .4 * dt; }
   p.x += p.vx * dt; p.y += p.vy * dt;
   if (p.y < H - 9) return;
@@ -97,7 +101,7 @@ function updateParts(dt) {
     p.life -= dt;
     if (p.kind === "jumper") { moveJumper(p, dt); continue; }
     if (p.rest) continue;
-    p.vy += (p.kind === "flash" ? 0 : p.kind === "smoke" ? -22 : p.kind === "fire" ? 60 : G * 1.6) * dt;
+    p.vy += (p.kind === "flash" ? 0 : p.kind === "smoke" ? -22 : p.kind === "fire" ? 60 : G * grav() * 1.6) * dt;
     const nx = p.x + p.vx * dt, ny = p.y + p.vy * dt;
     if (p.kind !== "flash" && p.kind !== "fire" && p.kind !== "smoke" && p.kind !== "star" && p.vy > 0 && solid(nx, ny)) {
       if (p.kind === "blood") { stains.push({ x: nx, y: ny, r: p.size }); p.life = 0; }

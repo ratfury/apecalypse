@@ -13,7 +13,7 @@ const sdkReady = !(CG && window.CrazyGames) ? Promise.resolve() : (async () => {
   } catch { /* ohne SDK läuft das Spiel normal */ }
 })();
 function reportPlaying() {
-  const p = state === "play";
+  const p = state === "play" && !attract && !paused; // die Vorführung zählt nicht als Spielen
   if (!sdk || p === sdkPlaying) return;
   sdkPlaying = p;
   try { p ? sdk.game.gameplayStart() : sdk.game.gameplayStop(); } catch {}

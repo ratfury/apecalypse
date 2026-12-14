@@ -5,7 +5,6 @@ addEventListener("load", async () => {
   try { code = sdk?.game.getInviteParam("room") || code; sdk?.game.addJoinRoomListener(p => p?.room && joinRoom(p.room)); } catch {}
   if (code) joinRoom(code);
   else if (sdk?.game.isInstantMultiplayer) hostRoom();
-  else restart(); // ohne Menü sofort gegen den Computer
 });
 // Browser starten Ton erst nach der ersten Eingabe
 for (const ev of ["pointerdown", "keydown"]) addEventListener(ev, () => { try { ac ||= new AudioContext(); ac.resume(); } catch {} }, { once: true });

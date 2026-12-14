@@ -9,7 +9,7 @@ function refreshMask(x0 = 0, y0 = 0, w = CW, h = H) {
 }
 const solid = (px, py) => px >= 0 && px < CW && py >= 0 && py < H && mask[(py | 0) * CW + (px | 0)] > 10;
 // Abstand eines Punktes zum Zimmer
-const roomDist = (r, px, py) => Math.hypot(Math.max(0, Math.abs(r.x - px) - r.w / 2), Math.max(0, Math.abs(r.y - py) - r.h / 2));
+const roomDist = (r, px, py) => Math.hypot(Math.max(0, Math.abs(r.x - px) - r.w * (r.big ? .2 : .5)), Math.max(0, Math.abs(r.y - py) - r.h * (r.big ? .3 : .5)));
 function crater(px, py, r) {
   share("crater", [px, py, r]);
   noteHole(px, py, r);
@@ -27,7 +27,7 @@ function crater(px, py, r) {
   // getroffene Zimmer sind leer, die Nachbarn geraten in Panik (läuft so auch beim Online-Gast)
   for (const o of windows) {
     const d = roomDist(o, px, py);
-    if (d < r * .75) { o.n = 0; o.alive = false; }
-    else if (d < r + 75 && o.n > 0) o.panic = 2.5;
+    if (d < r * .75 && !o.court) { o.n = 0; o.alive = false; }
+    else if (d < r + 75 && o.n > 0) o.panic = 2.5; // der Burghof leert sich nie, er gerät nur in Aufruhr
   }
 }

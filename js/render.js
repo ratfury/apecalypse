@@ -32,6 +32,7 @@ class GameScene extends Phaser.Scene {
   }
 
   update(_, delta) {
+    if (paused) { reportPlaying(); return; } // das letzte Bild bleibt stehen
     this.acc += Math.min(.1, delta / 1000);
     while (this.acc >= 1 / 60) { if (state !== "menu") update(1 / 60); else time += 1 / 60; this.acc -= 1 / 60; }
     reportPlaying();

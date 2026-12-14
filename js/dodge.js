@@ -14,15 +14,16 @@ function jump(g, dir) {
   if (state !== "play" || g.dead || g.jump || g.jumpCd > 0 || g.vy > 0) return;
   const to = neighbour(g, dir);
   if (!to) return;
+  noteJump(g);
   g.jump = { x0: g.x, y0: g.y, x1: to.x, y1: to.y, t: 0 }; g.jumpCd = 2;
   tone(200, 600, .2, "triangle");
 }
 function fly(g, dt) {
-  const j = g.jump, k = Math.min(1, (j.t += dt) / .55);
-  const peak = Math.max(30, Math.min(j.y0, j.y1) - 70);
+  const j = g.jump, slow = Math.sqrt(grav()), k = Math.min(1, (j.t += dt) / (.55 / slow));
+  const peak = Math.max(30, Math.min(j.y0, j.y1) - 70 / slow);
   g.x = j.x0 + (j.x1 - j.x0) * k;
   g.y = (1 - k) * (1 - k) * j.y0 + 2 * k * (1 - k) * peak + k * k * j.y1;
-  if (k === 1) { g.jump = null; if (j.y1 >= H - 4 || j.y1 - j.y0 > 150) kill(g, true); }
+  if (k === 1) { g.jump = null; if (j.y1 >= H - 4 || j.y1 - j.y0 > maxDrop()) kill(g, true); }
 }
 function darken(px, py) {
   share("darken", [px, py]);
@@ -61,9 +62,10 @@ function aiDodge(g) {
     if (!danger) continue;
     b.seen = true;
     const r = Math.random();
-    const dirs = [-1, 1].filter(d => { const to = neighbour(g, d); return to && to.y < H - 4 && to.y - g.y <= 150; });
-    if (r < .15 && dirs.length) jump(g, pick(dirs));
-    else if (r < .2) hostage(g);
+    const dirs = [-1, 1].filter(d => { const to = neighbour(g, d); return to && to.y < H - 4 && to.y - g.y <= maxDrop(); });
+    const k = aiReflex();
+    if (r < k.jump && dirs.length) jump(g, pick(dirs));
+    else if (r < k.jump + k.shield) hostage(g);
   }
 }
 // Zwei Bananen, die sich in der Luft treffen, gehen beide hoch

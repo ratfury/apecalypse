@@ -86,11 +86,11 @@ function joinRoom(code) {
 // Host → Gast: 20-mal pro Sekunde der Spielstand plus alles, was dazwischen passiert ist
 function netTick() {
   if (!shareOn || ++netN % 3) return;
-  send({ ev: outbox, s: { gorillas, bananas, heli, flyers, ghost, graves, wind, left, score, civ, shake, sunHurt, sunMood, state, endT } });
+  send({ ev: outbox, s: { martians, slime, gorillas, bananas, heli, flyers, ghost, graves, wind, left, score, civ, shake, sunHurt, sunMood, state, endT } });
   outbox = [];
 }
 const REPLAY = {
-  tone, boom, say, crater, darken, crumble, addPart: p => { if (gore || p.kind === "tenant" || p.kind === "jumper") parts.push({ ...p }); },
+  tone, boom, say, crater, darken, crumble, addPart: p => { if (gore || p.kind === "tenant" || p.kind === "jumper" || p.kind === "wilt") parts.push({ ...p }); },
   spray: (px, py, n, kind, spd) => { if (gore || (kind !== "blood" && kind !== "limb")) spray(px, py, n, kind, spd); },
   city: (seed, ci) => buildCity(seed, CITIES[ci] ? ci : 0),
   collapse,
@@ -102,7 +102,7 @@ function guestData(d) {
   for (const [name, args] of d.ev) if (Object.hasOwn(REPLAY, name)) REPLAY[name](...args);
   const aim = gorillas[1] && state === "play" ? { angle: gorillas[1].angle, power: gorillas[1].power, weapon: gorillas[1].weapon } : null;
   const n = d.s;
-  ({ gorillas, bananas, heli, flyers, ghost, graves, wind, left, civ, shake, sunHurt, sunMood, state, endT } = n);
+  ({ martians, slime, gorillas, bananas, heli, flyers, ghost, graves, wind, left, civ, shake, sunHurt, sunMood, state, endT } = n);
   score[0] = n.score[0]; score[1] = n.score[1];
   if (aim) Object.assign(gorillas[1], aim); // eigenes Zielen nicht vom Netz zurücksetzen lassen
 }

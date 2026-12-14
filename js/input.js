@@ -2,32 +2,35 @@
 /* ---------- Eingabe ---------- */
 const keys = new Set(), drags = new Map(); // je Finger ein Affe, so geht Touch auch zu zweit
 let charge = null; // linke Maustaste gehalten: Stärke steigt von 20 auf 100
-const KEYS = [{ l: "KeyA", r: "KeyD", u: "KeyW", d: "KeyS", f: ["Space"], jl: "KeyQ", jr: "KeyE", s: "KeyF", w: "KeyX" }, { l: "ArrowLeft", r: "ArrowRight", u: "ArrowUp", d: "ArrowDown", f: ["Enter", "NumpadEnter"], jl: "Comma", jr: "Period", s: "Slash", w: "KeyM" }];
-// allein: WASD bewegt, Pfeiltasten zielen, Leertaste wirft. Zu zweit teilt man sich die Tastatur wie in KEYS.
-const SOLO = { l: "ArrowLeft", r: "ArrowRight", u: "ArrowUp", d: "ArrowDown", f: ["Space", "Enter", "NumpadEnter"], jl: "KeyA", jr: "KeyD", s: "KeyF", w: "KeyX" };
+// u/d Winkel, jl/jr Sprung, f halten lädt die Stärke, loslassen wirft
+const KEYS = [{ u: ["KeyW"], d: ["KeyS"], f: ["Space"], jl: ["KeyA"], jr: ["KeyD"], s: ["KeyF"], w: ["KeyX"] },
+  { u: ["ArrowUp"], d: ["ArrowDown"], f: ["Enter", "NumpadEnter"], jl: ["ArrowLeft"], jr: ["ArrowRight"], s: ["Slash"], w: ["KeyM"] }];
+// allein: Pfeiltasten oder WASD. Zu zweit teilt man sich die Tastatur wie in KEYS.
+const SOLO = { u: ["ArrowUp", "KeyW"], d: ["ArrowDown", "KeyS"], f: ["Space", "Enter", "NumpadEnter"], jl: ["ArrowLeft", "KeyA"], jr: ["ArrowRight", "KeyD"], s: ["KeyF"], w: ["KeyX"] };
 const keysOf = g => mode === "2p" ? [KEYS[g.p]] : !isLocal(g) ? [] : [SOLO];
+const down = list => list.some(c => keys.has(c));
+const keyCharges = new Map(); // je Affe die laufende Ladung von Taste oder Wurfknopf
 function steer(g, dt) {
-  if (charge?.p === g.p) {
-    g.power = Math.min(100, 20 + (charge.t += dt) * 60); // bleibt oben stehen
-  }
+  if (charge?.p === g.p) g.power = Math.min(100, 20 + (charge.t += dt) * 60); // bleibt oben stehen
+  const c = keyCharges.get(g.p);
+  if (c) g.power = Math.min(100, 20 + (c.t += dt) * 60);
   for (const k of keysOf(g)) {
-    // links/rechts kippt den Zeiger immer in Pfeilrichtung, auch für den rechten Affen
-    g.angle = clamp(g.angle + (keys.has(k.l) - keys.has(k.r)) * (g.p ? -1 : 1) * 50 * dt, 0, 180);
-    g.power = clamp(g.power + (keys.has(k.u) - keys.has(k.d)) * 40 * dt, 1, 100);
-    if (k.f.some(f => keys.has(f))) fire(g);
-    if (keys.has(k.jl)) jump(g, -1);
-    if (keys.has(k.jr)) jump(g, 1);
-    if (keys.has(k.s)) hostage(g);
+    g.angle = clamp(g.angle + (down(k.u) - down(k.d)) * 50 * dt, 0, 180);
+    if (down(k.jl)) jump(g, -1);
+    if (down(k.jr)) jump(g, 1);
+    if (down(k.s)) hostage(g);
   }
 }
 const pos = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; };
-function aimAt(e) {
-  const d = drags.get(e.pointerId), g = gorillas[d.p], p = pos(e);
-  const dx = (p.x - d.x) * (d.p ? -1 : 1), dy = d.y - p.y, len = Math.hypot(dx, dy);
-  if (len < 8) return false;
-  g.angle = clamp(Math.atan2(dy, dx) * 180 / Math.PI, 0, 180);
-  g.power = clamp(len / 2.2, 1, 100);
-  return true;
+const PULL = 14, FULL = 180; // ab hier zählt das Ziehen; volle Kraft nach 180 Bildpunkten
+// Geworfen wird entgegen der Zugrichtung, wie bei einer Schleuder
+function slingAim(d, p) {
+  const g = gorillas[d.p], dx = p.x - d.x, dy = p.y - d.y, len = Math.hypot(dx, dy);
+  d.dx = dx; d.dy = dy; d.armed = len >= PULL;
+  if (!d.armed) return;
+  d.pulled = true;
+  g.angle = clamp(Math.atan2(dy, -dx * (g.p ? -1 : 1)) * 180 / Math.PI, 0, 180);
+  g.power = clamp(len / FULL * 100, 1, 100);
 }
 // Die Maus zielt: Winkel = Richtung vom Affen zum Zeiger. Zu zweit zählt die Bildhälfte.
 const mousePlayer = s => mode === "online" ? me : mode === "2p" && s.x > W / 2 ? 1 : 0;
@@ -49,6 +52,7 @@ cv.addEventListener("pointerdown", e => {
     const from = g.p ? W - 246 : 8;
     if (s.x >= from && s.x < from + 238) { cycleWeapon(g, s.x < from + 119 ? -1 : 1); return; }
   }
+  if (!isLocal(gorillas[mousePlayer(s)])) return; // beim Zuschauen steuert niemand
   if (e.pointerType === "mouse") {
     const g = gorillas[mousePlayer(s)];
     if (e.button === 2) { // Rechtsklick: eigener Affe = Schild, daneben = Sprung
@@ -61,8 +65,8 @@ cv.addEventListener("pointerdown", e => {
 });
 cv.addEventListener("pointermove", e => {
   if (state !== "play") return;
-  if (e.pointerType === "mouse") { const s = pos(e), g = gorillas[charge ? charge.p : mousePlayer(s)]; if (g) mouseAim(g, s); }
-  else if (drags.has(e.pointerId)) aimAt(e);
+  if (e.pointerType === "mouse") { const s = pos(e), g = gorillas[charge ? charge.p : mousePlayer(s)]; if (g && isLocal(g)) mouseAim(g, s); }
+  else if (drags.has(e.pointerId)) slingAim(drags.get(e.pointerId), pos(e));
 });
 cv.addEventListener("pointerup", e => {
   if (e.pointerType === "mouse" && e.button === 0 && charge) {
@@ -73,22 +77,33 @@ cv.addEventListener("pointerup", e => {
   } const d = drags.get(e.pointerId);
   drags.delete(e.pointerId);
   if (!d || state !== "play") return;
-  const g = gorillas[d.p], p = pos(e), len = Math.hypot(p.x - d.x, p.y - d.y);
-  if (len >= 8) { drags.set(e.pointerId, d); aimAt(e); drags.delete(e.pointerId); fire(g); }
-  else if (Math.abs(p.x - g.x) < 28 && Math.abs(p.y - (g.y - 20)) < 32) hostage(g);
-  else if (Math.abs(p.x - g.x) < 170) jump(g, Math.sign(p.x - g.x));
+  const g = gorillas[d.p], p = pos(e);
+  slingAim(d, p);
+  if (d.armed) fire(g);
+  else if (!d.pulled && Math.abs(p.x - g.x) < 30 && Math.abs(p.y - (g.y - 20)) < 34) hostage(g); // Antippen: Schild; zurückgeschoben: abgebrochen
 });
 cv.addEventListener("pointercancel", e => { drags.delete(e.pointerId); charge = null; });
-addEventListener("keydown", e => {
-  if (state === "play" && !e.repeat) for (const g of gorillas) {
-    const digit = /^(?:Digit|Numpad)([0-9])$/.exec(e.code);
+function press(code, repeat) {
+  if (paused) return false;
+  if (state === "play" && !repeat) for (const g of gorillas) {
+    const digit = /^(?:Digit|Numpad)([0-9])$/.exec(code);
     if (digit && isLocal(g) && (mode !== "2p" || !g.p)) pickWeapon(g, (+digit[1] + 9) % 10);
-    if (keysOf(g).some(k => k.w === e.code)) cycleWeapon(g);
+    if (keysOf(g).some(k => k.w.includes(code))) cycleWeapon(g);
+    if (keysOf(g).some(k => k.f.includes(code))) keyCharges.set(g.p, { code, t: 0 });
   }
-  if (state !== "play" || !KEYS.some(k => [k.l, k.r, k.u, k.d, k.jl, k.jr, k.s, k.w, ...k.f].includes(e.code))) return;
-  e.preventDefault(); keys.add(e.code);
-});
-addEventListener("keyup", e => keys.delete(e.code));
+  if (state !== "play" || ![...KEYS, SOLO].some(k => Object.values(k).some(list => list.includes(code)))) return false;
+  keys.add(code);
+  return true;
+}
+function release(code) {
+  keys.delete(code);
+  for (const [p, c] of keyCharges) if (c.code === code) {
+    keyCharges.delete(p);
+    if (state === "play" && c.t > .12 && gorillas[p]) fire(gorillas[p]); // ein Antippen wirft nichts vor die eigenen Füße
+  }
+}
+addEventListener("keydown", e => { if (press(e.code, e.repeat)) e.preventDefault(); });
+addEventListener("keyup", e => release(e.code));
 // R startet jederzeit ein neues Spiel (im Menü im zuletzt gewählten Modus), aber nie online
 addEventListener("keydown", e => {
   if (e.code !== "KeyR" || e.repeat || e.ctrlKey || e.metaKey || e.altKey || e.target.tagName === "INPUT") return;
@@ -97,12 +112,13 @@ addEventListener("keydown", e => {
 function restart() {
   if (mode === "online") return;
   try { ac ||= new AudioContext(); ac.resume(); } catch {}
-  keys.clear(); drags.clear(); charge = null;
+  keys.clear(); drags.clear(); keyCharges.clear(); charge = null;
   $("menu").hidden = true; $("lobby").hidden = true;
+  if (mode === "ai" && pendingScene) { const s = pendingScene; pendingScene = null; return playScene(s, restart); }
   names[0] = "Kong"; names[1] = "Bruno";
   newMatch();
 }
-addEventListener("blur", () => { keys.clear(); charge = null; });
+addEventListener("blur", () => { keys.clear(); keyCharges.clear(); charge = null; });
 let status = null, copyKey = "copy";
 function labels() {
   document.documentElement.lang = lang === "zh" ? "zh-Hans" : lang;
@@ -118,10 +134,9 @@ function labels() {
 $("lang").onclick = () => { lang = LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length]; store.set("gt-lang", lang); labels(); $("lang").blur(); };
 $("gore").onclick = () => { gore = (gore + 1) % 3; store.set("gt-gore", gore); if (!gore) { stains = []; parts = []; } labels(); $("gore").blur(); };
 $("snd").onclick = () => { sound = !sound; store.set("gt-snd", sound ? "1" : "0"); labels(); $("snd").blur(); };
-function showMenu() { leaveOnline(); if (mode === "online") mode = "ai"; state = "menu"; msg = null; keys.clear(); drags.clear(); charge = null; $("menu").hidden = false; }
+function showMenu() { cancelScene(); leaveOnline(); if (mode === "online") mode = "ai"; state = "menu"; msg = null; keys.clear(); drags.clear(); keyCharges.clear(); charge = null; $("menu").hidden = false; }
 $("home").onclick = () => { showMenu(); $("home").blur(); };
 document.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => {
   try { ac ||= new AudioContext(); ac.resume(); } catch {}
-  mode = b.dataset.mode; names[0] = "Kong"; names[1] = "Bruno";
-  $("menu").hidden = true; b.blur(); newMatch();
+  mode = b.dataset.mode; b.blur(); restart();
 });

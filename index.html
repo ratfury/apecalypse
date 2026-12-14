@@ -2,10 +2,10 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ApeCalypse</title>
 <meta name="claude:search" content="Artillerie-Spiel im Stil alter QBasic-Artillerieklassiker mit schwarzem Humor. Zwei Affen auf Hochhäusern werfen explosive Bananen, mit Wind und zerstörbarer Stadt. Gegen den Computer oder zu zweit an einem Gerät.">
-<link rel="stylesheet" href="css/style.css?v=91e94c2+lokal">
+<link rel="stylesheet" href="css/style.css?v=fb79a04">
 </head>
 <body>
 <div id="wrap">
@@ -13,7 +13,7 @@
   <div id="menu">
     <h1 data-t="title"></h1>
     <p id="sub" data-t="sub"></p>
-    <div><button data-mode="ai" data-t="ai"></button> <button data-mode="2p" data-t="two"></button> <button id="online" data-t="online"></button></div>
+    <div><button data-mode="ai" data-t="ai"></button> <button data-mode="cpu" data-t="cvc"></button> <button data-mode="2p" data-t="two"></button> <button id="online" data-t="online"></button></div>
     <p id="prog"></p>
     <p style="opacity:.8;font-size:clamp(9px,1.25vw,14px)" data-t="help"></p>
   </div>
@@ -28,30 +28,42 @@
 <div id="bar">
   <button id="gore"></button>
   <button id="snd"></button>
+  <button id="pause" hidden></button>
   <button id="home" data-t="menu"></button>
   <button id="lang"></button>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js" defer></script>
-<script src="vendor/phaser.min.js?v=91e94c2+lokal"></script>
-<script src="js/config.js?v=91e94c2+lokal"></script>
-<script src="js/i18n.js?v=91e94c2+lokal"></script>
-<script src="js/cities.js?v=91e94c2+lokal"></script>
-<script src="js/platform.js?v=91e94c2+lokal"></script>
-<script src="js/city.js?v=91e94c2+lokal"></script>
-<script src="js/residents.js?v=91e94c2+lokal"></script>
-<script src="js/terrain.js?v=91e94c2+lokal"></script>
-<script src="js/match.js?v=91e94c2+lokal"></script>
-<script src="js/weapons.js?v=91e94c2+lokal"></script>
-<script src="js/progress.js?v=91e94c2+lokal"></script>
-<script src="js/repair.js?v=91e94c2+lokal"></script>
-<script src="js/flyers.js?v=91e94c2+lokal"></script>
-<script src="js/dodge.js?v=91e94c2+lokal"></script>
-<script src="js/combat.js?v=91e94c2+lokal"></script>
-<script src="js/update.js?v=91e94c2+lokal"></script>
-<script src="js/draw.js?v=91e94c2+lokal"></script>
-<script src="js/input.js?v=91e94c2+lokal"></script>
-<script src="js/online.js?v=91e94c2+lokal"></script>
-<script src="js/render.js?v=91e94c2+lokal"></script>
-<script src="js/main.js?v=91e94c2+lokal"></script>
+<script src="vendor/phaser.min.js?v=fb79a04"></script>
+<script src="js/config.js?v=fb79a04"></script>
+<script src="js/i18n.js?v=fb79a04"></script>
+<script src="js/cities.js?v=fb79a04"></script>
+<script src="js/platform.js?v=fb79a04"></script>
+<script src="js/city.js?v=fb79a04"></script>
+<script src="js/residents.js?v=fb79a04"></script>
+<script src="js/halls.js?v=fb79a04"></script>
+<script src="js/modules.js?v=fb79a04"></script>
+<script src="js/castle.js?v=fb79a04"></script>
+<script src="js/foundry.js?v=fb79a04"></script>
+<script src="js/martians.js?v=fb79a04"></script>
+<script src="js/quips.js?v=fb79a04"></script>
+<script src="js/terrain.js?v=fb79a04"></script>
+<script src="js/match.js?v=fb79a04"></script>
+<script src="js/weapons.js?v=fb79a04"></script>
+<script src="js/progress.js?v=fb79a04"></script>
+<script src="js/repair.js?v=fb79a04"></script>
+<script src="js/flyers.js?v=fb79a04"></script>
+<script src="js/dodge.js?v=fb79a04"></script>
+<script src="js/combat.js?v=fb79a04"></script>
+<script src="js/ai.js?v=fb79a04"></script>
+<script src="js/update.js?v=fb79a04"></script>
+<script src="js/draw.js?v=fb79a04"></script>
+<script src="js/input.js?v=fb79a04"></script>
+<script src="js/touch.js?v=fb79a04"></script>
+<script src="js/pause.js?v=fb79a04"></script>
+<script src="js/online.js?v=fb79a04"></script>
+<script src="js/attract.js?v=fb79a04"></script>
+<script src="js/scenes.js?v=fb79a04"></script>
+<script src="js/render.js?v=fb79a04"></script>
+<script src="js/main.js?v=fb79a04"></script>
 </body>
 </html>

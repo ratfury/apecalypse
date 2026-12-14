@@ -10,7 +10,7 @@ function spawnFlyer() {
 }
 function updateFlyers(dt) {
   if (isGuest()) return;
-  if ((flyT -= dt) <= 0) { flyT = rnd(9, 22); if (flyers.length < 2) spawnFlyer(); }
+  if ((flyT -= dt) <= 0 && !CITIES[curCity].space) { flyT = rnd(9, 22); if (flyers.length < 2) spawnFlyer(); }
   flyers = flyers.filter(f => {
     f.age = (f.age || 0) + dt;
     if (!f.down) {

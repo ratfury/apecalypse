@@ -5,10 +5,12 @@ const dot = (c, px, py, r, color) => { c.fillStyle = color; c.beginPath(); c.arc
 function stroke(c, pts, color, w) { c.strokeStyle = color; c.lineWidth = w; c.lineCap = "round"; c.lineJoin = "round"; c.beginPath(); pts.forEach(([a, b], i) => i ? c.lineTo(a, b) : c.moveTo(a, b)); c.stroke(); }
 // Möbel und Tapete sind fest ins Haus gemalt, die Menschen bewegen sich darüber
 function paintRoom(r) {
+  if (r.alien) return paintForge(r);
+  if (r.big) return paintHall(r);
   const c = cx, w = r.w / ZOOM, h = r.h / ZOOM;
   c.save(); c.translate(r.x - r.w / 2, r.y - r.h / 2); c.scale(ZOOM, ZOOM);
   box(c, -1.5, -1.5, w + 3, h + 3, "#211a22");
-  const wall = { sleep: "#3d4670", eat: "#e8c58a", love: "#a8506a", study: "#8fb3a0", tv: "#4a4060", empty: "#1b1830", surgery: "#8cc9c0", blood: "#e6eff3", ward: "#dbe6ec", waiting: "#c9d9e8", revive: "#eadede", fashion: "#f0e2d2", escalator: "#ece4cc", perfume: "#f6dde9", food: "#f7ebcb", sale: "#f9e2d6", fitting: "#e3d6ea", fire: "#d9b88e", tree: "#e6d2b0" }[r.type];
+  const wall = { sleep: "#3d4670", eat: "#e8c58a", love: "#a8506a", study: "#8fb3a0", tv: "#4a4060", empty: "#1b1830", surgery: "#8cc9c0", blood: "#e6eff3", ward: "#dbe6ec", waiting: "#c9d9e8", revive: "#eadede", fashion: "#f0e2d2", escalator: "#ece4cc", perfume: "#f6dde9", food: "#f7ebcb", sale: "#f9e2d6", fitting: "#e3d6ea", fire: "#d9b88e", tree: "#e6d2b0", knight: "#8a8478", tourist: "#d8c8a8", banquet: "#9a5a4a", astro: "#303a54", greenhouse: "#2e4a44" }[r.type];
   box(c, 0, 0, w, h, wall);
   for (let i = 4; i < w; i += 7) box(c, i, 0, 1.5, h - 5, "#ffffff12"); // Tapetenstreifen
   box(c, 0, h - 5, w, 5, "#6b4a32"); box(c, 0, h - 5, w, 1, "#b98a5c");  // Dielen
@@ -79,6 +81,22 @@ function paintRoom(r) {
     box(c, 3, 3, 15, h - 7, "#8a4a9a"); box(c, 3, 3, 15, 1.5, "#5a2f6a"); for (let i = 0; i < 4; i++) box(c, 5 + i * 3.4, 5, .8, h - 11, "#00000022");
     box(c, w - 14, 5, 11, h - 14, "#e8f0f4"); box(c, w - 13, 6, 9, h - 16, "#bfe0f0"); stroke(c, [[w - 13, 9], [w - 8, 6]], "#fff", .7);
     stroke(c, [[w - 20, 5], [w - 20, 9]], "#555", .6); box(c, w - 24, 9, 8, 7, "#e8b23a");
+  } else if (r.type === "knight") {
+    for (let i = 0; i < w; i += 9) box(c, i, 8 + (i % 18), 7, .6, "#0003");
+    poly2(c, [[w / 2 - 6, 4], [w / 2 + 6, 4], [w / 2 + 6, 12], [w / 2, 17], [w / 2 - 6, 12]], "#c0392b"); box(c, w / 2 - .8, 5, 1.6, 10, "#ffd23f");
+  } else if (r.type === "tourist") {
+    box(c, w / 2 - 8, 5, 16, 11, "#caa04a"); box(c, w / 2 - 7, 6, 14, 9, "#bfe3f5"); poly2(c, [[w / 2 - 5, 15], [w / 2, 8], [w / 2 + 5, 15]], "#eef0f4");
+    stroke(c, [[2, h - 12], [w - 2, h - 12]], "#c9a227", .8); box(c, 2, h - 13, 1.4, 8, "#c9a227"); box(c, w - 3.4, h - 13, 1.4, 8, "#c9a227");
+  } else if (r.type === "banquet") {
+    box(c, 5, h - 13, w - 10, 2.5, "#8a5a36"); box(c, 8, h - 11, 2, 6, "#5e3c24"); box(c, w - 10, h - 11, 2, 6, "#5e3c24");
+    dot(c, w / 2, h - 15, 3.5, "#c87a3a"); dot(c, w / 2 - 8, h - 14.5, 1.6, "#e04a4a"); dot(c, w / 2 + 8, h - 14.5, 1.6, "#ffd23f");
+    stroke(c, [[5, 3], [5, 10]], "#555", .8); dot(c, 5, 11, 2, "#ffb020"); stroke(c, [[w - 5, 3], [w - 5, 10]], "#555", .8); dot(c, w - 5, 11, 2, "#ffb020");
+  } else if (r.type === "astro") {
+    dot(c, 9, 11, 6.5, "#0a0c18"); dot(c, 9, 11, 5, "#141a38"); dot(c, 7, 9, 1, "#fff"); dot(c, 11, 13, 1.6, "#2a78d0");
+    box(c, w - 15, h - 16, 13, 11, "#4a5470"); for (let i = 0; i < 6; i++) dot(c, w - 12 + (i % 3) * 4, h - 13 + (i / 3 | 0) * 4, 1, ["#35d46a", "#ff4a4a", "#ffd23f"][i % 3]);
+  } else if (r.type === "greenhouse") {
+    box(c, 2, 3, w - 4, 2, "#c86ad8"); c.fillStyle = "#c86ad822"; c.fillRect(2, 5, w - 4, h - 16);
+    box(c, 3, h - 11, w - 6, 6, "#6a4a30"); for (let px = 6; px < w - 5; px += 6) { stroke(c, [[px, h - 11], [px, h - 16 - (px % 5)]], "#4aba5a", 1.2); dot(c, px, h - 17 - (px % 5), 2.2, "#3da84a"); if (px % 12 === 6) dot(c, px + 1.5, h - 14, 1.4, "#e04a4a"); }
   } else if (r.type === "fire") {
     box(c, 3, h - 21, 17, 17, "#6a5a52"); box(c, 5, h - 15, 13, 11, "#1c1412"); box(c, 2, h - 22.5, 19, 2, "#4a3c36");
     box(c, 6, h - 12, 3, 8, "#4a2f20"); box(c, 13, h - 12, 3, 8, "#4a2f20");
@@ -102,8 +120,12 @@ const HAIR = ["#2b1a10", "#8a4b1f", "#e0b84a", "#1a1a1a", "#b23a2a", "#9a9aa2"],
 function head(c, px, py, i) { dot(c, px, py - 1.4, 3.6, HAIR[i % HAIR.length]); dot(c, px, py, 3.1, "#eebd96"); dot(c, px - 1.1, py - .3, .55, "#222"); dot(c, px + 1.1, py - .3, .55, "#222"); }
 function heart(c, px, py, z, color) { c.fillStyle = color; c.beginPath(); c.moveTo(px, py + 2 * z); c.bezierCurveTo(px - 4 * z, py - z, px - z, py - 3.5 * z, px, py - z); c.bezierCurveTo(px + z, py - 3.5 * z, px + 4 * z, py - z, px, py + 2 * z); c.fill(); }
 function drawResidents(c, r) {
+  if (r.alien) return drawForge(c, r);
+  if (r.big) return drawHall(c, r);
   const w = r.w / ZOOM, h = r.h / ZOOM, t = time + r.seed, k = r.seed * 7 | 0;
-  c.save(); c.translate(r.x - r.w / 2, r.y - r.h / 2); c.scale(ZOOM, ZOOM);
+  c.save();
+  if (r.round || r.arch) { c.beginPath(); c.roundRect(r.x - r.w / 2, r.y - r.h / 2, r.w, r.h, r.arch || r.h / 2); c.clip(); }
+  c.translate(r.x - r.w / 2, r.y - r.h / 2); c.scale(ZOOM, ZOOM);
   if (r.flip) { c.translate(w, 0); c.scale(-1, 1); }
   const shirt = i => SHIRT[(k + i) % SHIRT.length], skin = "#eebd96";
   const standing = (px, i, wave) => {
@@ -270,6 +292,38 @@ function drawResidents(c, r) {
     const kx = w - 10; stroke(c, [[kx - 1, h - 5], [kx, h - 8], [kx + 1, h - 5]], "#2d3550", 1.8); stroke(c, [[kx, h - 8], [kx, h - 12]], shirt(3), 3.6); head(c, kx, h - 15, k + 3);
     stroke(c, [[kx, h - 11], [kx - 3, h - 9.5], [kx - 4.5, h - 8]], skin, 1.2); if (mum > .7) { c.fillStyle = "#c0392b"; c.font = "bold 5px monospace"; c.fillText("Oh!", kx - 6, h - 20); }
   }
+  else if (r.type === "knight") {
+    const clash = Math.sin(t * 4);
+    for (const [px, d, col] of [[w / 2 - 10, 1, "#c9d0da"], [w / 2 + 10, -1, "#8a94a8"]]) {
+      stroke(c, [[px - 3, h - 5], [px, h - 11], [px + 3, h - 5]], col, 2.4); stroke(c, [[px, h - 11], [px, h - 18]], col, 5); dot(c, px, h - 22, 3.6, col); box(c, px - 2.6, h - 22.6, 5.2, 1.1, "#222"); stroke(c, [[px, h - 25.5], [px - d * 3, h - 29]], "#d33", 1.5);
+      stroke(c, [[px, h - 16], [px + d * 4, h - 17], [px + d * (10 + clash), h - 21 - clash * 2]], "#eef0f4", 1.1);
+    }
+    if (clash > .9) { c.fillStyle = "#ffe45c"; c.font = "bold 7px monospace"; c.textAlign = "center"; c.fillText("✦", w / 2, h - 23); }
+  } else if (r.type === "tourist") {
+    for (let i = 0; i < r.n; i++) {
+      const px = 10 + i * 17 + Math.sin(t * .6 + i * 3) * 2;
+      stroke(c, [[px - 2, h - 5], [px, h - 11], [px + 2, h - 5]], "#2d3550", 2.2); stroke(c, [[px, h - 11], [px, h - 18]], shirt(i + 2), 4.5); head(c, px, h - 22, k + i); box(c, px - 3.6, h - 26, 7.2, 1.6, "#e8e2c8");
+      stroke(c, [[px, h - 16], [px + 4, h - 19], [px + 5, h - 21]], skin, 1.3); box(c, px + 3.5, h - 23, 4, 2.8, "#222");
+      if (((t * .5 + i * .5) % 1) > .9) dot(c, px + 6, h - 22, 4, "#ffffffcc"); // Blitz
+    }
+  } else if (r.type === "banquet") {
+    for (let i = 0; i < r.n; i++) {
+      const px = 9 + i * 19, d = i ? -1 : 1, lift = Math.max(0, Math.sin(t * 2.5 + i * 2));
+      stroke(c, [[px, h - 12], [px, h - 19]], shirt(i), 4.5); head(c, px, h - 23, k + i);
+      stroke(c, [[px, h - 17], [px + d * 4, h - 16], [px + d * 6, h - 16 - lift * 8]], skin, 1.5); box(c, px + d * 5, h - 19 - lift * 8, 3, 3.5, "#c9a227");
+    }
+  } else if (r.type === "astro") {
+    const bx = w / 2 - 3 + Math.sin(t * .7) * 5, by = h - 20 + Math.sin(t * 1.1) * 4;
+    c.save(); c.translate(bx, by); c.rotate(Math.sin(t * .5) * .5);
+    stroke(c, [[0, 3], [-3, 9]], "#eef0f4", 2.6); stroke(c, [[0, 3], [4, 8]], "#eef0f4", 2.6); stroke(c, [[0, -4], [0, 3]], "#eef0f4", 6); stroke(c, [[-6, 0], [0, -3], [7, -5]], "#eef0f4", 2);
+    head(c, 0, -8, k); c.strokeStyle = "#bfe6ff"; c.lineWidth = .8; c.beginPath(); c.arc(0, -8, 5.2, 0, 7); c.stroke(); c.restore();
+    c.save(); c.translate(w - 8 + Math.sin(t) * 3, 8 + Math.cos(t * 1.3) * 2); c.rotate(t); c.strokeStyle = "#ffe135"; c.lineWidth = 1.8; c.beginPath(); c.arc(0, 0, 3, .5, 2.9); c.stroke(); c.restore();
+  } else if (r.type === "greenhouse") {
+    const px = w / 2 + Math.sin(t * .5) * 9, pour = Math.sin(t * 2) > 0;
+    stroke(c, [[px - 2, h - 9], [px, h - 14], [px + 2, h - 9]], "#2d3550", 2); stroke(c, [[px, h - 14], [px, h - 21]], "#e8eef2", 4.5); head(c, px, h - 25, k);
+    stroke(c, [[px, h - 19], [px + 6, h - 18]], skin, 1.4); box(c, px + 5, h - 20, 4, 3.5, "#8a94a8");
+    if (pour) for (let i = 0; i < 3; i++) dot(c, px + 10 + i, h - 17 + ((t * 8 + i * 3) % 5), .7, "#6ab8ff");
+  }
   c.restore();
 }
 // Backsteine für die durchscheinende Außenmauer
@@ -286,6 +340,25 @@ function drawWalls(c) {
   pattern.setTransform(new DOMMatrix().scale(1 / RES));
   for (const b of buildings) {
     const rooms = windows.filter(r => r.x >= b.x && r.x < b.x + b.w);
+    if (b.alien) continue; // das Hüttenwerk ist offen
+    if (b.modular) { // Stationsmodule: keine Mauer, nur runde Fensterrahmen
+      for (const r of rooms) {
+        c.beginPath(); c.roundRect(r.x - r.w / 2, r.y - r.h / 2, r.w, r.h, r.h / 2);
+        c.strokeStyle = "#5a6276"; c.lineWidth = 4; c.stroke(); c.strokeStyle = "#eef2f8"; c.lineWidth = 1.4; c.stroke();
+        c.strokeStyle = "#ffffff55"; c.lineWidth = 2; c.beginPath(); c.arc(r.x - r.w / 2 + r.h / 2, r.y, r.h * .34, 3.4, 4.4); c.stroke();
+      }
+      continue;
+    }
+    if (b.castle) { // Die Mauern sind schon gemalt, nur die Fensterbögen kommen davor
+      for (const r of rooms) {
+        if (r.court) continue;
+        c.beginPath(); c.roundRect(r.x - r.w / 2, r.y - r.h / 2, r.w, r.h, r.arch);
+        c.strokeStyle = "#8f887a"; c.lineWidth = 4.5; c.stroke(); c.strokeStyle = "#f6f3ea"; c.lineWidth = 2; c.stroke();
+        c.fillStyle = "#c9c4b6"; c.fillRect(r.x - r.w / 2 - 4, r.y + r.h / 2, r.w + 8, 4);
+      }
+      continue;
+    }
+    if (rooms[0]?.big) { drawArches(c, b, rooms, pattern); continue; }
     const wall = new Path2D();
     wall.rect(b.x, b.y + 4, b.w - 2, H - b.y - 4);
     for (const r of rooms) wall.rect(r.x - r.w * .31, r.y - r.h * .34, r.w * .62, r.h * .66);

@@ -13,11 +13,27 @@ const CITIES = [
   { id: "rio", base: ["#e0a060", "#d86a7a", "#6ac08a", "#e8d060", "#6a9ad8"], h: [120, 250], roof: "#fff4e0" },
   { id: "cai", base: ["#c9a46a", "#b8905a", "#d8bc88", "#a8825a", "#c98a5a"], h: [110, 220], roof: "#e8d8b0" },
   { id: "hosp", base: ["#dfe9ee", "#cfe3ea", "#e8eee8", "#d6e4f0", "#eef0f2"], h: [150, 300], roof: "#ffffff", types: ["surgery", "blood", "ward", "waiting", "revive", "ward", "waiting", "blood", "empty"] },
-  { id: "mall", base: ["#d8c8a8", "#c9b27a", "#e0d4bc", "#b8a888", "#d6c3a0"], h: [200, 340], roof: "#9a7a3a", types: ["fashion", "escalator", "perfume", "food", "sale", "fitting", "escalator", "fashion", "sale", "empty"] },
+  { id: "mall", base: ["#d8c8a8", "#c9b27a", "#e0d4bc", "#b8a888", "#d6c3a0"], h: [150, 330], bw: [180, 205], room: 96, big: true, roof: "#9a7a3a", types: ["atrium", "boutique", "foodcourt", "rush"] },
   { id: "winter", base: ["#7a8fa8", "#8a6a5a", "#6a7a90", "#9a8a78", "#5f7a7a"], h: [130, 300], roof: "#ffffff", snow: true, sky: { day: ["#9db2c6", "#e8eff4"], dusk: ["#4a5a7a", "#e8b0a0"], night: ["#0d1a30", "#3a4c6c"] }, types: ["fire", "tree", "eat", "sleep", "tv", "study", "fire", "tree", "love", "empty"] },
+  { id: "castle", base: ["#e8e6e0", "#d8d4c8", "#cfd2da", "#e0d8c8"], h: [125, 320], bw: [180, 205], room: 96, big: true, roof: "#3a5a8a", merlons: true, scene: "plane", types: ["tourney", "throne", "feast", "tour"] },
+  { id: "luna", modular: true, base: ["#aeb4c2", "#8a92a4", "#c4c8d2", "#767e90"], h: [110, 250], roof: "#dfe6ee", space: true, grav: .17, wind: 0, scene: "moon", sky: { day: ["#02010a", "#141230"], dusk: ["#02010a", "#141230"], night: ["#02010a", "#141230"] }, types: ["astro", "greenhouse", "study", "sleep", "eat", "astro", "tv", "empty"] },
+  { id: "mars", modular: true, base: ["#b8705a", "#9a5a4a", "#c88a6a", "#8a6a62"], h: [110, 260], roof: "#f0d8c8", space: true, grav: .38, wind: .4, scene: "mars", sky: { day: ["#7a3a30", "#eaa878"], dusk: ["#5a2a30", "#d88860"], night: ["#1c0c14", "#5a2a28"] }, types: ["greenhouse", "astro", "eat", "study", "greenhouse", "sleep", "tv", "empty"] },
 ];
 const CITY_FAR = { day: "#7898bf", dusk: "#6f3f6e", night: "#1a1640" };
 let curCity = 0;
+// Schwerkraft des Ortes (Erde = 1) und wie tief ein Affe schadlos springt
+const grav = () => CITIES[curCity].grav || 1;
+const maxDrop = () => 150 / grav();
+// Himmel und Horizont auf Mond und Mars: kein Sonnengesicht, keine Wolken, keine Skyline
+function drawSpace(id) {
+  const luna = id === "luna";
+  if (luna) { for (let i = 0; i < 90; i++) rect((i * 137.5) % W, (i * 71.3) % 340, 1.5, 1.5, "#fff9"); planet(W / 2 + 40, 90, 46, "#2a78d0", EARTH); }
+  else { circle(W / 2, 80, 16, "#ffe8d0"); circle(W - 180, 60, 7, "#c9cbd4"); }
+  const hill = (color, top, step) => { x.fillStyle = color; x.beginPath(); x.moveTo(0, H); for (let px = 0; px <= W + step; px += step) x.lineTo(px, top + ((px * 7 / step) % 5) * 14); x.lineTo(W, H); x.fill(); };
+  hill(luna ? "#3a3c4c" : "#8a3e2c", 330, 90); hill(luna ? "#555866" : "#a8543a", 400, 70);
+  if (!luna) drawAlienSkyline();
+  for (const [a, r] of (luna ? [[220, 46], [620, 60], [850, 34]] : [[120, 40], [300, 56]])) { x.fillStyle = luna ? "#8890a0" : "#d8a890"; x.beginPath(); x.arc(a, 420, r, Math.PI, 0); x.fill(); x.strokeStyle = "#ffffff55"; x.lineWidth = 2; x.stroke(); } // Wohnkuppeln
+}
 // Schneefall vor der Stadt: Wind schiebt die Flocken, jede fällt mit eigenem Tempo
 function drawSnow() {
   if (!CITIES[curCity].snow) return;
@@ -63,5 +79,16 @@ function drawLandmark(id, c) {
     for (const [dx, s] of [[-170, 1], [-135, 1.3], [-100, .9], [-70, 1.2], [70, 1.1], [105, 1.4], [145, 1], [180, 1.25]]) for (let k = 0; k < 3; k++) poly([[X + dx - (34 - k * 8) * s * .5, 340 - k * 26 * s], [X + dx, 300 - k * 26 * s - 18 * s], [X + dx + (34 - k * 8) * s * .5, 340 - k * 26 * s]], c);
     R(X + 36, 330, 26, 80); poly([[X + 32, 330], [X + 49, 312], [X + 66, 330]], c);
   }
+  else if (id === "castle") { for (const [a, t, w] of [[-330, 280, 240], [300, 260, 260]]) poly([[X + a - w, H], [X + a, t], [X + a + w, H]], c); }
   else if (id === "cai") { poly([[X - 100, B], [X - 34, 252], [X + 32, B]], c); poly([[X - 10, B], [X + 52, 222], [X + 114, B]], c); poly([[X + 96, B], [X + 128, 300], [X + 160, B]], c); }
+}
+// Neuschwanstein: auch in den Reisesequenzen zu sehen
+function castleShape(X, base, k = 1, color) {
+  const wall = color || "#eef0f4", roof = color || "#3a5a8a";
+  const P = (pts, c) => poly(pts.map(([a, b]) => [X + a * k, base + b * k]), c), Q = (a, b, w, h, c) => P([[a, b], [a + w, b], [a + w, b + h], [a, b + h]], c);
+  P([[-230, 40], [-150, -90], [-60, -130], [90, -120], [180, -70], [260, 40]], color || "#5a7a62"); // Felsen
+  Q(-120, -215, 90, 100, wall); P([[-124, -215], [-75, -258], [-26, -215]], roof);
+  Q(-30, -190, 130, 75, wall); P([[-34, -190], [-8, -220], [78, -220], [104, -190]], roof);
+  for (const [a, top, w] of [[-132, -262, 22], [-44, -300, 18], [96, -238, 24], [40, -268, 14]]) { Q(a, top, w, -115 - top, wall); P([[a - 4, top], [a + w / 2, top - 52], [a + w + 4, top]], roof); }
+  if (!color) for (let i = 0; i < 9; i++) { Q(-108 + i * 22, -175, 7, 16, "#5a6a80"); Q(-108 + i * 22, -145, 7, 14, "#5a6a80"); }
 }

@@ -7,6 +7,7 @@ const nextPhase = () => { phase = phase === "day" ? "night" : "day"; store.set("
 
 /* ---------- Stadt ---------- */
 function addBuilding(px, w, fixed) {
+    if (CITIES[curCity].modular) return addModule(px, w);
     const th = CITIES[curCity], h = fixed || rnd(th.h[0], th.h[1]) | 0, y = H - h;
     const base = pick(th.base);
     cx.fillStyle = base; cx.fillRect(px, y, w - 2, h);
@@ -16,6 +17,7 @@ function addBuilding(px, w, fixed) {
     cx.fillStyle = "#00000024";
     for (let by = y + 8; by < H; by += 8) cx.fillRect(px, by, w - 2, 1); // Mauerfugen
     cx.fillStyle = th.roof; cx.fillRect(px, y, w - 2, 3); // Dachkante
+    if (th.merlons) { cx.fillStyle = "#f4f2ec"; for (let mx = px + 3; mx < px + w - 10; mx += 16) cx.fillRect(mx, y, 9, 10); }
     if (th.snow) { // Schneehaube mit Zipfeln und Eiszapfen
       cx.fillStyle = "#f6f9fc"; cx.fillRect(px, y, w - 2, 5);
       for (let sx = px + 4; sx < px + w - 8; sx += rnd(7, 13)) { cx.beginPath(); cx.arc(sx, y + 5, rnd(3, 5), 0, Math.PI); cx.fill(); }
@@ -23,11 +25,12 @@ function addBuilding(px, w, fixed) {
       for (let sx = px + 6; sx < px + w - 8; sx += rnd(11, 20)) { cx.beginPath(); cx.moveTo(sx, y + 8); cx.lineTo(sx + 2.4, y + 8); cx.lineTo(sx + 1.2, y + 8 + rnd(5, 12)); cx.fill(); }
     }
     cx.fillStyle = "#0006"; cx.fillRect(px, y + 3, w - 2, 4);
-    const cols = Math.max(1, Math.round((w - 6) / 64)), rw = Math.floor((w - 6) / cols);
-    for (let wy = y + 10; wy + 48 <= H; wy += 52)
+    // Säle (Schloss, Kaufhaus) sind so breit wie das Haus und doppelt so hoch wie ein Zimmer
+    const cols = th.big ? 1 : Math.max(1, Math.round((w - 6) / 64)), rw = Math.floor((w - 6) / cols), tall = th.room || 47;
+    for (let wy = y + 10; wy + tall + 1 <= H; wy += tall + 5)
       for (let c = 0; c < cols; c++) {
-        const room = { x: px + 2 + c * rw + rw / 2, y: wy + 24, w: rw - 4, h: 47, floor: Math.max(1, (H - wy) / 52 | 0), type: pick(th.types || ["sleep", "eat", "love", "study", "tv", "sleep", "eat", "study", "tv", "empty"]), seed: Math.random() * 10, flip: Math.random() < .5, panic: 0 };
-        room.n = { empty: 0, eat: 2, love: 2, tree: 2, surgery: 2, blood: 2, revive: 2, waiting: 3, fashion: 2, escalator: 2, perfume: 2, food: 2, sale: 2 }[room.type] ?? 1;
+        const room = { big: th.big, x: px + 2 + c * rw + rw / 2, y: wy + tall / 2, w: rw - 4, h: tall, floor: Math.max(1, (H - wy) / (tall + 5) | 0), type: pick(th.types || ["sleep", "eat", "love", "study", "tv", "sleep", "eat", "study", "tv", "empty"]), seed: Math.random() * 10, flip: Math.random() < .5, panic: 0 };
+        room.n = { empty: 0, eat: 2, love: 2, knight: 2, tourist: 2, banquet: 2, tree: 2, surgery: 2, blood: 2, revive: 2, waiting: 3, fashion: 2, escalator: 2, perfume: 2, food: 2, sale: 2 }[room.type] ?? (th.big ? 4 : 1);
         room.alive = room.n > 0;
         paintRoom(room);
         windows.push(room);
@@ -46,11 +49,15 @@ function buildCity(seed = Math.random() * 2 ** 32 >>> 0, ci = curCity) {
   cx.clearRect(0, 0, CW, H);
   buildings = []; windows = [];
   let px = 0;
+  if (CITIES[curCity].id === "castle") { buildCastle(); px = W; }
+  if (CITIES[curCity].id === "mars") { buildMars(); px = W; }
   while (px < W) {
-    let w = rnd(108, 142) | 0; if (W - px - w < 108) w = W - px;
+    const [lo, hi] = CITIES[curCity].bw || [108, 142];
+    let w = rnd(lo, hi) | 0; if (W - px - w < lo) w = W - px;
     addBuilding(px, w);
     px += w;
   }
+  if (CITIES[curCity].id === "luna") addTubes();
   Math.random = real;
   snapshotCity();
   refreshMask();

@@ -22,9 +22,11 @@ function cycleWeapon(g, step = 1) {
 }
 const slotOf = g => Math.max(0, arsenal().indexOf(g.weapon)) + 1;
 // Sieg gegen Bruno: liefert die Nachricht für den Endbildschirm
+let pendingScene = null;
 function wonAgainstBruno() {
   if (wins >= LAST) return "allUnlocked";
   wins++; store.set("gt-wins", wins);
+  pendingScene = CITIES[wins].scene || null; // Reise dorthin läuft vor dem nächsten Match
   labels();
   return ORDER[wins] === undefined ? ["newLevel", { c: ["cities", wins] }] : ["unlocked", { w: ["weapons", ORDER[wins]] }];
 }

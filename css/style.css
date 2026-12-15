@@ -35,13 +35,19 @@ p{margin:0;max-width:56ch}
 input{background:#120f3a;color:var(--gold);border:1px solid #6b65b5;border-radius:10px;padding:8px 10px;font:inherit;box-shadow:inset 0 2px 6px #0008}
 #link{width:min(60vw,30em)} #code{width:9em;text-transform:uppercase}
 
-/* Handy: Sprungpfeile am Bildschirmrand */
-.pad{position:fixed;bottom:max(10px,env(safe-area-inset-bottom));z-index:6;display:flex;gap:8px;--k:clamp(48px,15vmin,72px);user-select:none;-webkit-user-select:none}
+/* Handy: Daumenknöpfe; im Querformat liegen sie neben dem Bild */
+.pad{position:fixed;bottom:max(12px,env(safe-area-inset-bottom));z-index:6;display:flex;flex-direction:column;align-items:center;gap:10px;--k:clamp(46px,14.5vmin,72px);user-select:none;-webkit-user-select:none}
+.pad>div{display:flex;gap:10px}
 .pad[hidden]{display:none}
 .pad.side0{left:max(8px,env(safe-area-inset-left))}
 .pad.side1{right:max(8px,env(safe-area-inset-right))}
-.pad button{touch-action:none;-webkit-touch-callout:none;padding:0;width:var(--k);height:var(--k);font-size:calc(var(--k)*.42);border-radius:50%;opacity:.85}
-.pad button.held{opacity:1;transform:translateY(2px);filter:brightness(1.5)}
+.pad button{touch-action:none;-webkit-touch-callout:none;padding:0;width:var(--k);height:var(--k);border-radius:50%;display:grid;place-items:center}
+.pad svg{width:56%;fill:#fff;stroke:#1d1580;stroke-width:1.6;stroke-linejoin:round;pointer-events:none}
+.pad button.held{transform:translateY(2px);filter:brightness(1.35)}
+.pad .throw{width:calc(var(--k)*1.55);height:calc(var(--k)*1.55);border:2px solid #ffe9a8;background:linear-gradient(#ff9a5a,#e5482c 55%,#a81f32)}
+.pad .throw canvas{width:74%!important;height:74%!important;position:relative;z-index:1;pointer-events:none}
+.pad .throw::before{content:"";position:absolute;inset:0;background:linear-gradient(#fff3a0,#ffd23a);transform:scaleY(0);transform-origin:bottom} /* füllt sich mit der Stärke: 20 auf 100 in 1,33 s */
+.pad .throw.held::before{transform:scaleY(1);transition:transform 1.33s linear}
 /* Pause */
 #pauseveil{position:absolute;inset:0;z-index:7;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0a0826b3;cursor:pointer;text-align:center}
 #pauseveil[hidden],#pause[hidden],#install[hidden]{display:none}

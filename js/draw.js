@@ -241,12 +241,16 @@ function drawShot(b) {
     const r = b.mini ? 3.5 : b.w === 7 ? 8 : 6;
     x.rotate(b.rot); circle(0, 0, r + 1.2, INK); circle(0, 0, r, k.color); circle(r * .2, r * .25, r * .7, "#00000030"); circle(-r * .35, -r * .4, r * .32, "#ffffffd0"); rect(-1.5, -r - 3, 3, 4, "#333"); circle(0, -r - 4, 2, pick(["#ffe45c", "#fff"]));
   } else { // Raketen zeigen in Flugrichtung
-    const z = b.w === 1 ? 1.5 : b.w === 2 ? .75 : 1;
+    const z = b.w === 1 ? 1.5 : b.w === 2 ? .75 : 1, long = 13 + Math.random() * 7, red = grad(0, -7, 0, 7, ["#ff7a6a", "#d8303a", "#7a1422"]);
     x.rotate(Math.atan2(b.vy, b.vx)); x.scale(z, z);
-    circle(-11 - Math.random() * 4, 0, 3.5, pick(["#ffe45c", "#ff8c1a"]));
-    rect(-9, -4, 16, 8, INK); rect(-8, -3, 14, 6, k.color); rect(-8, -2.4, 14, 1.6, "#ffffffb0"); x.fillStyle = "#c0392b"; x.beginPath(); x.moveTo(6, -3); x.lineTo(12, 0); x.lineTo(6, 3); x.fill();
-    rect(-8, -6, 4, 12, b.w === 3 ? k.color : "#c0392b");
-    if (b.w === 3) rect(-2, -8, 4, 16, "#9aa4b2");
+    for (const [c, w, l] of [["#ff5a1a", 4.2, 1], ["#ffb020", 2.9, .72], ["#fff6d0", 1.5, .42]]) path(c, () => { x.moveTo(-9, -w); x.quadraticCurveTo(-9 - long * l * .5, -w * .8, -9 - long * l, 0); x.quadraticCurveTo(-9 - long * l * .5, w * .8, -9, w); });
+    const hull = () => { x.moveTo(-9, -3.6); x.lineTo(4, -3.8); x.quadraticCurveTo(10, -3, 14, 0); x.quadraticCurveTo(10, 3, 4, 3.8); x.lineTo(-9, 3.6); };
+    const fin = d => { path(red, () => { x.moveTo(-3, 3 * d); x.lineTo(-9, 8.5 * d); x.lineTo(-12, 8.5 * d); x.lineTo(-9, 3 * d); }); x.strokeStyle = INK; x.lineWidth = 1; x.stroke(); };
+    if (b.w === 3) { path("#9aa4b2", () => { x.moveTo(3, -3); x.lineTo(-3, -11); x.lineTo(-7, -11); x.lineTo(-3, -3); x.lineTo(-3, 3); x.lineTo(-7, 11); x.lineTo(-3, 11); x.lineTo(3, 3); }); x.strokeStyle = INK; x.lineWidth = 1; x.stroke(); }
+    fin(-1); fin(1);
+    path(k.color, hull); x.save(); x.clip(); rect(5, -5, 10, 10, red); rect(-7, -5, 2.4, 10, "#ffffffaa"); rect(-10, -5, 26, 10, grad(0, -4, 0, 4, ["#ffffffcc", "#ffffff22", "#00000060"])); x.restore();
+    x.beginPath(); hull(); x.closePath(); x.strokeStyle = INK; x.lineWidth = 1.3; x.stroke();
+    circle(0, -.2, 1.9, INK); circle(0, -.2, 1.3, "#8fd8ff");
   }
   x.restore();
 }
@@ -305,31 +309,15 @@ function drawParts() {
   }
 }
 function drawGraves() {
-  for (const gr of graves) {
-    if (!solid(gr.x, gr.y + 2)) continue;
-    rect(gr.x - 5, gr.y - 12, 10, 12, "#9a9aa8"); circle(gr.x, gr.y - 12, 5, "#9a9aa8"); text("†", gr.x, gr.y - 5, 9, "#222");
-  }
-}
-function drawBackdrop() {
-  const cloud = { day: "#ffffffb0", dusk: "#ffc7a066", night: "#8f8ac418" }[phase];
-  for (let i = 0; i < 5; i++) {
-    const w = 60 + (i * 37) % 50;
-    const px = (((i * 223 + time * (4 + wind * .25 + i)) % (W + 240)) + W + 240) % (W + 240) - 120, py = 55 + (i * 61) % 130;
-    x.fillStyle = cloud; x.beginPath();
-    for (const [dx, dy, r] of [[0, 0, .3], [.3, -.12, .38], [.62, 0, .28], [.3, .06, .34]]) { x.moveTo(px + dx * w + r * w, py + dy * w); x.ellipse(px + dx * w, py + dy * w, r * w, r * w * .6, 0, 0, 7); }
-    x.fill();
-    for (const [dx, dy, r] of [[0, 0, .3], [.3, -.12, .38], [.62, 0, .28]]) glint(px + dx * w, py + dy * w + 3, r * w * .6, phase === "night" ? "18" : "c0", 3);
-  }
-  if (CITIES[curCity].id === "castle") return drawAlpine(); // Berge und Tannenwald statt Großstadt
-  const layers = [[{ day: "#8fb6da", dusk: "#8a4f78", night: "#1d1842" }, 270, 53], [{ day: "#6e93bd", dusk: "#5c3262", night: "#161233" }, 350, 71]];
-  layers.forEach(([color, top, step], l) => {
-    if (l === 1) drawLandmark(CITIES[curCity].id, CITY_FAR[phase]);
-    for (let i = 0, px = -20; px < W; i++, px += step) {
-      const y = top + ((i * 97 + l * 31) % 90);
-      rect(px, y, step - 6, H - y, color[phase]);
-      if (i % 3 === 0) rect(px + step / 2 - 4, y - 18, 2, 18, color[phase]);
-      if (phase !== "day") for (let k = 0; k < 6; k++) if ((i * 7 + k * 5 + l) % 4 === 0) rect(px + 8 + (k % 3) * 12, y + 10 + (k / 3 | 0) * 16, 3, 4, "#ffd76a55");
-    }
+  graves.forEach((gr, i) => {
+    if (!solid(gr.x, gr.y + 2)) return;
+    x.save(); x.translate(gr.x, gr.y); x.rotate(Math.sin(gr.x * 3) * .09);
+    path(INK, () => x.roundRect(-8.2, -20.2, 16.4, 21, [8.2, 8.2, 1, 1]));
+    path(grad(-7, 0, 7, 0, ["#d9dce6", "#a6a9b8", "#6c6f82"]), () => x.roundRect(-7, -19, 14, 19, [7, 7, 0, 0]));
+    x.strokeStyle = "#ffffff90"; x.lineWidth = 1; x.beginPath(); x.arc(0, -12, 5.4, 3.4, 4.8); x.stroke();
+    rect(-1, -15.5, 2, 9, "#3b3d4e"); rect(-3.4, -13, 6.8, 2, "#3b3d4e"); line([[3.5, -6], [5, -3.5], [4, -1.5]], "#3b3d4e88", .8); // Kreuz und Riss
+    for (const [a, h] of [[-8, 4], [-5.5, 6], [6, 5], [8.5, 3.5]]) line([[a, 1], [a + (a > 0 ? 1.2 : -1.2), -h]], "#4f9a52", 1.3);
+    x.restore();
   });
 }
 // Übertragungshubschrauber mit Kameramann in der offenen Tür
@@ -387,17 +375,10 @@ function drawSilverback(g) {
   x.restore();
 }
 // Himmel, Welt und Anzeige sind eigene Ebenen; js/render.js stapelt sie in Phaser
-function drawSky() {
-  const sc = CITIES[curCity].sky?.[phase] || SKY[phase], sky = x.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, sc[0]); sky.addColorStop(1, sc[1]);
-  rect(0, 0, W, H, sky);
-  if (CITIES[curCity].space) return drawSpace(CITIES[curCity].id);
-  if (phase === "night") for (let i = 0; i < 70; i++) rect((i * 137.5) % W, (i * 71.3) % 260, 1.5, 1.5, "#fff8");
-  drawSun();
-  drawBackdrop();
-}
 function drawWorld() {
   if (state !== "menu") drawSnow();
   if (state === "menu") return;
+  drawRoofs();
   drawGraves();
   drawCrews();
   gorillas.forEach(drawGorilla);
@@ -410,14 +391,6 @@ function drawWorld() {
   for (const banana of bananas) {
     drawShot(banana);
     if (banana.y < 0) text("🚀 " + Math.round(-banana.y) + " m", clamp(banana.x, 40, W - 40), 14, 12);
-  }
-  for (const d of drags.values()) {
-    const g = gorillas[d.p];
-    if (!d.armed || !g || g.dead || state !== "play") continue;
-    const len = Math.hypot(d.dx, d.dy), k = Math.min(len, FULL) / len * .34, hx = g.x + facing(g) * 14, hy = g.y - 34, px = hx + d.dx * k, py = hy + d.dy * k;
-    line([[g.x - 8, g.y - 34], [px, py]], "#5a2a18", 3); line([[g.x + 8, g.y - 34], [px, py]], "#8a4628", 3);
-    x.save(); x.translate(px, py); drawBanana(8); x.restore();
-    circle(d.x, d.y, 9, "#ffffff30"); line([[d.x, d.y], [d.x + d.dx, d.y + d.dy]], "#ffffff55", 2); circle(d.x + d.dx, d.y + d.dy, 13, "#ffffff55"); // unter dem Finger
   }
   if (ghost && ghost.t >= 0 && ghost.t < 4) {
     const gy = ghost.y - ghost.t * 55;
@@ -448,6 +421,13 @@ function plate(px, py, w, h, r = 10, hue = "40,36,110") {
   x.restore();
 }
 function pill(px, py, h, s, size, hue) { x.font = `800 ${size}px ${FONT}`; const w = x.measureText(s).width + 20; plate(px, py, w, h, h / 2, hue); return w; }
+// kleines Bild der gewählten Waffe
+function weaponIcon(w, px, py) {
+  x.save(); x.translate(px, py);
+  if (w === 8) { x.rotate(-.5); rect(-9, -3.5, 8, 7, "#59637a"); for (const d of [-2.6, 0, 2.6]) rect(-1, d - .8, 10, 1.6, "#dfe5ee"); rect(5, -4, 2, 8, "#3b4152"); }
+  else { x.beginPath(); x.arc(0, 0, 12, 0, 7); x.clip(); const z = [.72, .48, .9, .62, 1, 1, 1, .8, 1, .68][w]; x.scale(z, z); if (w === 2) for (const d of [-7, 0, 7]) { x.save(); x.translate(2, d); drawShot({ x: 0, y: 0, vx: 1, vy: 0, w, rot: 0 }); x.restore(); } else drawShot({ x: 0, y: w >= 4 && w !== 9 ? 2 : 0, vx: 1, vy: -.6, w, rot: 0 }); }
+  x.restore();
+}
 function drawHud() {
   if (state === "menu") return;
   const who = p => mode === "cpu" || (mode === "ai" && p) ? names[p] + " (CPU)" : names[p];
@@ -469,8 +449,8 @@ function drawHud() {
     for (const g of gorillas) if (isLocal(g)) {
       const px = g.p ? W - 246 : 8, py = H - 66, k = WEAPONS[g.weapon];
       plate(px, py, 238, 58, 14, g.p ? "120,50,70" : "40,36,110");
-      x.save(); x.shadowColor = k.color; x.shadowBlur = 8; circle(px + 20, py + 18, 8, k.color); x.restore();
-      circle(px + 17, py + 15, 2.6, "#ffffff90");
+      circle(px + 20, py + 18, 12.5, "#00000066"); x.strokeStyle = k.color + "bb"; x.lineWidth = 1.4; x.beginPath(); x.arc(px + 20, py + 18, 12.5, 0, 7); x.stroke();
+      weaponIcon(g.weapon, px + 20, py + 18);
       text(`◀ ${slotOf(g)} · ${tr(["weapons", g.weapon])} ▶`, px + 36, py + 23, 14, k.color, "left");
       text(`${Math.round(g.angle)}°`, px + 16, py + 47, 14, "#fff", "left");
       const bx = px + 62, bw = 160, f = clamp((g.power - 1) / 99, 0, 1);

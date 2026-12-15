@@ -22,16 +22,6 @@ function steer(g, dt) {
   }
 }
 const pos = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * W / r.width, y: (e.clientY - r.top) * H / r.height }; };
-const PULL = 14, FULL = 180; // ab hier zählt das Ziehen; volle Kraft nach 180 Bildpunkten
-// Geworfen wird entgegen der Zugrichtung, wie bei einer Schleuder
-function slingAim(d, p) {
-  const g = gorillas[d.p], dx = p.x - d.x, dy = p.y - d.y, len = Math.hypot(dx, dy);
-  d.dx = dx; d.dy = dy; d.armed = len >= PULL;
-  if (!d.armed) return;
-  d.pulled = true;
-  g.angle = clamp(Math.atan2(dy, -dx * facing(g)) * 180 / Math.PI, 0, 180);
-  g.power = clamp(len / FULL * 100, 1, 100);
-}
 // Die Maus zielt: Winkel = Richtung vom Affen zum Zeiger. Zu zweit zählt die Bildhälfte.
 const mousePlayer = s => mode === "online" ? me : mode === "2p" && s.x > W / 2 ? 1 : 0;
 // Bloßes Überfahren zielt nie nach hinten, sonst zeigt die Waffe am Levelstart zufällig weg vom Gegner
@@ -62,12 +52,18 @@ cv.addEventListener("pointerdown", e => {
     } else if (e.button === 0) { mouseAim(g, s); charge = { p: g.p, t: 0 }; cv.setPointerCapture(e.pointerId); }
     return;
   }
-  drags.set(e.pointerId, { ...s, p: mode === "online" ? me : mode === "2p" && s.x > W / 2 ? 1 : 0 }); cv.setPointerCapture(e.pointerId);
+  // Finger im Bild: zielt dorthin, geworfen wird mit dem Wurfknopf (touch.js). Auf dem eigenen Affen: Schild
+  const g = gorillas[mousePlayer(s)], own = Math.abs(s.x - g.x) < 30 && Math.abs(s.y - (g.y - 20)) < 34;
+  drags.set(e.pointerId, { ...s, p: g.p, own }); cv.setPointerCapture(e.pointerId);
+  if (!own) mouseAim(g, s);
 });
 cv.addEventListener("pointermove", e => {
   if (state !== "play") return;
   if (e.pointerType === "mouse") { const s = pos(e), g = gorillas[charge ? charge.p : mousePlayer(s)]; if (g && isLocal(g)) mouseAim(g, s, !!charge); }
-  else if (drags.has(e.pointerId)) slingAim(drags.get(e.pointerId), pos(e));
+  else {
+    const d = drags.get(e.pointerId), s = pos(e);
+    if (d && (d.moved ||= Math.hypot(s.x - d.x, s.y - d.y) > 24 || !d.own)) mouseAim(gorillas[d.p], s);
+  }
 });
 cv.addEventListener("pointerup", e => {
   if (e.pointerType === "mouse" && e.button === 0 && charge) {
@@ -75,13 +71,10 @@ cv.addEventListener("pointerup", e => {
     charge = null;
     if (state === "play" && c.t > .12) fire(gorillas[c.p]); // ein kurzer Klick wirft nichts vor die eigenen Füße
     return;
-  } const d = drags.get(e.pointerId);
+  }
+  const d = drags.get(e.pointerId);
   drags.delete(e.pointerId);
-  if (!d || state !== "play") return;
-  const g = gorillas[d.p], p = pos(e);
-  slingAim(d, p);
-  if (d.armed) fire(g);
-  else if (!d.pulled && Math.abs(p.x - g.x) < 30 && Math.abs(p.y - (g.y - 20)) < 34) hostage(g); // Antippen: Schild; zurückgeschoben: abgebrochen
+  if (d?.own && !d.moved && state === "play") hostage(gorillas[d.p]);
 });
 cv.addEventListener("pointercancel", e => { drags.delete(e.pointerId); charge = null; });
 // nächstes Match per Klick, Leertaste oder Enter; das Menü erreicht man oben über „Menü“

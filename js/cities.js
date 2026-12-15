@@ -19,21 +19,10 @@ const CITIES = [
   { id: "luna", modular: true, base: ["#aeb4c2", "#8a92a4", "#c4c8d2", "#767e90"], h: [110, 250], roof: "#dfe6ee", space: true, grav: .17, wind: 0, scene: "moon", sky: { day: ["#02010a", "#141230"], dusk: ["#02010a", "#141230"], night: ["#02010a", "#141230"] }, types: ["astro", "greenhouse", "study", "sleep", "eat", "astro", "tv", "empty"] },
   { id: "mars", modular: true, base: ["#b8705a", "#9a5a4a", "#c88a6a", "#8a6a62"], h: [110, 260], roof: "#f0d8c8", space: true, grav: .38, wind: .4, scene: "mars", sky: { day: ["#7a3a30", "#eaa878"], dusk: ["#5a2a30", "#d88860"], night: ["#1c0c14", "#5a2a28"] }, types: ["greenhouse", "astro", "eat", "study", "greenhouse", "sleep", "tv", "empty"] },
 ];
-const CITY_FAR = { day: "#7898bf", dusk: "#6f3f6e", night: "#1a1640" };
 let curCity = 0;
 // Schwerkraft des Ortes (Erde = 1) und wie tief ein Affe schadlos springt
 const grav = () => CITIES[curCity].grav || 1;
 const maxDrop = () => 150 / grav();
-// Himmel und Horizont auf Mond und Mars: kein Sonnengesicht, keine Wolken, keine Skyline
-function drawSpace(id) {
-  const luna = id === "luna";
-  if (luna) { for (let i = 0; i < 90; i++) rect((i * 137.5) % W, (i * 71.3) % 340, 1.5, 1.5, "#fff9"); planet(W / 2 + 40, 90, 46, "#2a78d0", EARTH); }
-  else { circle(W / 2, 80, 16, "#ffe8d0"); circle(W - 180, 60, 7, "#c9cbd4"); }
-  const hill = (color, top, step) => { x.fillStyle = color; x.beginPath(); x.moveTo(0, H); for (let px = 0; px <= W + step; px += step) x.lineTo(px, top + ((px * 7 / step) % 5) * 14); x.lineTo(W, H); x.fill(); };
-  hill(luna ? "#3a3c4c" : "#8a3e2c", 330, 90); hill(luna ? "#555866" : "#a8543a", 400, 70);
-  if (!luna) drawAlienSkyline();
-  for (const [a, r] of (luna ? [[220, 46], [620, 60], [850, 34]] : [[120, 40], [300, 56]])) { x.fillStyle = luna ? "#8890a0" : "#d8a890"; x.beginPath(); x.arc(a, 420, r, Math.PI, 0); x.fill(); x.strokeStyle = "#ffffff55"; x.lineWidth = 2; x.stroke(); } // Wohnkuppeln
-}
 // Schneefall vor der Stadt: Wind schiebt die Flocken, jede fällt mit eigenem Tempo
 function drawSnow() {
   if (!CITIES[curCity].snow) return;
@@ -82,13 +71,28 @@ function drawLandmark(id, c) {
   else if (id === "castle") { for (const [a, t, w] of [[-330, 280, 240], [300, 260, 260]]) poly([[X + a - w, H], [X + a, t], [X + a + w, H]], c); }
   else if (id === "cai") { poly([[X - 100, B], [X - 34, 252], [X + 32, B]], c); poly([[X - 10, B], [X + 52, 222], [X + 114, B]], c); poly([[X + 96, B], [X + 128, 300], [X + 160, B]], c); }
 }
-// Neuschwanstein: auch in den Reisesequenzen zu sehen
+// Neuschwanstein: auch in den Reisesequenzen zu sehen. Mit color nur als Scherenschnitt
 function castleShape(X, base, k = 1, color) {
-  const wall = color || "#eef0f4", roof = color || "#3a5a8a";
-  const P = (pts, c) => poly(pts.map(([a, b]) => [X + a * k, base + b * k]), c), Q = (a, b, w, h, c) => P([[a, b], [a + w, b], [a + w, b + h], [a, b + h]], c);
-  P([[-230, 40], [-150, -90], [-60, -130], [90, -120], [180, -70], [260, 40]], color || "#5a7a62"); // Felsen
-  Q(-120, -215, 90, 100, wall); P([[-124, -215], [-75, -258], [-26, -215]], roof);
-  Q(-30, -190, 130, 75, wall); P([[-34, -190], [-8, -220], [78, -220], [104, -190]], roof);
-  for (const [a, top, w] of [[-132, -262, 22], [-44, -300, 18], [96, -238, 24], [40, -268, 14]]) { Q(a, top, w, -115 - top, wall); P([[a - 4, top], [a + w / 2, top - 52], [a + w + 4, top]], roof); }
-  if (!color) for (let i = 0; i < 9; i++) { Q(-108 + i * 22, -175, 7, 16, "#5a6a80"); Q(-108 + i * 22, -145, 7, 14, "#5a6a80"); }
+  const P = (pts, c, edge) => { poly(pts.map(([a, b]) => [X + a * k, base + b * k]), c); if (edge && !color) { x.strokeStyle = "#3c4662"; x.lineWidth = 1.2; x.lineJoin = "round"; x.stroke(); } };
+  const span = (a, b, stops) => color || grad(X + a * k, 0, X + b * k, 0, stops), wall = (a, b) => span(a, b, ["#ffffff", "#f0eee8", "#b4b6c6"]), slate = (a, b) => span(a, b, ["#6f9ad0", "#3a5a8a", "#22365c"]);
+  const Q = (a, b, w, h, c, edge) => P([[a, b], [a + w, b], [a + w, b + h], [a, b + h]], c, edge);
+  const arch = (a, b, w, h) => { if (color) return; path("#8a8ea2", () => x.roundRect(X + (a - .8) * k, base + (b - .8) * k, (w + 1.6) * k, (h + 1.6) * k, [w * k, w * k, 0, 0])); path(grad(0, base + b * k, 0, base + (b + h) * k, ["#2c3a5c", "#5a7098"]), () => x.roundRect(X + a * k, base + b * k, w * k, h * k, [w * k, w * k, 0, 0])); };
+  const turret = (a, top, w, foot) => {
+    Q(a, top, w, foot - top, wall(a, a + w), true); Q(a - 2.5, top - 1, w + 5, 6, wall(a - 2, a + w + 2), true);
+    P([[a - 5, top], [a + w / 2, top - 56], [a + w + 5, top]], slate(a - 4, a + w + 4), true);
+    if (!color) { P([[a + w / 2, top - 56], [a + w * .24, top - 3], [a + w * .42, top - 3]], "#ffffff55"); line([[X + (a + w / 2) * k, base + (top - 55) * k], [X + (a + w / 2) * k, base + (top - 68) * k]], "#c9a227", 1.6); }
+    for (let y = top + 13; y < foot - 18; y += 27) arch(a + w / 2 - 2.6, y, 5.2, 10);
+  };
+  P([[-236, 40], [-186, -40], [-150, -90], [-104, -120], [-60, -130], [90, -122], [140, -96], [180, -70], [224, -6], [262, 40]], color || grad(0, base - 130 * k, 0, base + 40 * k, ["#9aa6a0", "#6f8f74", "#4a7a56"])); // Felsen
+  if (!color) for (let i = 0; i < 26; i++) { const a = -200 + hash(i) * 420, b = -76 + hash(i + 40) * 90 + Math.abs(a) * .2; P([[a, b], [a + 12, b - 13], [a + 22, b + 5]], i % 2 ? "#c3ccc440" : "#2c4a4040"); }
+  turret(-44, -300, 18, -190); turret(40, -268, 14, -190);
+  Q(-120, -215, 92, 102, wall(-120, -28), true); P([[-125, -215], [-74, -262], [-23, -215]], slate(-124, -26), true);
+  Q(-30, -190, 130, 78, wall(-30, 100), true); P([[-35, -190], [-8, -224], [78, -224], [105, -190]], slate(-34, 104), true);
+  turret(-133, -262, 22, -108); turret(96, -238, 24, -106);
+  if (color) return;
+  for (let i = 0; i < 4; i++) { arch(-100 + i * 17, -200, 8, 17); arch(-100 + i * 17, -168, 8, 17); arch(-100 + i * 17, -137, 8, 14); }
+  for (let i = 0; i < 5; i++) { arch(-18 + i * 22, -178, 9, 18); if (i !== 2) arch(-18 + i * 22, -146, 9, 18); }
+  for (const [a, b, w] of [[-120, -176, 92], [-120, -145, 92], [-30, -154, 130]]) Q(a, b, w, 1.6, "#a8abc0");
+  for (const a of [-2, 34, 66]) { Q(a - 5, -211, 10, 11, "#f4f2ec", true); P([[a - 7, -210], [a, -219], [a + 7, -210]], "#34507c", true); arch(a - 2, -208, 4, 7); } // Gauben
+  P([[18, -112], [18, -132], [24, -141], [34, -141], [40, -132], [40, -112]], "#6a4a36", true); Q(28.4, -139, 1.2, 27, "#3a261c"); // Tor
 }

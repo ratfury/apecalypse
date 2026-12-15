@@ -25,6 +25,9 @@ function buildSheen() {
   };
   rim(-7, "#00000038"); rim(-3, "#00000080"); rim(7, "#ffffff24"); rim(3, "#ffffffb8");
   s.setTransform(RES, 0, 0, RES, 0, 0);
+  s.globalCompositeOperation = "destination-out"; s.fillStyle = "#000000e0"; // verrußte Bruchkanten glänzen nicht
+  for (const o of scars) if (o.x + o.r + 6 > x0 - m && o.x - o.r - 6 < x1 + m && o.y + o.r + 6 > y0 - m && o.y - o.r - 6 < y1 + m) { s.beginPath(); s.arc(o.x, o.y, o.r + 6, 0, 7); s.fill(); }
+  s.globalCompositeOperation = "source-over";
   for (const r of windows) if (!r.court && !r.alien && r.x + r.w / 2 > x0 - m && r.x - r.w / 2 < x1 + m && r.y + r.h / 2 > y0 - m && r.y - r.h / 2 < y1 + m) glaze(s, r);
   s.restore(); b.restore();
 }

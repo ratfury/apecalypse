@@ -73,17 +73,3 @@ function buildCastle() {
   keep(678, 178, WHITE, ["feast", "throne", "tour"]);
   tower(856, 104);
 }
-// Alpenpanorama hinter dem Schloss
-function drawAlpine() {
-  const night = phase !== "day";
-  for (const [px, top, w] of [[90, 240, 300], [430, 170, 340], [800, 215, 320]]) {
-    x.fillStyle = night ? "#2a2658" : "#8aa8c8"; x.beginPath(); x.moveTo(px - w, H); x.lineTo(px, top); x.lineTo(px + w, H); x.fill();
-    x.fillStyle = night ? "#8c8ab8" : "#f2f7fb"; x.beginPath(); x.moveTo(px - w * .15, top + (H - top) * .15); x.lineTo(px, top); x.lineTo(px + w * .15, top + (H - top) * .15);
-    x.lineTo(px + w * .06, top + (H - top) * .12); x.lineTo(px - w * .02, top + (H - top) * .18); x.lineTo(px - w * .08, top + (H - top) * .12); x.fill();
-  }
-  for (const [color, base, step, tall] of [[night ? "#141a3a" : "#4a7a68", 415, 34, 32], [night ? "#0c1028" : "#2f5e4a", 482, 27, 36]]) {
-    x.fillStyle = color; x.beginPath(); x.moveTo(0, H);
-    for (let px = -step, i = 0; px <= W + step; px += step, i++) { const y = base + Math.sin(i * .7) * 18; x.lineTo(px, y); x.lineTo(px + step / 2, y - tall - (i * 13) % 17); x.lineTo(px + step, y); }
-    x.lineTo(W, H); x.fill();
-  }
-}

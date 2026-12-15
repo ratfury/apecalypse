@@ -12,7 +12,7 @@ const KINDS = {
 // cap: größtes Loch, das sie noch zubekommen; n: gleichzeitige Trupps; wait/pace: Verzögerung und Tempo
 const skill = () => ({ cap: 72 - wins * 6, n: Math.max(1, 5 - (wins >> 1)), wait: 2 + wins * 1.2, pace: 1 + wins * .25 });
 
-function snapshotCity() { pcx.clearRect(0, 0, pristine.width, pristine.height); pcx.drawImage(city, 0, 0); holes = []; crews = []; }
+function snapshotCity() { pcx.clearRect(0, 0, pristine.width, pristine.height); pcx.drawImage(city, 0, 0); holes = []; crews = []; scars = []; }
 function noteHole(px, py, r) { if ((mode === "ai" || mode === "cpu") && r >= 10) holes.push({ x: px, y: py, r, age: 0 }); }
 // Einsturz verschiebt Haus und Ausgangsbild gleichermaßen
 function sinkPristine(x0, w, d) {
@@ -20,20 +20,13 @@ function sinkPristine(x0, w, d) {
   if (pw < 1) return;
   const img = pcx.getImageData(px0, 0, pw, (H - d) * RES);
   pcx.clearRect(px0, 0, pw, H * RES); pcx.putImageData(img, px0, d * RES);
-  for (const h of holes) if (h.x >= x0 && h.x < x0 + w) h.y += d;
+  for (const h of [...holes, ...scars]) if (h.x >= x0 && h.x < x0 + w) h.y += d;
   holes = holes.filter(h => h.y < H - 12);
   crews = crews.filter(c => holes.includes(c.h));
 }
-function cutHole(h) {
-  cx.strokeStyle = "#120d0d"; cx.lineWidth = 8;
-  cx.globalCompositeOperation = "source-atop";
-  cx.beginPath(); cx.arc(h.x, h.y, h.r + 3, 0, 7); cx.stroke();
-  cx.globalCompositeOperation = "destination-out";
-  cx.beginPath(); cx.arc(h.x, h.y, h.r, 0, 7); cx.fill();
-  cx.globalCompositeOperation = "source-over";
-}
+const cutHole = h => punch(h.x, h.y, h.r);
 function mend(h) {
-  const R = h.r + 9;
+  const R = h.r + SOOT + 1;
   cx.save(); cx.setTransform(RES, 0, 0, RES, 0, 0);
   cx.beginPath(); cx.arc(h.x, h.y, R, 0, 7); cx.clip();
   cx.clearRect(h.x - R, h.y - R, 2 * R, 2 * R);
@@ -45,7 +38,8 @@ function mend(h) {
   cx.beginPath(); cx.moveTo(h.x - R * .8, h.y - R * .35); cx.lineTo(h.x + R * .8, h.y + R * .1); cx.moveTo(h.x - R * .7, h.y + R * .45); cx.lineTo(h.x + R * .7, h.y - R * .15); cx.stroke();
   cx.globalCompositeOperation = "source-over";
   holes = holes.filter(o => o !== h);
-  for (const o of holes) if (Math.hypot(o.x - h.x, o.y - h.y) < R + o.r + 10) cutHole(o); // Löcher daneben bleiben offen
+  scars = scars.filter(s => s.x !== h.x || s.y !== h.y || s.r > h.r);
+  for (const o of holes) if (Math.hypot(o.x - h.x, o.y - h.y) < R + o.r + SOOT) cutHole(o); // Löcher daneben bleiben offen
   cx.restore();
   refreshMask(h.x - R - 9, h.y - R - 9, 2 * R + 18, 2 * R + 18);
   tone(520, 780, .18, "triangle", .06);

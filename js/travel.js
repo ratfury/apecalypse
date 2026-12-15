@@ -5,6 +5,7 @@
 // Burg, Mond und Mars haben ihre eigenen Sequenzen in scenes.js.
 const TRAVEL = { sg: "plane", ldn: "ship", par: "train", ber: "train", haj: "train", tyo: "plane", dxb: "plane", rio: "ship", cai: "plane", hosp: "plane", mall: "train", winter: "train" };
 const TRIP = 9; // Sekunden
+const PEAKSNOW = ["#ffffff", "#c9dbef"];
 
 const wrapX = (v, span) => ((v % span) + span) % span;
 const oval = (px, py, rx, ry, c) => { x.fillStyle = c; x.beginPath(); x.ellipse(px, py, rx, ry, 0, 0, 7); x.fill(); };
@@ -37,7 +38,7 @@ function cityView(i, dx, base) {
   if (dx < -W || dx > W) return;
   const c = CITIES[i];
   x.save(); x.translate(dx, 0);
-  x.save(); x.translate(0, base - 470); x.globalAlpha = .92; drawLandmark(c.id, "#55578c"); x.restore();
+  x.save(); x.translate(0, base - 470); still("lm" + c.id, () => x.drawImage(landmarkArt(c.id, false), 0, 0, W, H)); x.restore();
   for (let k = 0, px = 170; px < 800; k++) {
     const w = 38 + (k * 29 + i * 7) % 26, h = 38 + (k * 53 + i * 31) % (Math.abs(px - 480) < 90 ? 34 : 96), y = base - h, col = c.base[k % c.base.length];
     rect(px, y, w, h + 40, col);
@@ -163,7 +164,7 @@ SCENES.travel = {
     } else if (how === "train") {
       heaven(["#3f7fce", "#8cc0ea", "#ffe0b0", "#ffe9c4"], 800, 110);
       cloudBand(t, 18, 5, 90, 110, .9, .95);
-      for (let i = 0; i < 6; i++) mountain(wrapX(i * 270 - dist * .12, 1620) - 300, 190 + i * 37 % 80, 210, i % 2 ? "#8aa4c8" : "#7b95bd");
+      for (let i = 0; i < 6; i++) peak(wrapX(i * 270 - dist * .12, 1620) - 300, 190 + i * 37 % 80, 210, i % 2 ? "#9ab4d4" : "#8aa6ca", i % 2 ? "#7f9bc0" : "#7090b8", PEAKSNOW, .26);
       cityView(from, -dist * .55, 390); cityView(wins, (2200 - dist) * .55, 390);
       ridge(dist * .8, 420, 54, "#7fbc62", "#4c8a48");
       for (let i = 0; i < 9; i++) tree(wrapX(i * 213 - dist * 1.2, 1917) - 100, 424 + i * 7 % 14, .75 + i % 3 * .14);
@@ -181,7 +182,7 @@ SCENES.travel = {
     } else {
       const up = seg(t, .6, 2.4), down = seg(t, 6, 8.4), h = up * (1 - down);
       heaven(["#1d4fa8", "#4f8fdc", "#a8d4f4", "#ffe6c0"], 810, 100);
-      for (let i = 0; i < 6; i++) mountain(wrapX(i * 270 - dist * .1, 1620) - 300, 260 + i * 37 % 70, 220, i % 2 ? "#8aa4c8" : "#7b95bd");
+      for (let i = 0; i < 6; i++) peak(wrapX(i * 270 - dist * .1, 1620) - 300, 260 + i * 37 % 70, 220, i % 2 ? "#9ab4d4" : "#8aa6ca", i % 2 ? "#7f9bc0" : "#7090b8", PEAKSNOW, .26);
       cloudBand(t, 45, 6, 130, 200, .8, .9);
       cityView(from, -dist * .55, 440); cityView(wins, (2200 - dist) * .55, 440);
       ridge(dist * .9, 462, 30, "#7fbc62", "#3f7a44");

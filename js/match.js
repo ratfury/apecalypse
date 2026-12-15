@@ -12,6 +12,7 @@ function newMatch() {
   wind = Math.round(rnd(-60, 60) * (CITIES[curCity].wind ?? 1));
   rival.lastHop = time;
   resetMartians();
+  resetFate();
   pending = [];
   state = "play";
   const place = ["cities", curCity];

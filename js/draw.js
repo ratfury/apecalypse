@@ -168,7 +168,7 @@ function drawMoving(g, pose, fur, dark, light, skin) {
   // Flugrichtung aus der Sprungbahn: das Fell weht entgegen
   let wx = 0, wy = 0;
   if (g.jump?.t !== undefined) {
-    const j = g.jump, slow = Math.sqrt(grav()), k = Math.min(1, j.t / (.55 / slow)), peak = Math.max(30, Math.min(j.y0, j.y1) - 70 / slow);
+    const j = g.jump, slow = Math.sqrt(grav()), { k, peak } = jumpArc(j);
     const vx = Math.abs(j.x1 - j.x0), vy = 2 * (1 - k) * (peak - j.y0) + 2 * k * (j.y1 - peak), v = Math.hypot(vx, vy) || 1;
     wx = -vx / v; wy = -vy / v;
   }
@@ -392,6 +392,7 @@ function drawWorld() {
     drawShot(banana);
     if (banana.y < 0) text("🚀 " + Math.round(-banana.y) + " m", clamp(banana.x, 40, W - 40), 14, 12);
   }
+  drawFate();
   if (ghost && ghost.t >= 0 && ghost.t < 4) {
     const gy = ghost.y - ghost.t * 55;
     x.globalAlpha = Math.max(0, 1 - ghost.t / 4); circle(ghost.x, gy, 11, "#fff"); rect(ghost.x - 11, gy, 22, 16, "#fff"); circle(ghost.x - 4, gy - 2, 2, "#000"); circle(ghost.x + 4, gy - 2, 2, "#000");
@@ -438,12 +439,14 @@ function drawHud() {
     text(who(p), p ? px + 150 : px + 12, 29, 13, "#fff", p ? "right" : "left");
     text(String(score[p]), p ? px + 14 : px + 148, 33, 24, "#ffe45c", p ? "left" : "right");
   }
-  const cw = pill(8, 46, 22, tr(["civ", { n: civ }]), 11, "90,30,50"); text(tr(["civ", { n: civ }]), 8 + cw / 2, 61, 11, "#ff9aa5");
+  const toll = tr(["civ", { n: civ }]) + (civBy[0] + civBy[1] ? ` (${civBy[0]} : ${civBy[1]})` : ""); // in Klammern: wer wie viele verursacht hat
+  const cw = pill(8, 46, 22, toll, 11, "90,30,50"); text(toll, 8 + cw / 2, 61, 11, "#ff9aa5");
   if (gorillas.length) {
     const t = Math.ceil(left), low = t <= 15, pulse = low ? 1 + Math.sin(time * 9) * .06 : 1;
     x.save(); x.translate(W / 2, 22); x.scale(pulse, pulse); x.translate(-W / 2, -22);
-    plate(W / 2 - 44, 6, 88, 32, 16, low ? "150,30,40" : "40,36,110");
-    text(`${t / 60 | 0}:${String(t % 60).padStart(2, "0")}`, W / 2, 29, 20, low ? "#ff8a96" : "#fff");
+    if (sudden) { plate(W / 2 - 84, 6, 168, 32, 16, "170,20,40"); text(tr("suddenT"), W / 2, 28, 15, "#ffe45c"); }
+    else { plate(W / 2 - 44, 6, 88, 32, 16, low ? "150,30,40" : "40,36,110");
+    text(`${t / 60 | 0}:${String(t % 60).padStart(2, "0")}`, W / 2, 29, 20, low ? "#ff8a96" : "#fff"); }
     x.restore();
     // Zielhilfe und Waffe unten
     for (const g of gorillas) if (isLocal(g)) {
@@ -462,7 +465,7 @@ function drawHud() {
     }
   }
   // Windanzeige
-  const len = wind * 1.3;
+  const len = clamp(wind * 1.3, -92, 92);
   plate(W / 2 - 78, H - 34, 156, 26, 13);
   text(tr("wind"), W / 2 - 52, H - 16, 10, "#bfb8ff");
   if (wind) { const ax = W / 2 + 22; line([[ax - len / 2, H - 21], [ax + len / 2, H - 21]], "#ff5a6e", 3); line([[ax + len / 2 - Math.sign(wind) * 6, H - 26], [ax + len / 2, H - 21], [ax + len / 2 - Math.sign(wind) * 6, H - 16]], "#ff5a6e", 3); }

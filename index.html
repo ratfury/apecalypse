@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css?v=3ba078d">
+<link rel="stylesheet" href="css/style.css?v=4c3426c">
 </head>
 <body>
 <div id="wrap">
@@ -21,9 +21,9 @@
   <div id="menu">
     <h1 data-t="title"></h1>
     <p id="sub" data-t="sub"></p>
-    <div><button data-mode="ai" data-t="ai"></button> <button data-mode="cpu" data-t="cvc"></button> <button data-mode="2p" data-t="two"></button> <button id="online" data-t="online"></button></div>
+    <div id="modes"><button data-mode="ai" data-t="ai"></button> <button data-mode="2p" data-t="two"></button> <button id="online" data-t="online"></button> <button data-mode="cpu" data-t="cvc"></button></div>
     <p id="prog"></p>
-    <p style="opacity:.8;font-size:clamp(9px,1.25vw,14px)" data-t="help"></p>
+    <details id="help"><summary></summary><div></div></details>
   </div>
   <div id="lobby" hidden>
     <h1 data-t="duel"></h1>
@@ -42,41 +42,42 @@
   <button id="lang"></button>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js" defer></script>
-<script src="vendor/phaser.min.js?v=3ba078d"></script>
-<script src="js/config.js?v=3ba078d"></script>
-<script src="js/i18n.js?v=3ba078d"></script>
-<script src="js/cities.js?v=3ba078d"></script>
-<script src="js/platform.js?v=3ba078d"></script>
-<script src="js/city.js?v=3ba078d"></script>
-<script src="js/residents.js?v=3ba078d"></script>
-<script src="js/gloss.js?v=3ba078d"></script>
-<script src="js/halls.js?v=3ba078d"></script>
-<script src="js/modules.js?v=3ba078d"></script>
-<script src="js/castle.js?v=3ba078d"></script>
-<script src="js/foundry.js?v=3ba078d"></script>
-<script src="js/martians.js?v=3ba078d"></script>
-<script src="js/quips.js?v=3ba078d"></script>
-<script src="js/terrain.js?v=3ba078d"></script>
-<script src="js/match.js?v=3ba078d"></script>
-<script src="js/weapons.js?v=3ba078d"></script>
-<script src="js/progress.js?v=3ba078d"></script>
-<script src="js/repair.js?v=3ba078d"></script>
-<script src="js/flyers.js?v=3ba078d"></script>
-<script src="js/dodge.js?v=3ba078d"></script>
-<script src="js/combat.js?v=3ba078d"></script>
-<script src="js/ai.js?v=3ba078d"></script>
-<script src="js/update.js?v=3ba078d"></script>
-<script src="js/draw.js?v=3ba078d"></script>
-<script src="js/backdrop.js?v=3ba078d"></script>
-<script src="js/input.js?v=3ba078d"></script>
-<script src="js/touch.js?v=3ba078d"></script>
-<script src="js/pause.js?v=3ba078d"></script>
-<script src="js/online.js?v=3ba078d"></script>
-<script src="js/attract.js?v=3ba078d"></script>
-<script src="js/scenes.js?v=3ba078d"></script>
-<script src="js/travel.js?v=3ba078d"></script>
-<script src="js/render.js?v=3ba078d"></script>
-<script src="js/pwa.js?v=3ba078d"></script>
-<script src="js/main.js?v=3ba078d"></script>
+<script src="vendor/phaser.min.js?v=4c3426c"></script>
+<script src="js/config.js?v=4c3426c"></script>
+<script src="js/i18n.js?v=4c3426c"></script>
+<script src="js/cities.js?v=4c3426c"></script>
+<script src="js/platform.js?v=4c3426c"></script>
+<script src="js/city.js?v=4c3426c"></script>
+<script src="js/residents.js?v=4c3426c"></script>
+<script src="js/gloss.js?v=4c3426c"></script>
+<script src="js/halls.js?v=4c3426c"></script>
+<script src="js/modules.js?v=4c3426c"></script>
+<script src="js/castle.js?v=4c3426c"></script>
+<script src="js/foundry.js?v=4c3426c"></script>
+<script src="js/martians.js?v=4c3426c"></script>
+<script src="js/quips.js?v=4c3426c"></script>
+<script src="js/terrain.js?v=4c3426c"></script>
+<script src="js/match.js?v=4c3426c"></script>
+<script src="js/weapons.js?v=4c3426c"></script>
+<script src="js/progress.js?v=4c3426c"></script>
+<script src="js/repair.js?v=4c3426c"></script>
+<script src="js/fate.js?v=4c3426c"></script>
+<script src="js/flyers.js?v=4c3426c"></script>
+<script src="js/dodge.js?v=4c3426c"></script>
+<script src="js/combat.js?v=4c3426c"></script>
+<script src="js/ai.js?v=4c3426c"></script>
+<script src="js/update.js?v=4c3426c"></script>
+<script src="js/draw.js?v=4c3426c"></script>
+<script src="js/backdrop.js?v=4c3426c"></script>
+<script src="js/input.js?v=4c3426c"></script>
+<script src="js/touch.js?v=4c3426c"></script>
+<script src="js/pause.js?v=4c3426c"></script>
+<script src="js/online.js?v=4c3426c"></script>
+<script src="js/attract.js?v=4c3426c"></script>
+<script src="js/scenes.js?v=4c3426c"></script>
+<script src="js/travel.js?v=4c3426c"></script>
+<script src="js/render.js?v=4c3426c"></script>
+<script src="js/pwa.js?v=4c3426c"></script>
+<script src="js/main.js?v=4c3426c"></script>
 </body>
 </html>

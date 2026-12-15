@@ -9,8 +9,8 @@ function update(dt) {
   endT = Math.max(0, endT - dt);
 
   if (state === "play") {
-    if ((left -= dt) <= 0) { left = 0; endMatch(); }
-    if ((windT -= dt) <= 0) { windT = 12; wind = Math.round(rnd(-60, 60) * (CITIES[curCity].wind ?? 1)); }
+    if (!sudden && (left -= dt) <= 0) { left = 0; if (score[0] === score[1]) tieBreak(); else endMatch(); }
+    if (sudden?.kind !== "wind" && (windT -= dt) <= 0) { windT = 12; wind = Math.round(rnd(-60, 60) * (CITIES[curCity].wind ?? 1)); }
     if (!CITIES[curCity].space && !heli && (heliT -= dt) <= 0) { heli = { x: -60, y: rnd(50, 130), vx: rnd(35, 60), down: false, vy: 0 }; heliT = rnd(10, 25); }
   }
 
@@ -46,9 +46,10 @@ function update(dt) {
 
   for (const b of bananas) { b.px = b.x; b.py = b.y; }
   updatePending(dt);
-  if (state === "play") { updateRepair(dt); updateFlyers(dt); updateMartians(dt); }
+  if (state === "play") { updateRepair(dt); updateFlyers(dt); updateMartians(dt); updateFate(dt); }
   const spawned = [], flying = bananas;
   bananas = bananas.filter(b => {
+    culprit = b.owner;
     for (let i = 0; i < 5; i++) {
       step(b, dt / 5);
       trackShot(b);
@@ -69,16 +70,18 @@ function update(dt) {
         if (b.w === 8) { bulletHit(b); return false; }
         if (!hitWall(b)) return false;
       }
+      if (inWater(b)) { spray(b.x, b.y, 8, "star", 130); tone(500, 120, .2, "sine", .07); return false; }
       if (b.y > H || b.x < -300 || b.x > W + 300 || b.age > 12) return false;
     }
     return true;
   });
+  culprit = null;
   for (const b of flying) if (!bananas.includes(b)) noteShot(b);
   bananas.push(...spawned);
   fruitSalad();
 
   const sharing = shareOn; shareOn = false; // Partikel rechnet jede Seite selbst
-  updateParts(dt);
+  fateFx(); updateParts(dt);
   shareOn = sharing;
   netTick();
 }

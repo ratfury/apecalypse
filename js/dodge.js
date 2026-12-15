@@ -18,9 +18,13 @@ function jump(g, dir) {
   g.jump = { x0: g.x, y0: g.y, x1: to.x, y1: to.y, t: 0 }; g.jumpCd = 2;
   tone(200, 600, .2, "triangle");
 }
+function jumpArc(j) {
+  const slow = Math.sqrt(grav());
+  return { k: Math.min(1, j.t / (.55 / slow)), peak: Math.max(30, Math.min(j.y0, j.y1) - 70 / slow) };
+}
 function fly(g, dt) {
-  const j = g.jump, slow = Math.sqrt(grav()), k = Math.min(1, (j.t += dt) / (.55 / slow));
-  const peak = Math.max(30, Math.min(j.y0, j.y1) - 70 / slow);
+  const j = g.jump; j.t += dt;
+  const { k, peak } = jumpArc(j);
   g.x = j.x0 + (j.x1 - j.x0) * k;
   g.y = (1 - k) * (1 - k) * j.y0 + 2 * k * (1 - k) * peak + k * k * j.y1;
   if (k === 1) { g.jump = null; if (j.y1 >= H - 4 || j.y1 - j.y0 > maxDrop()) kill(g, true); }
@@ -47,7 +51,7 @@ function hostage(g) {
 function sacrifice(g) {
   g.hostage = 0; g.shield = .8;
   if (CG) { spray(g.x, g.y - 20, 18, "star", 160); boom(.15); say("caughtT", "caughtB"); return; }
-  civ++;
+  casualty();
   if (gore) { spray(g.x, g.y - 20, gore * 20, "blood", 200); if (gore === 2) spray(g.x, g.y - 20, 4, "limb", 220); }
   boom(.15);
   say("caughtT", "caughtB");

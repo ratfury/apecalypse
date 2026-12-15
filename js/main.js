@@ -7,7 +7,7 @@ addEventListener("load", async () => {
   else if (sdk?.game.isInstantMultiplayer) hostRoom();
 });
 // Browser starten Ton erst nach der ersten Eingabe
-for (const ev of ["pointerdown", "keydown"]) addEventListener(ev, () => { try { ac ||= new AudioContext(); ac.resume(); } catch {} }, { once: true });
+for (const ev of ["pointerdown", "pointerup", "touchend", "keydown"]) addEventListener(ev, () => { try { ac ||= new AudioContext(); ac.resume(); } catch {} }, { once: true });
 
 labels();
 if (CG) $("gore").remove();

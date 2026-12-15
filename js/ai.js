@@ -76,7 +76,7 @@ function trial(me, a, p, w, tx, ty) {
 }
 // alle Würfe eines Rasters, ohne die, die einen selbst erwischen
 function trials(me, w, tx, ty, da, dp) {
-  const list = [], danger = WEAPONS[w].r + 22;
+  const list = [], danger = WEAPONS[w].r * mutant() + 22;
   for (let a = 22; a <= 82; a += da) for (let p = 22; p <= 100; p += dp) {
     const t = trial(me, a, p, w, tx, ty);
     if (Math.hypot(t.x - me.x, t.y - (me.y - 18)) > danger) list.push(t);

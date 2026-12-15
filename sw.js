@@ -1,7 +1,7 @@
 "use strict";
 // Service Worker: legt das Spiel für den Offline-Betrieb ab. deploy-pages.py ersetzt VERSION und FILES bei jedem Bau.
-const VERSION = "3ba078d";
-const FILES = ["./", "index.html", "manifest.webmanifest", "css/style.css", "icons/apple-touch-icon.png", "icons/favicon-32.png", "icons/icon-192.png", "icons/icon-512.png", "js/ai.js", "js/attract.js", "js/backdrop.js", "js/castle.js", "js/cities.js", "js/city.js", "js/combat.js", "js/config.js", "js/dodge.js", "js/draw.js", "js/flyers.js", "js/foundry.js", "js/gloss.js", "js/halls.js", "js/i18n.js", "js/input.js", "js/main.js", "js/martians.js", "js/match.js", "js/modules.js", "js/online.js", "js/pause.js", "js/platform.js", "js/progress.js", "js/pwa.js", "js/quips.js", "js/render.js", "js/repair.js", "js/residents.js", "js/scenes.js", "js/terrain.js", "js/touch.js", "js/travel.js", "js/update.js", "js/weapons.js", "vendor/phaser-LICENSE.md", "vendor/phaser.min.js"];
+const VERSION = "4c3426c";
+const FILES = ["./", "index.html", "manifest.webmanifest", "css/style.css", "icons/apple-touch-icon.png", "icons/favicon-32.png", "icons/icon-192.png", "icons/icon-512.png", "js/ai.js", "js/attract.js", "js/backdrop.js", "js/castle.js", "js/cities.js", "js/city.js", "js/combat.js", "js/config.js", "js/dodge.js", "js/draw.js", "js/fate.js", "js/flyers.js", "js/foundry.js", "js/gloss.js", "js/halls.js", "js/i18n.js", "js/input.js", "js/main.js", "js/martians.js", "js/match.js", "js/modules.js", "js/online.js", "js/pause.js", "js/platform.js", "js/progress.js", "js/pwa.js", "js/quips.js", "js/render.js", "js/repair.js", "js/residents.js", "js/scenes.js", "js/terrain.js", "js/touch.js", "js/travel.js", "js/update.js", "js/weapons.js", "vendor/phaser-LICENSE.md", "vendor/phaser.min.js"];
 const CACHE = "apecalypse-" + VERSION;
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

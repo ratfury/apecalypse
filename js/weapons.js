@@ -27,7 +27,7 @@ function bulletHit(b) {
   crater(b.x, b.y, WEAPONS[8].r);
   spray(b.x, b.y, 3, "rubble", 120);
   for (const w of hit) {
-    civ++;
+    casualty();
     if (CG) umbrella(w);
     else {
       if (gore) spray(w.x, w.y, gore * 6, "blood", 130);
@@ -41,7 +41,7 @@ function bulletGorilla(g, b) {
   if (g.hostage > 0) return sacrifice(g);
   if (++g.lead >= LETHAL) kill(g, false, b.owner);
 }
-const weaponR = b => b.mini ? 18 : WEAPONS[b.w].r;
+const weaponR = b => (b.mini ? 18 : WEAPONS[b.w].r) * mutant();
 
 // Normale der Gebäudekante, damit die Springbombe richtig abprallt
 function bounce(b) {
@@ -63,12 +63,12 @@ function collapse(i, d) {
   cx.clearRect(b.x, 0, b.w, H);
   cx.putImageData(img, b.x * RES, d * RES);
   sinkPristine(b.x, b.w, d);
-  refreshMask();
+  refreshMask(b.x, 0, b.w, H);
   const inside = o => o.x >= b.x && o.x < b.x + b.w;
   b.y += d;
   for (const w of windows) if (inside(w)) {
     w.y += d; w.panic = 2.5;
-    if (w.y > H - 12 && w.n > 0) { civ += w.n; w.n = 0; w.alive = false; }
+    if (w.y > H - 12 && w.n > 0) { casualty(w.n); w.n = 0; w.alive = false; }
   }
   stains = stains.filter(o => !inside(o));
   graves = graves.filter(o => !inside(o));
@@ -78,7 +78,7 @@ let pending = [];
 function maybeCrumble(px, r) {
   const b = buildings.find(b => px >= b.x && px < b.x + b.w);
   if (!b || r < 18 || Math.random() > .3) return;
-  pending.push({ b, left: px < b.x + b.w / 2, t: .6, d: rnd(30, 62) | 0 });
+  pending.push({ by: culprit, b, left: px < b.x + b.w / 2, t: .6, d: rnd(30, 62) | 0 });
   tone(70, 40, .7, "sawtooth", .12);
 }
 function crumble(x0, w, d) {
@@ -92,7 +92,7 @@ function crumble(x0, w, d) {
   const inside = o => o.x >= x0 && o.x < x0 + w;
   for (const r of windows) if (inside(r)) {
     r.y += d; r.panic = 2.5;
-    if (r.y > H - 12 && r.n > 0) { civ += r.n; r.n = 0; r.alive = false; }
+    if (r.y > H - 12 && r.n > 0) { casualty(r.n); r.n = 0; r.alive = false; }
   }
   stains = stains.filter(o => !inside(o));
   graves = graves.filter(o => !inside(o));
@@ -101,7 +101,7 @@ function updatePending(dt) {
   pending = pending.filter(c => {
     if ((c.t -= dt) > 0) { if (Math.random() < .5) spray(c.b.x + (c.left ? .25 : .75) * c.b.w, c.b.y + rnd(0, 40), 1, "rubble", 60); return true; }
     const half = c.b.w / 2, x0 = c.left ? c.b.x : c.b.x + half;
-    crumble(x0, half, c.d);
+    culprit = c.by; crumble(x0, half, c.d); culprit = null;
     for (let i = 0; i < 3; i++) spray(x0 + rnd(0, half), Math.min(H - 12, c.b.y + c.d), 10, "rubble", 200);
     boom(.3); shake = .7;
     return false;

@@ -49,9 +49,9 @@ function leap() {
   for (const w of windows.filter(w => w.n > 0 && w.panic > 2 && !w.alien).sort(() => Math.random() - .5)) {
     if (jumps >= 2 || Math.random() > .3) continue;
     jumps++;
-    if (CG) { civ++; darken(w.x, w.y); umbrella(w); continue; }
+    if (CG) { casualty(); darken(w.x, w.y); umbrella(w); continue; }
     const roll = Math.random(), style = roll < .3 ? "brolly" : roll < .55 || !gore ? "run" : "splat";
-    if (style === "splat") civ++;
+    if (style === "splat") casualty();
     darken(w.x, w.y);
     addPart({ kind: "jumper", style, x: w.x, y: w.y, vx: rnd(-55, 55), vy: -90, life: 12, rot: 0, size: 5, look: Math.random() * 12 | 0, running: false });
     tone(700, 320, .7, "triangle", .06);
@@ -67,7 +67,7 @@ function explode(px, py, r) {
   spray(px, py, 26, "fire", 200); spray(px, py, 18, "rubble");
   let victim = null;
   for (const [w, n] of hit) for (let i = 0; i < n; i++) {
-    civ++; victim = w;
+    casualty(); victim = w;
     if (w.alien) { spray(w.x, w.y, 8, "star", 140); continue; } // Marsianer zerplatzen nur grün
     if (CG) { umbrella(w); continue; }
     if (gore) { spray(w.x, w.y, gore * 12, "blood", 150); if (gore === 2) spray(w.x, w.y, 3, "limb", 160); }
@@ -78,8 +78,8 @@ function explode(px, py, r) {
   for (const g of gorillas) if (!g.dead && !g.shield && Math.hypot(g.x - px, g.y - 18 - py) < r + 10) kill(g);
   return victim;
 }
-function kill(g, byFall, by, wilted) {
-  if (g.dead || state !== "play") return;
+function kill(g, byFall, by, wilted, line) { // line: eigener Spruch zur Todesart
+  if (g.dead || state !== "play" || decided()) return;
   if (g.hostage > 0 && !byFall) return sacrifice(g);
   g.dead = true; g.poison = 0; g.burst = 0; g.deadT = 2.2; g.jump = null; g.hostage = 0;
   if (wilted) { // Marsschleim: kein Knall, der Affe geht einfach ein
@@ -96,13 +96,16 @@ function kill(g, byFall, by, wilted) {
   graves.push({ x: g.x + rnd(-14, 14), y: g.y });
   if (graves.length > 12) graves.shift();
   score[1 - g.p]++; // auch Eigentore zählen für den anderen
-  say(["rip", { name: names[g.p] }], [wilted ? any("wilt") : any(byFall ? "fall" : by === g.p ? "self" : "kill"), ["grave", { e: epitaph }]]);
+  suddenHit();
+  say(["rip", { name: names[g.p] }], [line || (wilted ? any("wilt") : any(byFall ? "fall" : by === g.p ? "self" : "kill")), ["grave", { e: epitaph }]]);
   dirge();
 }
 function report(victim) { if (victim && !gorillas.some(g => g.dead)) { const [k, i] = any("civline"); say("collT", [[k, { i, n: victim.floor }]]); }  }
-function endMatch() {
+// byCiv: bei Gleichstand der Affe, der nach Opfern gewinnt
+function endMatch(byCiv) {
   state = "match"; endT = 1.5; bananas = [];
-  const [a, b] = score, title = a === b ? "draw" : ["wins", { name: names[a > b ? 0 : 1] }];
-  const unlock = mode === "ai" && a > b ? [wonAgainstBruno()] : [];
-  say(title, [...unlock, ["civ", { n: civ }], "fruit", mode === "online" ? "rematch" : "tomenu"], 1e9);
+  const [a, b] = score, winner = a === b ? byCiv : a > b ? 0 : 1, title = winner === undefined ? "draw" : ["wins", { name: names[winner] }];
+  const tie = a === b && winner !== undefined ? [["tieCiv", { a: names[0], b: names[1], n: civBy[0], m: civBy[1] }], "tieCity"] : [];
+  const unlock = mode === "ai" && winner === 0 ? [wonAgainstBruno()] : [];
+  say(title, [...tie, ...unlock, ...(tie.length ? [] : [["civ", { n: civ }], "fruit"]), mode === "online" ? "rematch" : "tomenu"], 1e9);
 }

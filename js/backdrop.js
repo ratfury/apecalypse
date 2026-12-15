@@ -237,6 +237,7 @@ function drawSky() {
   else if (c.id === "luna") { const g = x.createRadialGradient(W / 2 + 40, 90, 40, W / 2 + 40, 90, 84); g.addColorStop(0, "#6ab8ff88"); g.addColorStop(1, "#6ab8ff00"); circle(W / 2 + 40, 90, 84, g); planet(W / 2 + 40, 90, 46, "#2a78d0"); }
   else { const g = x.createRadialGradient(W / 2, 80, 8, W / 2, 80, 90); g.addColorStop(0, "#fffaf0"); g.addColorStop(.16, "#ffe8d0cc"); g.addColorStop(1, "#ffd0a000"); circle(W / 2, 80, 90, g); circle(W / 2, 80, 15, "#fffaf0"); planet(W - 180, 60, 9, "#c9cbd4"); planet(170, 96, 6, "#b8a898"); }
   x.drawImage(scenery.far, 0, 0, W, H);
+  drawFateSky();
 }
 
 /* ---------- Aufbauten auf den Dächern ---------- */

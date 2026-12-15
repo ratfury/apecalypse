@@ -4,6 +4,10 @@
 let touchUI = matchMedia("(pointer: coarse)").matches;
 addEventListener("pointerdown", e => { if (e.pointerType === "touch") touchUI = true; }, true);
 
+// iPhone: Nur ein abgefangenes touchstart verhindert Lupe, Markierung und Zoom beim Halten; die Pointer-Ereignisse kommen trotzdem an
+const noTouch = el => { for (const ev of ["touchstart", "touchmove", "touchend"]) el.addEventListener(ev, e => { if (e.cancelable) e.preventDefault(); }, { passive: false }); };
+noTouch(cv);
+for (const ev of ["selectstart", "dragstart", "gesturestart"]) document.addEventListener(ev, e => { if (e.target.tagName !== "INPUT") e.preventDefault(); });
 // welcher Affe gemeint ist, entscheidet sich beim Drücken
 const padOwner = side => mode === "2p" ? gorillas[side] : gorillas.find(isLocal);
 function padButton(side, k) {
@@ -13,7 +17,7 @@ function padButton(side, k) {
   else b.innerHTML = `<svg viewBox="0 0 24 24" style="transform:rotate(${{ jl: -90, jr: 90, u: 0, d: 180 }[k]}deg)"><path d="M12 5 20 17.5H4z"/></svg>`;
   let code = null;
   const up = () => { if (code) { release(code); code = null; b.classList.remove("held"); } };
-  b.addEventListener("pointerdown", e => { e.preventDefault(); const g = padOwner(side); if (!g || code) return; b.setPointerCapture(e.pointerId); code = keysOf(g)[0][k][0]; press(code); b.classList.add("held"); });
+  b.addEventListener("pointerdown", e => { e.preventDefault(); const g = padOwner(side); if (!g || code) return; code = keysOf(g)[0][k][0]; press(code); try { b.setPointerCapture(e.pointerId); } catch {} b.classList.add("held"); });
   for (const ev of ["pointerup", "pointercancel", "lostpointercapture"]) b.addEventListener(ev, up);
   b.addEventListener("contextmenu", e => e.preventDefault());
   return b;
@@ -21,6 +25,7 @@ function padButton(side, k) {
 function makePad(side, rows) {
   const pad = document.createElement("div"); pad.className = `pad side${side}`; pad.hidden = true;
   for (const r of rows) { const row = document.createElement("div"); row.append(...r.map(k => padButton(side, k))); pad.append(row); }
+  noTouch(pad);
   document.body.append(pad);
   return pad;
 }

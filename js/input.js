@@ -120,6 +120,9 @@ function restart() {
 }
 addEventListener("blur", () => { keys.clear(); keyCharges.clear(); charge = null; });
 let status = null, copyKey = "copy";
+const SMALL = matchMedia("(max-width: 700px), (max-height: 520px)"); // wie in css/style.css
+SMALL.addEventListener("change", () => { $("help").open = !SMALL.matches; labels(); });
+$("help").open = !SMALL.matches;
 function labels() {
   document.documentElement.lang = lang === "zh" ? "zh-Hans" : lang;
   document.querySelectorAll("[data-t]").forEach(el => el.innerHTML = TEXTS[lang][el.dataset.t]);
@@ -129,6 +132,10 @@ function labels() {
   $("lang").textContent = "🌐 " + LABEL[lang];
   if ($("gore")) $("gore").textContent = `💀 ${tr("gore")}: ${tr(["gorelv", gore])}`;
   $("snd").textContent = `${sound ? "🔊" : "🔇"} ${tr("sound")}: ${tr(sound ? "on" : "off")}`;
+  // Anleitung: am Rechner alles, auf dem Handy nur die Fingerbedienung, Schritt für Schritt
+  const rows = tr("help").split("<br>"), phone = [rows[0], ...rows[2].replace(/^[^:：]*[:：]\s*/, "").split(/\s*·\s*/), rows[6]];
+  $("help").querySelector("summary").textContent = { de: "Steuerung", en: "Controls", fr: "Commandes", es: "Controles", zh: "操作说明" }[lang];
+  $("help").querySelector("div").innerHTML = (SMALL.matches ? phone : rows).map(r => `<p>${r}</p>`).join("");
   $("prog").textContent = tr(["prog", { n: Math.min(wins + 1, ORDER.length), m: ORDER.length }]);
 }
 $("lang").onclick = () => { lang = LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length]; store.set("gt-lang", lang); labels(); $("lang").blur(); };

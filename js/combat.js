@@ -1,8 +1,13 @@
 "use strict";
 /* ---------- Wurf ---------- */
 // Winkel 0 = Richtung Gegner, 90 = senkrecht
+// Wurfrichtung: immer zum anderen Affen, auch wenn die beiden die Seiten getauscht haben (1 = rechts)
+function facing(g) {
+  const home = g.p ? -1 : 1, foe = state === "scene" ? null : gorillas[1 - g.p];
+  return foe && Math.abs(foe.x - g.x) > 1 ? Math.sign(foe.x - g.x) : home;
+}
 function launch(g, angle, power, w = g.weapon) {
-  const a = angle * Math.PI / 180, dir = g.p === 0 ? 1 : -1, v = power * 6.4 * WEAPONS[w].speed * Math.pow(grav(), .35); // bei wenig Schwerkraft etwas sanfter
+  const a = angle * Math.PI / 180, dir = facing(g), v = power * 6.4 * WEAPONS[w].speed * Math.pow(grav(), .35); // bei wenig Schwerkraft etwas sanfter
   return { x: g.x + dir * 14, y: g.y - 40, vx: Math.cos(a) * v * dir, vy: -Math.sin(a) * v, rot: 0, age: 0, owner: g.p, w, dir, bounces: 0, drill: 0 };
 }
 function step(b, dt) {

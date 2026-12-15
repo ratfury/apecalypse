@@ -53,8 +53,8 @@ function update(dt) {
       step(b, dt / 5);
       trackShot(b);
       b.rot += dt / 5 * 12;
-      if (Math.hypot(b.x - W / 2, b.y - 60) < 30 && !sunHurt && !CITIES[curCity].space) { sunHurt = true; tone(500, 90, .5, "sawtooth"); say("ouch", phase === "night" ? "moon" : "sun"); }
-      if (Math.hypot(b.x - W / 2, b.y - 60) < 90) sunMood = .4;
+      if (Math.hypot(b.x - SUN.x, b.y - SUN.y) < SUN.r - 5 && !sunHurt && !CITIES[curCity].space) { sunHurt = true; tone(500, 90, .5, "sawtooth"); say("ouch", phase === "night" ? "moon" : "sun"); }
+      if (Math.hypot(b.x - SUN.x, b.y - SUN.y) < 95) sunMood = .4;
       hitMartians(b);
       if (hitFlyer(b)) return false;
       if (heli && !heli.down && Math.abs(b.x - heli.x) < 30 && Math.abs(b.y - heli.y) < 16) { heli.down = true; boom(); spray(b.x, b.y, 30, "fire"); return false; }

@@ -1,0 +1,21 @@
+{
+  "name": "ApeCalypse",
+  "short_name": "ApeCalypse",
+  "description": "Zwei Affen. Eine Stadt. Explosive Bananen.",
+  "lang": "de",
+  "id": "./",
+  "start_url": "./?pwa=1",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "landscape",
+  "background_color": "#0d0a24",
+  "theme_color": "#0d0a24",
+  "categories": ["games"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

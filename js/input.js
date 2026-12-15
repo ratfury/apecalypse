@@ -29,20 +29,21 @@ function slingAim(d, p) {
   d.dx = dx; d.dy = dy; d.armed = len >= PULL;
   if (!d.armed) return;
   d.pulled = true;
-  g.angle = clamp(Math.atan2(dy, -dx * (g.p ? -1 : 1)) * 180 / Math.PI, 0, 180);
+  g.angle = clamp(Math.atan2(dy, -dx * facing(g)) * 180 / Math.PI, 0, 180);
   g.power = clamp(len / FULL * 100, 1, 100);
 }
 // Die Maus zielt: Winkel = Richtung vom Affen zum Zeiger. Zu zweit zählt die Bildhälfte.
 const mousePlayer = s => mode === "online" ? me : mode === "2p" && s.x > W / 2 ? 1 : 0;
-function mouseAim(g, s) {
-  const dx = (s.x - g.x) * (g.p ? -1 : 1), dy = g.y - 40 - s.y;
+// Bloßes Überfahren zielt nie nach hinten, sonst zeigt die Waffe am Levelstart zufällig weg vom Gegner
+function mouseAim(g, s, held = true) {
+  const dx = (s.x - g.x) * facing(g), dy = g.y - 40 - s.y;
+  if (!held && dx < 0) return;
   g.angle = dy < 0 ? (dx < 0 ? 180 : 0) : Math.atan2(dy, dx) * 180 / Math.PI;
 }
 cv.addEventListener("contextmenu", e => e.preventDefault());
 cv.addEventListener("pointerdown", e => {
   if (state === "match") {
-    if (endT) return;
-    if (mode !== "online") restart(); else if (!isGuest()) newMatch(); // nächstes Match; das Menü erreicht man oben über „Menü“
+    nextMatch();
     return;
   }
   if (state !== "play") return;
@@ -65,7 +66,7 @@ cv.addEventListener("pointerdown", e => {
 });
 cv.addEventListener("pointermove", e => {
   if (state !== "play") return;
-  if (e.pointerType === "mouse") { const s = pos(e), g = gorillas[charge ? charge.p : mousePlayer(s)]; if (g && isLocal(g)) mouseAim(g, s); }
+  if (e.pointerType === "mouse") { const s = pos(e), g = gorillas[charge ? charge.p : mousePlayer(s)]; if (g && isLocal(g)) mouseAim(g, s, !!charge); }
   else if (drags.has(e.pointerId)) slingAim(drags.get(e.pointerId), pos(e));
 });
 cv.addEventListener("pointerup", e => {
@@ -83,8 +84,14 @@ cv.addEventListener("pointerup", e => {
   else if (!d.pulled && Math.abs(p.x - g.x) < 30 && Math.abs(p.y - (g.y - 20)) < 34) hostage(g); // Antippen: Schild; zurückgeschoben: abgebrochen
 });
 cv.addEventListener("pointercancel", e => { drags.delete(e.pointerId); charge = null; });
+// nächstes Match per Klick, Leertaste oder Enter; das Menü erreicht man oben über „Menü“
+function nextMatch() {
+  if (endT) return; // kurz warten, damit ein letzter Wurf nicht gleich weiterklickt
+  if (mode !== "online") restart(); else if (!isGuest()) newMatch();
+}
 function press(code, repeat) {
   if (paused) return false;
+  if (state === "match" && ["Space", "Enter", "NumpadEnter"].includes(code)) { if (!repeat) nextMatch(); return true; }
   if (state === "play" && !repeat) for (const g of gorillas) {
     const digit = /^(?:Digit|Numpad)([0-9])$/.exec(code);
     if (digit && isLocal(g) && (mode !== "2p" || !g.p)) pickWeapon(g, (+digit[1] + 9) % 10);

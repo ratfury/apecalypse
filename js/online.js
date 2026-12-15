@@ -93,6 +93,7 @@ const REPLAY = {
   tone, boom, say, crater, darken, crumble, addPart: p => { if (gore || p.kind === "tenant" || p.kind === "jumper" || p.kind === "wilt") parts.push({ ...p }); },
   spray: (px, py, n, kind, spd) => { if (gore || (kind !== "blood" && kind !== "limb")) spray(px, py, n, kind, spd); },
   city: (seed, ci) => buildCity(seed, CITIES[ci] ? ci : 0),
+  heap: px => rubbleHeap(px),
   collapse,
   start: p => { phase = p === "day" ? "day" : "night"; parts = []; stains = []; msg = null; $("lobby").hidden = true; },
 };

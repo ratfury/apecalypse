@@ -9,26 +9,89 @@ function text(s, px, py, size = 14, c = "#fff", align = "center") {
 }
 function line(pts, c, w) { x.strokeStyle = c; x.lineWidth = w; x.lineCap = "round"; x.lineJoin = "round"; x.beginPath(); pts.forEach(([a, b], i) => i ? x.lineTo(a, b) : x.moveTo(a, b)); x.stroke(); }
 
-// Sonne oder Mond, beide mit demselben Gesicht
+// Kugel mit Lichthof, Verlauf und Glanzfleck
+function orb(px, py, r, light, mid, edge, halo) {
+  const glow = x.createRadialGradient(px, py, r * .8, px, py, r * 2.4); glow.addColorStop(0, halo + "66"); glow.addColorStop(1, halo + "00");
+  circle(px, py, r * 2.4, glow);
+  const body = x.createRadialGradient(px - r * .4, py - r * .45, 1, px, py, r); body.addColorStop(0, light); body.addColorStop(.5, mid); body.addColorStop(1, edge);
+  circle(px, py, r, body);
+  glint(px, py, r - 4, "b0", 3);
+}
+// Sonne oder Mond: ein pausbäckiges Baby. Es gluckst, wenn es knallt, und heult, wenn man es trifft.
+const SUN = { x: W / 2, y: 76, r: 33 };
+const CRY = 4; // Sekunden, dann hat es sich beruhigt und trägt nur noch das Pflaster
+let cryFrom = null;
 function drawSun() {
-  const px = W / 2, py = 60;
-  if (phase === "night") {
-    circle(px, py, 36, "#dfe6ff18"); circle(px, py, 27, "#dfe3ee");
-    for (const [dx, dy, r] of [[-17, -8, 4], [15, 11, 5], [-9, 17, 3], [16, -13, 2.5]]) circle(px + dx, py + dy, r, "#bcc2d4");
-  } else {
-  for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283 + time * .15; line([[px + Math.cos(a) * 30, py + Math.sin(a) * 30], [px + Math.cos(a) * 42, py + Math.sin(a) * 42]], "#ffd23f", 3); }
-  circle(px, py, 27, "#ffd23f");
+  if (!sunHurt) cryFrom = null; else cryFrom ??= time;
+  const crying = sunHurt && time - cryFrom < CRY;
+  const night = phase === "night", px = SUN.x, r = SUN.r, dead = gorillas.some(g => g.dead);
+  const laugh = !crying && (sunMood > 0 || dead), sleep = night && !laugh && !crying;
+  const py = SUN.y + Math.sin(time * 1.6) * 2;
+  const oval = (ex, ey, rx, ry, c, turn = 0) => { x.fillStyle = c; x.beginPath(); x.ellipse(ex, ey, rx, ry, turn, 0, 7); x.fill(); };
+  const curve = (ax, ay, mx, my, bx, by, c, w) => { x.strokeStyle = c; x.lineWidth = w; x.lineCap = "round"; x.beginPath(); x.moveTo(ax, ay); x.quadraticCurveTo(mx, my, bx, by); x.stroke(); };
+  if (!night) for (let i = 0; i < 16; i++) { // weiche Strahlen, abwechselnd lang und kurz
+    const a = i / 16 * 6.283 + time * .12, far = r + (i % 2 ? 11 : 18) + Math.sin(time * 3 + i) * 2;
+    x.fillStyle = i % 2 ? "#ffb224" : "#ffd23f";
+    x.beginPath(); x.moveTo(px + Math.cos(a - .15) * r * .9, py + Math.sin(a - .15) * r * .9);
+    x.quadraticCurveTo(px + Math.cos(a) * far * 1.12, py + Math.sin(a) * far * 1.12, px + Math.cos(a + .15) * r * .9, py + Math.sin(a + .15) * r * .9); x.fill();
   }
-  const dead = gorillas.some(g => g.dead);
-  if (sunHurt) { for (const dx of [-9, 9]) { line([[px + dx - 4, py - 10], [px + dx + 4, py - 2]], "#000", 2); line([[px + dx + 4, py - 10], [px + dx - 4, py - 2]], "#000", 2); } rect(px - 28, py - 22, 56, 7, "#eee"); }
-  else { circle(px - 9, py - 6, sunMood ? 5 : 3, "#000"); circle(px + 9, py - 6, sunMood ? 5 : 3, "#000"); }
-  if (sunMood && !dead) circle(px, py + 11, 7, "#000");
-  else { x.strokeStyle = "#000"; x.lineWidth = 2; x.beginPath(); x.arc(px, py + (dead ? 3 : 6), 11, .3, 2.84); x.stroke(); } // bei Leichen grinst sie breiter
-  if (dead && !sunHurt) rect(px - 7, py + 13, 14, 4, "#c0392b");
+  if (night) orb(px, py, r, "#ffffff", "#e6e9f6", "#a4aac8", "#dfe6ff"); else orb(px, py, r, "#fff6c4", "#ffd766", "#f59a22", "#ffd23f");
+  oval(px, py + 3, r * .8, r * .76, night ? "#f2e6e8" : "#ffdcae"); // Babygesicht
+  const skinLine = night ? "#9a7a86" : "#b5622a";
+  // Haarlocke
+  curve(px - 3, py - r + 6, px - 8, py - r - 11, px + 5, py - r - 6, skinLine, 3);
+  curve(px + 5, py - r - 6, px + 11, py - r - 1, px + 4, py - r + 1, skinLine, 2.4);
+  // Pausbacken
+  for (const d of [-1, 1]) oval(px + d * r * .5, py + 11, 8, 5.5, night ? "#f0a8b8aa" : "#ff8a7ab0");
+  // Augen: folgen der nächsten Banane
+  const near = bananas.reduce((a, b) => !a || Math.hypot(b.x - px, b.y - py) < Math.hypot(a.x - px, a.y - py) ? b : a, null);
+  const lx = near ? clamp((near.x - px) / 90, -1, 1) * 2.4 : Math.sin(time * .7) * 1.4, ly = near ? clamp((near.y - py) / 90, -1, 1) * 2 : 0;
+  const blink = time % 4.2 < .14;
+  for (const d of [-1, 1]) {
+    const ex = px + d * 11.5, ey = py - 2;
+    if (crying) { curve(ex - 6, ey - 3, ex, ey + 1, ex + 6, ey - 3 + d * 0, "#4a2410", 2.4); curve(ex - 5, ey + 1, ex, ey - 2, ex + 5, ey + 1, "#4a2410", 2); }
+    else if (sleep || blink) curve(ex - 6, ey, ex, ey + 4.5, ex + 6, ey, "#4a2410", 2.2);
+    else if (laugh) curve(ex - 6, ey + 1, ex, ey - 7, ex + 6, ey + 1, "#4a2410", 2.6);
+    else {
+      oval(ex, ey, 7.4, 8.2, "#fff"); oval(ex + lx, ey + ly + .5, 4.8, 5.4, "#4a2a18"); oval(ex + lx, ey + ly + 1, 2.6, 3, "#100804");
+      circle(ex + lx - 1.8, ey + ly - 2, 1.9, "#fff"); circle(ex + lx + 1.6, ey + ly + 2.4, .9, "#fff");
+      x.strokeStyle = "#8a4a2a"; x.lineWidth = 1.1; x.beginPath(); x.ellipse(ex, ey, 7.4, 8.2, 0, 3.3, 6.1); x.stroke(); // Lid
+    }
+    curve(ex - 5, ey - 11 + (crying ? -d * 3 : 0), ex, ey - 13.5, ex + 5, ey - 11 + (crying ? d * 3 : 0), skinLine + "aa", 1.6); // Brauen
+  }
+  curve(px - 3, py + 7, px, py + 10.5, px + 3, py + 7, skinLine, 1.7); // Stupsnase
+  if (crying) { // Plärren mit Tränen
+    oval(px, py + 19, 8.5, 7 + Math.sin(time * 16), "#7a1c22"); oval(px, py + 23, 5, 2.6, "#f0707a"); rect(px - 3, py + 12.5, 3, 3, "#fff");
+    for (const d of [-1, 1]) for (let i = 0; i < 2; i++) { const k = (time * 1.6 + i * .5 + d * .2 + 1) % 1; oval(px + d * (16 + k * 12), py + 4 + k * k * 30, 2.6, 3.8, "#7fd4ff"); }
+  } else if (laugh) { // Glucksen mit den ersten beiden Zähnchen
+    const open = 8 + Math.abs(Math.sin(time * 14)) * 2.5;
+    x.fillStyle = "#7a1c22"; x.beginPath(); x.moveTo(px - 11, py + 13); x.quadraticCurveTo(px, py + 15, px + 11, py + 13); x.quadraticCurveTo(px, py + 13 + open * 2, px - 11, py + 13); x.fill();
+    oval(px, py + 13 + open * .72, 5, 2.4, "#f0707a"); rect(px - 4, py + 13.8, 3.4, 3.4, "#fff"); rect(px + .6, py + 13.8, 3.4, 3.4, "#fff");
+  } else if (sleep) { // Schnuller und Schnarchen
+    oval(px, py + 17, 8, 6, "#6ab8ff"); circle(px, py + 17 + Math.sin(time * 5) * .8, 3.2, "#2a78d0"); circle(px - 2.5, py + 14.5, 1.4, "#fff");
+    for (let i = 0; i < 3; i++) { const k = (time * .35 + i / 3) % 1; x.globalAlpha = 1 - k; text("z", px + r + 6 + k * 22, py - 8 - k * 30, 9 + k * 9, "#dfe6ff"); x.globalAlpha = 1; }
+  } else {
+    curve(px - 7, py + 15, px, py + 22, px + 7, py + 15, "#9a3a2a", 2.2);
+    oval(px + 2.5, py + 19.5, 2.6, 2, "#f0707a"); // Zungenspitze
+  }
+  if (sunHurt) { x.save(); x.translate(px + 14, py - 21); x.rotate(.5); rect(-9, -3.5, 18, 7, "#e8b890"); rect(-3, -3.5, 6, 7, "#d89a70"); x.restore(); } // Pflaster
+}
+const INK = "#100b16";
+// Glanzlicht: heller Bogen oben links auf runden Körperteilen
+function glint(px, py, r, a = "99", w = 1.8) { x.strokeStyle = "#ffffff" + a; x.lineWidth = w; x.lineCap = "round"; x.beginPath(); x.arc(px, py, r, 3.5, 4.6); x.stroke(); }
+// Wehendes Fell beim Sprung: kurze, weiche Strähnen entlang der Linie (ax,ay)-(bx,by)
+function mane(ax, ay, bx, by, wx, wy, len, color, shine, speed) {
+  x.lineCap = "round";
+  for (let i = 0; i < 18; i++) {
+    const t = i / 17, px = ax + (bx - ax) * t, py = ay + (by - ay) * t;
+    const l = len * (.8 + (i * 7 % 5) * .08), wave = Math.sin(time * speed - i * .55) * .8;
+    x.strokeStyle = i % 4 === 1 ? shine : color; x.lineWidth = i % 4 === 1 ? .9 : 1.8;
+    x.beginPath(); x.moveTo(px, py); x.quadraticCurveTo(px + wx * l * .5 - wy * wave, py + wy * l * .5 + wx * wave, px + wx * l, py + wy * l); x.stroke();
+  }
 }
 function drawGorilla(g) {
   if (g.dead || (g.shield && Math.sin(time * 30) < -.3)) return;
-  const px = g.x, py = g.y - (g.lift || 0), fur = g.p ? "#6d4a3a" : "#4b4b57", skin = "#c9976f", dir = g.p ? -1 : 1;
+  const px = g.x, py = g.y - (g.lift || 0), fur = g.p ? "#6d4a3a" : "#4b4b57", skin = "#c9976f", dir = facing(g);
   const bob = Math.sin(time * 3 + g.p * 2), dark = g.p ? "#4a2f24" : "#2e2e39", light = g.p ? "#8d6350" : "#686878";
   const up = g.throwT > 0;
   // beim Laufen, Springen und Klettern eine eigene Haltung
@@ -39,25 +102,38 @@ function drawGorilla(g) {
     x.fillStyle = "#bfe6ff2a"; x.strokeStyle = "#e8f6ffcc"; x.lineWidth = 1.4; x.beginPath(); x.arc(hx, py - 38, 15, 0, 7); x.fill(); x.stroke();
   }
   function drawStanding() {
+  const calm = state === "play" || state === "match", foe = calm ? gorillas[1 - g.p] : null;
+  // Brusttrommeln: wenn der Gegner liegt, sonst ab und zu aus Übermut
+  const beat = calm && !up && (foe?.dead || (time + g.p * 3.7) % 9 < 1.1), thump = Math.sin(time * 22);
+  const breath = Math.sin(time * 2.4 + g.p * 2) * .5 + .5;
+  const blink = (time + g.p * 1.3) % 3.4 < .13;
   x.fillStyle = "#0004"; x.beginPath(); x.ellipse(px, py, 17, 3, 0, 0, 7); x.fill();
-  const arm = pts => { line(pts, dark, 10); line(pts, fur, 7); circle(...pts.at(-1), 4, skin); };
-  line([[px - 6, py - 14], [px - 11, py - 3]], dark, 10); line([[px + 6, py - 14], [px + 11, py - 3]], dark, 10);
+  const arm = pts => { line(pts, INK, 12); line(pts, dark, 10); line(pts, fur, 7); line(pts.map(([a, b]) => [a - 1.6, b - 1.6]), "#ffffff38", 2); circle(...pts.at(-1), 4.6, INK); circle(...pts.at(-1), 3.8, skin); };
+  for (const d of [-1, 1]) { const leg = [[px + d * 6, py - 14], [px + d * 11, py - 3]]; line(leg, INK, 12); line(leg, dark, 10); }
   circle(px - 12, py - 2, 3.5, skin); circle(px + 12, py - 2, 3.5, skin);
-  arm([[px - dir * 11, py - 28], [px - dir * 21, py - 19 + bob], [px - dir * 17, py - 6 + bob]]);
+  if (!beat) arm([[px - dir * 11, py - 28], [px - dir * 21, py - 19 + bob - breath], [px - dir * 17, py - 6 + bob]]);
+  x.save(); x.translate(px, py - 9); x.scale(1 + breath * .035, 1 + breath * .045); x.translate(-px, -(py - 9));
   const body = x.createRadialGradient(px - 5, py - 29, 2, px, py - 21, 19); body.addColorStop(0, light); body.addColorStop(1, dark);
-  x.fillStyle = body; x.beginPath(); x.moveTo(px - 15, py - 27); x.bezierCurveTo(px - 14, py - 40, px + 14, py - 40, px + 15, py - 27); x.bezierCurveTo(px + 13, py - 13, px + 8, py - 9, px, py - 9); x.bezierCurveTo(px - 8, py - 9, px - 13, py - 13, px - 15, py - 27); x.fill();
+  x.fillStyle = body; x.beginPath(); x.moveTo(px - 15, py - 27); x.bezierCurveTo(px - 14, py - 40, px + 14, py - 40, px + 15, py - 27); x.bezierCurveTo(px + 13, py - 13, px + 8, py - 9, px, py - 9); x.bezierCurveTo(px - 8, py - 9, px - 13, py - 13, px - 15, py - 27); x.fill(); x.strokeStyle = INK; x.lineWidth = 1.5; x.stroke(); glint(px - 2, py - 24, 11, "70", 2.6);
   x.fillStyle = skin; x.beginPath(); x.ellipse(px - 4, py - 25, 5, 4, .2, 0, 7); x.ellipse(px + 4, py - 25, 5, 4, -.2, 0, 7); x.fill(); // Brust
   line([[px, py - 28], [px, py - 14]], "#0004", 1);
-  arm([[px + dir * 11, py - 28], [px + dir * 21, py - (up ? 42 : 19)], [px + dir * 18, py - (up ? 52 : 6)]]);
-  const hy = py - 38 + bob;
+  x.restore();
+  if (beat) for (const d of [-1, 1]) { const hit = Math.max(0, thump * d) * 6; arm([[px + d * 11, py - 28], [px + d * (22 - hit), py - 17], [px + d * (12 - hit), py - 24]]); }
+  else arm([[px + dir * 11, py - 28], [px + dir * 21, py - (up ? 42 : 19) - breath], [px + dir * 18, py - (up ? 52 : 6)]]);
+  const hy = py - 38 + bob - breath * 1.2 - (beat ? 2 : 0);
   circle(px - 10, hy, 3, dark); circle(px + 10, hy, 3, dark);
-  circle(px, hy - 3, 7, fur); circle(px, hy, 10, fur);
+  circle(px, hy - 3, 8.2, INK); circle(px, hy, 11.2, INK); circle(px, hy - 3, 7, fur); circle(px, hy, 10, fur); glint(px, hy - 1, 7.5, "88", 2.4);
   x.fillStyle = skin; x.beginPath(); x.ellipse(px + dir * 2, hy + 3, 7, 5.5, 0, 0, 7); x.fill();
-  circle(px + dir * 2 - 3, hy - 2, 2.2, "#fff"); circle(px + dir * 2 + 3, hy - 2, 2.2, "#fff");
-  circle(px + dir * 3 - 3, hy - 2, 1.2, "#000"); circle(px + dir * 3 + 3, hy - 2, 1.2, "#000");
+  if (blink) for (const d of [-3, 3]) line([[px + dir * 2 + d - 2, hy - 2], [px + dir * 2 + d + 2, hy - 2]], INK, 1.3);
+  else {
+    circle(px + dir * 2 - 3, hy - 2, 2.2, "#fff"); circle(px + dir * 2 + 3, hy - 2, 2.2, "#fff");
+    circle(px + dir * 3 - 3, hy - 2, 1.2, "#000"); circle(px + dir * 3 + 3, hy - 2, 1.2, "#000");
+  }
   line([[px + dir * 2 - 6, hy - 6], [px + dir * 2, hy - 4], [px + dir * 2 + 6, hy - 6]], dark, 2.5); // böse Brauen
   circle(px + dir * 2 - 1.5, hy + 2, .9, "#3a2418"); circle(px + dir * 2 + 1.5, hy + 2, .9, "#3a2418");
-  line([[px + dir * 2 - 3, hy + 5.5], [px + dir * 2 + 3, hy + (up ? 6.5 : 5)]], "#3a2418", 1.2);
+  circle(px + dir * 2 - 3.6, hy - 2.7, .6, "#fff"); circle(px + dir * 2 + 2.4, hy - 2.7, .6, "#fff");
+  if (beat) { circle(px + dir * 2, hy + 5.5, 3, "#3a1010"); rect(px + dir * 2 - 2, hy + 3, 4, 1.4, "#fff"); } // Gebrüll
+  else line([[px + dir * 2 - 3, hy + 5.5], [px + dir * 2 + 3, hy + (up ? 6.5 : 5)]], "#3a2418", 1.2);
   }
   if (g.risen) { x.strokeStyle = "#ffe45c"; x.lineWidth = 2; x.beginPath(); x.ellipse(px, py - 52 + bob, 8, 2.5, 0, 0, 7); x.stroke(); } // Auferstandene tragen Heiligenschein
   if (state === "play") { rect(px - 14, py + 4, 28, 4, "#0008"); rect(px - 14, py + 4, 28 * (1 - Math.min(1, g.cd / g.cdMax)), 4, g.cd ? "#ff8c1a" : "#7dff6b"); rect(px - 14, py + 9, 28 * (1 - g.jumpCd / 2), 2, "#6bd5ff"); if (!g.shieldUsed) circle(px + 19, py + 7, 3, CG ? "#d9455f" : "#e8b48c"); } // Nachladen, Sprung, Schild bereit
@@ -88,14 +164,25 @@ function drawGorilla(g) {
 function drawMoving(g, pose, fur, dark, light, skin) {
   const d = g.jump ? Math.sign(g.jump.x1 - g.jump.x0) || 1 : g.face || 1;
   const phase = (g.stride || 0) / 11, up = g.throwT > 0;
-  const limb = (a, b, c, color, w) => { line([a, b, c], dark, w + 3); line([a, b, c], color, w); circle(c[0], c[1], w / 2, skin); };
+  const limb = (a, b, c, color, w) => { line([a, b, c], INK, w + 5); line([a, b, c], dark, w + 3); line([a, b, c], color, w); line([a, b, c].map(([p, q]) => [p - 1.4, q - 1.4]), "#ffffff30", 1.8); circle(c[0], c[1], w / 2 + .8, INK); circle(c[0], c[1], w / 2, skin); };
+  // Flugrichtung aus der Sprungbahn: das Fell weht entgegen
+  let wx = 0, wy = 0;
+  if (g.jump?.t !== undefined) {
+    const j = g.jump, slow = Math.sqrt(grav()), k = Math.min(1, j.t / (.55 / slow)), peak = Math.max(30, Math.min(j.y0, j.y1) - 70 / slow);
+    const vx = Math.abs(j.x1 - j.x0), vy = 2 * (1 - k) * (peak - j.y0) + 2 * k * (j.y1 - peak), v = Math.hypot(vx, vy) || 1;
+    wx = -vx / v; wy = -vy / v;
+  }
   x.save(); x.translate(g.x, g.y - (g.lift || 0)); x.scale(d, 1); // ab hier schaut er immer nach rechts
+  if (wx || wy) for (let i = 0; i < 4; i++) { // Luftzüge
+    const off = (time * 3 + i * .27) % 1, sx = wx * (18 + off * 26) - wy * (i - 1.5) * 11, sy = -24 + wy * (18 + off * 26) + wx * (i - 1.5) * 11;
+    line([[sx, sy], [sx + wx * 13, sy + wy * 13]], `rgba(255,255,255,${(1 - off) * .7})`, 1.6);
+  }
   const torso = (cx0, cy0, rx, ry, tilt) => {
     const grad = x.createRadialGradient(cx0 - 3, cy0 - 5, 2, cx0, cy0, rx + 3); grad.addColorStop(0, light); grad.addColorStop(1, dark);
-    x.fillStyle = grad; x.beginPath(); x.ellipse(cx0, cy0, rx, ry, tilt, 0, 7); x.fill();
+    x.fillStyle = grad; x.beginPath(); x.ellipse(cx0, cy0, rx, ry, tilt, 0, 7); x.fill(); x.strokeStyle = INK; x.lineWidth = 1.5; x.stroke(); glint(cx0, cy0, Math.min(rx, ry) - 3, "70", 2.6);
   };
   const profile = (hx, hy) => {
-    circle(hx - 3, hy - 4, 6.5, fur); circle(hx, hy, 9, fur); circle(hx - 4, hy - 1, 2.6, dark);
+    circle(hx - 3, hy - 4, 7.7, INK); circle(hx, hy, 10.2, INK); circle(hx - 3, hy - 4, 6.5, fur); circle(hx, hy, 9, fur); glint(hx, hy, 6.5, "88", 2.2); circle(hx - 4, hy - 1, 2.6, dark);
     x.fillStyle = skin; x.beginPath(); x.ellipse(hx + 6, hy + 3, 6, 4.8, .15, 0, 7); x.fill();
     circle(hx + 4, hy - 2, 2.1, "#fff"); circle(hx + 4.8, hy - 2, 1.1, "#000");
     line([[hx, hy - 6], [hx + 8, hy - 3.5]], dark, 2.5); circle(hx + 10.5, hy + 1.5, .9, "#3a2418");
@@ -121,11 +208,27 @@ function drawMoving(g, pose, fur, dark, light, skin) {
     };
     if (!air) { x.fillStyle = "#0004"; x.beginPath(); x.ellipse(1, 0, 21, 3, 0, 0, 7); x.fill(); }
     leg(Math.PI, dark); arm(0, dark);
+    // das Fell weht nach hinten und vom Rücken weg
+    const flow = Math.hypot(wx - .15, wy - .75) || 1, fx = (wx - .15) / flow, fy = (wy - .75) / flow;
+    if (air) mane(3, -34 - bob, -12, -23 - bob, fx, fy, 6.5, dark, light, 24);
     torso(-1, -24 - bob, 15, 11.5, -.45);
     leg(0, fur);
+    if (air) mane(12, -42.5 - bob, 6, -37 - bob, fx, fy, 4.5, fur, light, 28);
     profile(13, -35 - bob);
     arm(Math.PI, fur, true);
   }
+  x.restore();
+}
+// Banane: gebogene Sichel mit Stiel, brauner Spitze, Längskante und Glanz. r = halbe Länge
+function drawBanana(r) {
+  x.save(); x.scale(r / 10, r / 10); x.lineJoin = "round"; x.lineCap = "round";
+  const body = () => { x.beginPath(); x.moveTo(-9, -4.5); x.bezierCurveTo(-6, 1, 3, 3.5, 10.5, -2); x.quadraticCurveTo(12.4, -.6, 11.6, 1); x.bezierCurveTo(5, 13.5, -10.5, 11, -11, -3.6); x.closePath(); };
+  const peel = x.createLinearGradient(0, -2, 0, 9); peel.addColorStop(0, "#fff27a"); peel.addColorStop(.55, "#ffd91c"); peel.addColorStop(1, "#d99a08");
+  body(); x.fillStyle = peel; x.fill(); x.strokeStyle = "#4a2f08"; x.lineWidth = 1.3; x.stroke();
+  x.strokeStyle = "#c28a06"; x.lineWidth = .9; x.beginPath(); x.moveTo(-9.4, -2); x.bezierCurveTo(-6.5, 6.5, 3, 8, 10.6, -.6); x.stroke(); // Längskante
+  x.strokeStyle = "#ffffff90"; x.lineWidth = 1.1; x.beginPath(); x.moveTo(-6.5, 4.5); x.bezierCurveTo(-3.5, 8, 1, 8.6, 4, 7.2); x.stroke(); // Glanz
+  x.fillStyle = "#8a9a2a"; x.beginPath(); x.moveTo(-11, -3.6); x.lineTo(-11.6, -7.6); x.lineTo(-8.8, -8); x.lineTo(-9, -4.5); x.closePath(); x.fill(); x.strokeStyle = "#4a2f08"; x.lineWidth = 1; x.stroke(); // Stiel
+  x.fillStyle = "#3a2408"; x.beginPath(); x.ellipse(11.3, -.5, 1.3, 1.8, .5, 0, 7); x.fill(); // Blütenrest
   x.restore();
 }
 function drawShot(b) {
@@ -133,16 +236,15 @@ function drawShot(b) {
   if (b.w === 8) { line([[b.x - b.vx * .022, b.y - b.vy * .022], [b.x, b.y]], "#ff8c1a", 2.5); line([[b.x - b.vx * .008, b.y - b.vy * .008], [b.x, b.y]], "#fff7c0", 2); return; }
   x.save(); x.translate(b.x, b.y);
   if (b.w === 0) { // Banane
-    x.rotate(b.rot); x.lineCap = "round"; x.strokeStyle = "#ffe135"; x.lineWidth = 5; x.beginPath(); x.arc(0, 0, 7, .5, 2.9); x.stroke();
-    x.strokeStyle = "#5a3d1a"; x.lineWidth = 2; x.beginPath(); x.arc(0, 0, 7, .5, .62); x.stroke(); x.beginPath(); x.arc(0, 0, 7, 2.78, 2.9); x.stroke();
+    x.rotate(b.rot); drawBanana(13);
   } else if (b.w >= 4 && b.w !== 9) { // Bomben sind rund
     const r = b.mini ? 3.5 : b.w === 7 ? 8 : 6;
-    x.rotate(b.rot); circle(0, 0, r, k.color); rect(-1.5, -r - 3, 3, 4, "#333"); circle(0, -r - 4, 2, pick(["#ffe45c", "#fff"]));
+    x.rotate(b.rot); circle(0, 0, r + 1.2, INK); circle(0, 0, r, k.color); circle(r * .2, r * .25, r * .7, "#00000030"); circle(-r * .35, -r * .4, r * .32, "#ffffffd0"); rect(-1.5, -r - 3, 3, 4, "#333"); circle(0, -r - 4, 2, pick(["#ffe45c", "#fff"]));
   } else { // Raketen zeigen in Flugrichtung
     const z = b.w === 1 ? 1.5 : b.w === 2 ? .75 : 1;
     x.rotate(Math.atan2(b.vy, b.vx)); x.scale(z, z);
     circle(-11 - Math.random() * 4, 0, 3.5, pick(["#ffe45c", "#ff8c1a"]));
-    rect(-8, -3, 14, 6, k.color); x.fillStyle = "#c0392b"; x.beginPath(); x.moveTo(6, -3); x.lineTo(12, 0); x.lineTo(6, 3); x.fill();
+    rect(-9, -4, 16, 8, INK); rect(-8, -3, 14, 6, k.color); rect(-8, -2.4, 14, 1.6, "#ffffffb0"); x.fillStyle = "#c0392b"; x.beginPath(); x.moveTo(6, -3); x.lineTo(12, 0); x.lineTo(6, 3); x.fill();
     rect(-8, -6, 4, 12, b.w === 3 ? k.color : "#c0392b");
     if (b.w === 3) rect(-2, -8, 4, 16, "#9aa4b2");
   }
@@ -216,6 +318,7 @@ function drawBackdrop() {
     x.fillStyle = cloud; x.beginPath();
     for (const [dx, dy, r] of [[0, 0, .3], [.3, -.12, .38], [.62, 0, .28], [.3, .06, .34]]) { x.moveTo(px + dx * w + r * w, py + dy * w); x.ellipse(px + dx * w, py + dy * w, r * w, r * w * .6, 0, 0, 7); }
     x.fill();
+    for (const [dx, dy, r] of [[0, 0, .3], [.3, -.12, .38], [.62, 0, .28]]) glint(px + dx * w, py + dy * w + 3, r * w * .6, phase === "night" ? "18" : "c0", 3);
   }
   if (CITIES[curCity].id === "castle") return drawAlpine(); // Berge und Tannenwald statt Großstadt
   const layers = [[{ day: "#8fb6da", dusk: "#8a4f78", night: "#1d1842" }, 270, 53], [{ day: "#6e93bd", dusk: "#5c3262", night: "#161233" }, 350, 71]];
@@ -257,7 +360,7 @@ function drawHeli(h) {
 // Winkelbogen und der erste Teil der Flugkurve (mit Wind). Der Rest bleibt Schätzsache.
 function drawAim(g) {
   const angle = Math.round(g.angle), power = g.power;
-  const b = launch(g, angle, power), ox = b.x, oy = b.y, dir = g.p ? -1 : 1, a = angle * Math.PI / 180, R = 34;
+  const b = launch(g, angle, power), ox = b.x, oy = b.y, dir = facing(g), a = angle * Math.PI / 180, R = 34;
   line([[ox, oy], [ox + dir * (R + 10), oy]], "#fff7", 1.5);
   line([[ox, oy], [ox + dir * Math.cos(a) * (R + 10), oy - Math.sin(a) * (R + 10)]], "#ffe45c", 2);
   x.strokeStyle = "#ffe45c"; x.lineWidth = 2; x.beginPath();
@@ -311,9 +414,9 @@ function drawWorld() {
   for (const d of drags.values()) {
     const g = gorillas[d.p];
     if (!d.armed || !g || g.dead || state !== "play") continue;
-    const len = Math.hypot(d.dx, d.dy), k = Math.min(len, FULL) / len * .34, hx = g.x + (g.p ? -1 : 1) * 14, hy = g.y - 34, px = hx + d.dx * k, py = hy + d.dy * k;
+    const len = Math.hypot(d.dx, d.dy), k = Math.min(len, FULL) / len * .34, hx = g.x + facing(g) * 14, hy = g.y - 34, px = hx + d.dx * k, py = hy + d.dy * k;
     line([[g.x - 8, g.y - 34], [px, py]], "#5a2a18", 3); line([[g.x + 8, g.y - 34], [px, py]], "#8a4628", 3);
-    circle(px, py, 5, "#ffe135");
+    x.save(); x.translate(px, py); drawBanana(8); x.restore();
     circle(d.x, d.y, 9, "#ffffff30"); line([[d.x, d.y], [d.x + d.dx, d.y + d.dy]], "#ffffff55", 2); circle(d.x + d.dx, d.y + d.dy, 13, "#ffffff55"); // unter dem Finger
   }
   if (ghost && ghost.t >= 0 && ghost.t < 4) {
@@ -334,8 +437,14 @@ function plate(px, py, w, h, r = 10, hue = "40,36,110") {
   const g = x.createLinearGradient(0, py, 0, py + h); g.addColorStop(0, `rgba(${hue},.86)`); g.addColorStop(1, "rgba(10,8,38,.9)");
   x.fillStyle = g; x.beginPath(); x.roundRect(px, py, w, h, r); x.fill();
   x.shadowColor = "transparent";
-  x.strokeStyle = "rgba(190,180,255,.55)"; x.lineWidth = 1.4; x.stroke();
-  x.strokeStyle = "rgba(255,255,255,.22)"; x.lineWidth = 1; x.beginPath(); x.moveTo(px + r, py + 1.5); x.lineTo(px + w - r, py + 1.5); x.stroke();
+  // gewölbtes Glas: Glanz in der oberen Hälfte, Widerschein unten, erhabener Rand
+  x.clip();
+  const top = x.createLinearGradient(0, py, 0, py + h * .48); top.addColorStop(0, "rgba(255,255,255,.42)"); top.addColorStop(1, "rgba(255,255,255,.07)");
+  x.fillStyle = top; x.beginPath(); x.roundRect(px + 3, py + 2, w - 6, h * .46, [r * .8, r * .8, r * .4, r * .4]); x.fill();
+  const low = x.createLinearGradient(0, py + h * .65, 0, py + h); low.addColorStop(0, "rgba(160,150,255,0)"); low.addColorStop(1, "rgba(160,150,255,.28)");
+  x.fillStyle = low; x.fillRect(px, py + h * .65, w, h * .35);
+  const edge = x.createLinearGradient(0, py, 0, py + h); edge.addColorStop(0, "#ffffffee"); edge.addColorStop(.45, "#b3a9ff99"); edge.addColorStop(1, "#1d1580");
+  x.strokeStyle = edge; x.lineWidth = 4; x.beginPath(); x.roundRect(px, py, w, h, r); x.stroke();
   x.restore();
 }
 function pill(px, py, h, s, size, hue) { x.font = `800 ${size}px ${FONT}`; const w = x.measureText(s).width + 20; plate(px, py, w, h, h / 2, hue); return w; }

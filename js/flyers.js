@@ -67,22 +67,49 @@ function drawPlane(f) {
   x.restore();
 }
 function drawBalloon(f) {
-  const [c1, c2] = BALLOONS[f.look], R = 23, sag = f.down ? Math.max(.45, 1 - f.age * .0) : 1;
-  x.save(); x.translate(f.x, f.y); if (f.down) x.rotate(Math.sin(f.rot) * .25);
-  const s = f.down ? .62 + Math.max(0, Math.sin(time * 6)) * .06 : 1;
-  x.save(); x.scale(1, s);
-  x.beginPath(); x.arc(0, 0, R, 0, 7); x.fillStyle = c1; x.fill(); x.clip();
-  x.fillStyle = c2; for (const dx of [-14, 0, 14]) { x.beginPath(); x.ellipse(dx, 0, 5.5, R, 0, 0, 7); x.fill(); }
-  x.fillStyle = "#ffffff22"; x.beginPath(); x.ellipse(-8, -8, 6, 10, -.5, 0, 7); x.fill();
+  const [c1, c2] = BALLOONS[f.look], sway = Math.sin((f.age || 0) * 1.3) * .045;
+  x.save(); x.translate(f.x, f.y); x.rotate(f.down ? Math.sin(f.rot) * .25 : sway);
+  const slack = f.down ? .66 + Math.max(0, Math.sin(time * 6)) * .06 : 1;
+  // Hülle: Tropfenform aus gewölbten Stoffbahnen
+  x.save(); x.scale(1, slack);
+  const hull = () => { x.beginPath(); x.moveTo(-8, 27); x.bezierCurveTo(-15, 20, -29, 10, -29, -6); x.bezierCurveTo(-29, -23, -16, -33, 0, -33); x.bezierCurveTo(16, -33, 29, -23, 29, -6); x.bezierCurveTo(29, 10, 15, 20, 8, 27); x.closePath(); };
+  hull(); x.fillStyle = c1; x.fill();
+  x.save(); hull(); x.clip();
+  // eine Bahn ist der Streifen zwischen zwei Nähten, die oben und unten zusammenlaufen
+  const seam = k => x.bezierCurveTo(k * 38, -24, k * 38, 8, k * 8, 27);
+  const seamUp = k => x.bezierCurveTo(k * 38, 8, k * 38, -24, 0, -33);
+  for (const [from, to] of [[-1, -.62], [-.28, .28], [.62, 1]]) { x.fillStyle = c2; x.beginPath(); x.moveTo(0, -33); seam(from); x.lineTo(to * 8, 27); seamUp(to); x.fill(); }
+  x.strokeStyle = "#00000038"; x.lineWidth = .9;
+  for (const k of [-1, -.62, -.28, .28, .62, 1]) { x.beginPath(); x.moveTo(0, -33); seam(k); x.stroke(); }
+  for (const [y, c] of [[-3, "#ffffffd0"], [1, "#00000040"]]) { x.strokeStyle = c; x.lineWidth = 2.6; x.beginPath(); x.moveTo(-32, y - 4); x.quadraticCurveTo(0, y + 8, 32, y - 4); x.stroke(); } // Zierband
+  const ball = x.createRadialGradient(-11, -18, 2, -2, -6, 40); ball.addColorStop(0, "#ffffff80"); ball.addColorStop(.25, "#ffffff18"); ball.addColorStop(.65, "#00000010"); ball.addColorStop(1, "#00000080");
+  x.fillStyle = ball; x.fillRect(-32, -36, 64, 66);
+  if (!f.down && phase !== "day") { const lit = x.createRadialGradient(0, 27, 2, 0, 20, 36); lit.addColorStop(0, "#ffd070a0"); lit.addColorStop(1, "#ffd07000"); x.fillStyle = lit; x.fillRect(-32, -20, 64, 50); } // von innen beleuchtet
   x.restore();
-  const by = 40;
-  line([[-15, 14], [-6, by]], "#444", .9); line([[15, 14], [6, by]], "#444", .9); line([[0, 20], [0, by]], "#444", .6);
-  rect(-8, by, 16, 10, "#8a5a36"); rect(-8, by, 16, 2, "#a8744a");
-  if (!f.down) {
-    const flame = Math.sin(time * 14) * 1.5; x.fillStyle = "#ffb020"; x.beginPath(); x.ellipse(0, by - 8, 2, 4 + flame, 0, 0, 7); x.fill();
-    for (const [dx, i] of [[-3.5, 1], [3.5, 3]]) { circle(dx, by - 3, 2.6, "#eebd96"); rect(dx - 1.6, by - .5, 3.2, 2, shirtOf(i)); }
-    line([[3.5, by - 1], [7, by - 7 + Math.sin(time * 6) * 3]], "#eebd96", 1.2);                // winkt
+  hull(); x.strokeStyle = "#1a1020"; x.lineWidth = 1.2; x.stroke();
+  x.fillStyle = "#ffffffc0"; x.beginPath(); x.ellipse(-14, -20, 3.2, 8, .6, 0, 7); x.fill();
+  circle(0, -32.5, 2.6, "#3b2a1a"); // Ventilkappe
+  x.restore();
+  const by = 40, neck = 27 * slack;
+  rect(-8, neck - 1, 16, 3.4, c2); rect(-8, neck + 2, 16, 1.2, "#1a1020");
+  for (const [top, foot] of [[-8, -9], [-3, -4], [3, 4], [8, 9]]) line([[top, neck + 2], [foot, by]], "#3a2a20", .8);
+  if (!f.down) { // Brenner mit lodernder Flamme
+    rect(-4, by - 7, 8, 2.4, "#8a93a6");
+    const tall = 8 + Math.sin(time * 17) * 2 + Math.sin(time * 29);
+    const halo = x.createRadialGradient(0, by - 11, 1, 0, by - 11, 15); halo.addColorStop(0, "#ffb02080"); halo.addColorStop(1, "#ffb02000"); circle(0, by - 11, 15, halo);
+    for (const [c, w, h] of [["#ff7a10", 3.4, 1], ["#ffd23a", 2.2, .72], ["#fff6d0", 1.1, .42]]) { x.fillStyle = c; x.beginPath(); x.moveTo(-w, by - 7); x.quadraticCurveTo(-w, by - 7 - tall * h * .6, Math.sin(time * 23), by - 7 - tall * h); x.quadraticCurveTo(w, by - 7 - tall * h * .6, w, by - 7); x.fill(); }
+    for (const [dx, i] of [[-4.5, 1], [4.5, 3]]) { // Fahrgäste, einer winkt
+      rect(dx - 2.6, by - 3, 5.2, 4, shirtOf(i)); circle(dx, by - 5.5, 3, "#eebd96"); circle(dx - 1, by - 5.8, .6, "#222"); circle(dx + 1, by - 5.8, .6, "#222");
+      rect(dx - 3, by - 8.8, 6, 2, i === 1 ? "#5a3a22" : "#e8c23a");
+    }
+    line([[6.5, by - 2], [11, by - 9 + Math.sin(time * 6) * 3]], "#eebd96", 1.4);
   }
+  // Weidenkorb mit Flechtwerk, Polsterrand und Sandsäcken
+  const wicker = x.createLinearGradient(-10, 0, 10, 0); wicker.addColorStop(0, "#c8905a"); wicker.addColorStop(.45, "#9a6438"); wicker.addColorStop(1, "#5a3418");
+  x.fillStyle = wicker; x.beginPath(); x.moveTo(-11, by); x.lineTo(11, by); x.lineTo(9, by + 12); x.quadraticCurveTo(0, by + 14, -9, by + 12); x.fill();
+  for (let row = 0; row < 3; row++) for (let i = -9 + (row % 2) * 2; i < 9; i += 4) rect(i, by + 3 + row * 3, 2, 1.6, "#00000040");
+  line([[-11, by], [11, by]], "#3a2010", 3.6); line([[-11, by - .6], [11, by - .6]], "#d8a878", 1.6);
+  for (const d of [-1, 1]) { line([[d * 10, by + 1], [d * 12.5, by + 7]], "#3a2a20", .7); x.fillStyle = "#c8b890"; x.beginPath(); x.ellipse(d * 12.8, by + 9.5, 2.6, 3.4, d * .2, 0, 7); x.fill(); }
   x.restore();
 }
 const shirtOf = i => SHIRT[i % SHIRT.length];

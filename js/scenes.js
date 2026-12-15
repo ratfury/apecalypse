@@ -131,9 +131,8 @@ function cruise(t, k, from, to) {
   planet(mix(230, 90, k), mix(520, 500, k), mix(260, 90, k), from[0], from[1]);
   planet(mix(900, 800, k), mix(60, 130, k), mix(26, 100, k), to[0], to[1]);
   x.save(); x.translate(mix(330, 590, k), mix(400, 250, k) + Math.sin(t * 2) * 6); x.rotate(1.02); rocket(0, 130, .95, .7, true); x.restore();
-  x.save(); x.translate(mix(470, 250, k), mix(260, 130, k)); x.rotate(t * 1.7); banana(14, 8); x.restore();
+  x.save(); x.translate(mix(470, 250, k), mix(260, 130, k)); x.rotate(t * 1.7); drawBanana(18); x.restore();
 }
-function banana(r, w) { x.strokeStyle = "#ffe135"; x.lineWidth = w; x.lineCap = "round"; x.beginPath(); x.arc(0, 0, r, .5, 2.9); x.stroke(); }
 // Die Verfolger: eine Rakete Marke Eigenbau aus Baustellenklo, Gerüst und Klebeband
 function junkRocket(px, base, t) {
   x.save(); x.translate(px, base + Math.sin(t * 23) * 1.5); x.rotate(Math.sin(t * 5) * .05);
@@ -159,7 +158,7 @@ function touchdown(u, world) {
   }
   if (u > 13.7) { line([[300, 440], [300, 340]], "#e8edf2", 4); x.fillStyle = "#d6364a"; x.fillRect(300, 340, 74 * seg(u, 13.7, 14.1), 44); if (u > 14.1) text("🍌", 337, 373, 28); }
   const th = seg(u, 14.1, 15);
-  if (u > 14.1 && u < 15) { x.save(); x.translate(mix(650, 400, th), 350 - Math.sin(th * Math.PI) * 190); x.rotate(u * 5); banana(12, 7); x.restore(); }
+  if (u > 14.1 && u < 15) { x.save(); x.translate(mix(650, 400, th), 350 - Math.sin(th * Math.PI) * 190); x.rotate(u * 5); drawBanana(15); x.restore(); }
   if (u >= 15 && u < 15.7) text("BONK!", 390, 290, 34, "#ffe45c");
   if (u > 15.6) world.guests(u);
 }
@@ -184,13 +183,14 @@ function voyage(t, o) {
 const spaceSky = t => { sky("#02010a", "#0b0a1e"); stars(t, 110, 0); };
 const MARS = [[-.3, -.2, .3, "#a8442a"], [.25, .35, .24, "#a8442a"], [.1, -.55, .16, "#f0d8c8"]];
 
+function stencil(s, px, py, size) { x.font = `900 ${size}px ${FONT}`; x.textAlign = "center"; x.fillStyle = "#23407a"; x.fillText(s, px, py); }
 function airliner(px, py, s, faces) {
   x.save(); x.translate(px, py); x.scale(s, s);
   const wingFill = grad(0, 0, -40, 80, ["#d5dce6", "#8a94a8"]), red = grad(0, -70, 0, 0, ["#f0485c", "#a81f32"]);
   // hinterer Flügel und Höhenleitwerk
   path("#9aa3b5", () => { x.moveTo(8, -14); x.lineTo(-34, -52); x.lineTo(-50, -52); x.lineTo(-30, -14); });
   path(red, () => { x.moveTo(-92, -22); x.lineTo(-132, -84); x.quadraticCurveTo(-137, -90, -146, -88); x.lineTo(-150, -86); x.lineTo(-138, -18); });
-  circle(-132, -54, 11, "#fff"); x.save(); x.translate(-132, -56); banana(6, 3.6); x.restore();
+  circle(-132, -54, 11, "#fff"); x.save(); x.translate(-132, -56); x.translate(0, -1); drawBanana(8); x.restore();
   path("#c3cad8", () => { x.moveTo(-112, -6); x.lineTo(-162, -20); x.lineTo(-170, -18); x.lineTo(-142, 2); });
   // Rumpf: spitze Nase, hochgezogenes Heck
   const hull = () => { x.moveTo(-160, -20); x.bezierCurveTo(-120, -26, -90, -30, -40, -30); x.lineTo(96, -30); x.bezierCurveTo(128, -30, 156, -10, 158, 2); x.bezierCurveTo(158, 16, 130, 28, 92, 28); x.lineTo(-44, 28); x.bezierCurveTo(-92, 26, -132, 6, -160, -20); };
@@ -205,7 +205,7 @@ function airliner(px, py, s, faces) {
   for (let i = 0; i < 14; i++) { const wx = -70 + i * 12.5; path("#2a3f6e", () => x.roundRect(wx, -17, 7, 11, 3.5)); line([[wx + 2, -14], [wx + 4, -15]], "#ffffffaa", 1); }
   for (const dx of [-86, 104]) { x.strokeStyle = "#8d96aa"; x.lineWidth = 1.2; x.beginPath(); x.roundRect(dx, -18, 10, 23, 3); x.stroke(); }
   if (faces) for (const [i, wx] of [[0, -42], [1, 46]]) { circle(wx, -9, 12, "#c5ccda"); circle(wx, -9, 10, "#2a3f6e"); x.save(); x.beginPath(); x.arc(wx, -9, 10, 0, 7); x.clip(); apeHead(wx, -7, i); x.restore(); }
-  text("APE AIR", 26, 3, 11, "#23407a");
+  stencil("APE AIR", 26, 3, 11);
   // vorderer Flügel mit Triebwerk
   path(wingFill, () => { x.moveTo(34, 8); x.lineTo(-30, 76); x.quadraticCurveTo(-36, 82, -46, 80); x.lineTo(-52, 78); x.lineTo(-24, 10); });
   line([[34, 9], [-32, 78]], "#ffffffaa", 1.6); line([[-48, 78], [-56, 68]], "#f0485c", 4);
@@ -335,5 +335,5 @@ function endScene() {
 }
 // Klick oder Taste überspringt (erst nach einem Moment, damit kein Doppelklick alles wegwischt)
 stage.addEventListener("pointerdown", () => { if (scene && scene.t > .6) endScene(); });
-addEventListener("keydown", e => { if (scene && !paused && scene.t > .6) { e.stopImmediatePropagation(); e.preventDefault(); endScene(); } }, true);
+addEventListener("keydown", e => { if (scene && !paused && !e.repeat && scene.t > .6) { e.stopImmediatePropagation(); e.preventDefault(); endScene(); } }, true);
 addEventListener("load", () => { const n = new URLSearchParams(location.search).get("scene"); if (n) playScene(n, showMenu); });

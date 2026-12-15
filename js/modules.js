@@ -21,6 +21,7 @@ function addModule(px, w) {
     shine.addColorStop(0, "#ffffff99"); shine.addColorStop(.35, "#ffffff10"); shine.addColorStop(1, "#00000077");
     cx.fillStyle = shine; cx.fill();
     cx.strokeStyle = luna ? "#5a6276" : "#6a3a2e"; cx.lineWidth = 1.5; cx.stroke();
+    cx.fillStyle = "#ffffffa0"; cx.beginPath(); cx.roundRect(X + 14, my + 6, mw - 28, 3, 1.5); cx.fill(); // Glanzlicht
     cx.fillStyle = luna ? "#e0832a" : "#f0d8c8"; cx.fillRect(X + 4, my + MODULE - 14, 6, 4); cx.fillRect(X + mw - 10, my + MODULE - 14, 6, 4);
     const room = { round: true, x: mid, y: my + 4 + (MODULE - 5) / 2, w: mw - 26, h: 40, floor: n - i, type: pick(th.types), seed: Math.random() * 10, flip: Math.random() < .5, panic: 0 };
     room.n = { empty: 0, eat: 2 }[room.type] ?? 1;

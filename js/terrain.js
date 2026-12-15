@@ -4,6 +4,7 @@ function refreshMask(x0 = 0, y0 = 0, w = CW, h = H) {
   cityDirty = true;
   const ax = clamp(Math.floor(x0), 0, CW - 1), ay = clamp(Math.floor(y0), 0, H - 1);
   const bw = clamp(Math.ceil(x0 + w), ax + 1, CW) - ax, bh = clamp(Math.ceil(y0 + h), ay + 1, H) - ay;
+  markSheen(ax, ay, bw, bh);
   const d = cx.getImageData(ax * RES, ay * RES, bw * RES, bh * RES).data;
   for (let j = 0; j < bh; j++) for (let i = 0; i < bw; i++) mask[(ay + j) * CW + ax + i] = d[(j * RES * bw * RES + i * RES) * 4 + 3];
 }

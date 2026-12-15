@@ -380,11 +380,12 @@ function drawWalls(c) {
 // auf der Grafikkarte, die nur nach Schäden erneuert wird.
 const outline = document.createElement("canvas"); outline.width = CW * RES; outline.height = H * RES;
 function drawLife(changed = true) {
-  if (changed) { const o = outline.getContext("2d"); o.clearRect(0, 0, outline.width, outline.height); o.drawImage(city, 0, 0); }
+  if (changed) { const o = outline.getContext("2d"); o.clearRect(0, 0, outline.width, outline.height); o.drawImage(city, 0, 0); buildSheen(); }
   const c = life.getContext("2d");
   c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = "source-over"; c.clearRect(0, 0, life.width, life.height);
   c.setTransform(RES, 0, 0, RES, 0, 0);
   for (const r of windows) if (r.n > 0) drawResidents(c, r);
   drawWalls(c);
-  c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = "destination-in"; c.drawImage(outline, 0, 0);
+  c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(sheen, 0, 0);
+  c.globalCompositeOperation = "destination-in"; c.drawImage(outline, 0, 0);
 }

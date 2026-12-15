@@ -14,7 +14,7 @@ function jump(g, dir) {
   if (state !== "play" || g.dead || g.jump || g.jumpCd > 0 || g.vy > 0) return;
   const to = neighbour(g, dir);
   if (!to) return;
-  noteJump(g);
+  g.jumpDir = dir; noteJump(g);
   g.jump = { x0: g.x, y0: g.y, x1: to.x, y1: to.y, t: 0 }; g.jumpCd = 2;
   tone(200, 600, .2, "triangle");
 }
@@ -52,20 +52,29 @@ function sacrifice(g) {
   boom(.15);
   say("caughtT", "caughtB");
 }
-// Der Computer sieht eine Banane kommen und reagiert manchmal
+// Wo und wann schlägt ein Geschoss ein?
+function impactOf(b, g) {
+  const s = { ...b };
+  for (let i = 1; i <= 90; i++) {
+    step(s, 1 / 60);
+    if (hits(g, s.x, s.y) || (!s.free && s.age > .08 && solid(s.x, s.y))) return { x: s.x, y: s.y, eta: i / 60 };
+    if (s.free && !solid(s.x, s.y)) s.free = false;
+  }
+  return null;
+}
+// Der Computer sieht eine Banane kommen und reagiert manchmal. Auch ein Einschlag neben ihm zählt.
 function aiDodge(g) {
   for (const b of bananas) {
     if (b.owner === g.p || b.seen) continue;
-    const s = { ...b };
-    let danger = false;
-    for (let i = 0; i < 24 && !danger; i++) { step(s, 1 / 60); danger = Math.hypot(s.x - g.x, s.y - (g.y - 18)) < 32; }
-    if (!danger) continue;
+    const hit = impactOf(b, g), r = WEAPONS[b.w].r;
+    if (!hit || hit.eta > .6 || Math.hypot(hit.x - g.x, hit.y - (g.y - 18)) > r + 16) continue;
     b.seen = true;
-    const r = Math.random();
-    const dirs = [-1, 1].filter(d => { const to = neighbour(g, d); return to && to.y < H - 4 && to.y - g.y <= maxDrop(); });
-    const k = aiReflex();
-    if (r < k.jump && dirs.length) jump(g, pick(dirs));
-    else if (r < k.jump + k.shield) hostage(g);
+    const roll = Math.random(), k = aiReflex();
+    // nur dorthin, wo er überlebt, am liebsten weg vom Einschlag
+    const dirs = [-1, 1].map(d => ({ d, to: neighbour(g, d) })).filter(o => o.to && o.to.y < H - 4 && o.to.y - g.y <= maxDrop() && Math.hypot(o.to.x - hit.x, o.to.y - 18 - hit.y) > r + 14)
+      .sort((u, v) => Math.abs(v.to.x - hit.x) - Math.abs(u.to.x - hit.x));
+    if (roll < k.jump && dirs.length && !g.jump && g.jumpCd <= 0) jump(g, dirs[0].d);
+    else if (roll < k.jump + k.shield) hostage(g);
   }
 }
 // Zwei Bananen, die sich in der Luft treffen, gehen beide hoch

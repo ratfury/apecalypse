@@ -16,7 +16,11 @@ function addBuilding(px, w, fixed) {
     cx.fillStyle = shade; cx.fillRect(px, y, w - 2, h);
     cx.fillStyle = "#00000024";
     for (let by = y + 8; by < H; by += 8) cx.fillRect(px, by, w - 2, 1); // Mauerfugen
-    cx.fillStyle = th.roof; cx.fillRect(px, y, w - 2, 3); // Dachkante
+    cx.fillStyle = th.roof; cx.fillRect(px, y, w - 2, 6); // Dachgesims, plastisch
+    cx.fillStyle = "#ffffff90"; cx.fillRect(px, y, w - 2, 2); cx.fillStyle = "#00000060"; cx.fillRect(px, y + 6, w - 2, 2);
+    const gloss = cx.createLinearGradient(px, y, px + w, y + w * .9);
+    gloss.addColorStop(.18, "#ffffff00"); gloss.addColorStop(.3, "#ffffff2c"); gloss.addColorStop(.42, "#ffffff00");
+    cx.fillStyle = gloss; cx.fillRect(px, y, w - 2, h);
     if (th.merlons) { cx.fillStyle = "#f4f2ec"; for (let mx = px + 3; mx < px + w - 10; mx += 16) cx.fillRect(mx, y, 9, 10); }
     if (th.snow) { // Schneehaube mit Zipfeln und Eiszapfen
       cx.fillStyle = "#f6f9fc"; cx.fillRect(px, y, w - 2, 5);

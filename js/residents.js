@@ -122,6 +122,7 @@ function heart(c, px, py, z, color) { c.fillStyle = color; c.beginPath(); c.move
 function drawResidents(c, r) {
   if (r.alien) return drawForge(c, r);
   if (r.big) return drawHall(c, r);
+  if (r.maiden) return; // js/maiden.js
   const w = r.w / ZOOM, h = r.h / ZOOM, t = time + r.seed, k = r.seed * 7 | 0;
   c.save();
   if (r.round || r.arch) { c.beginPath(); c.roundRect(r.x - r.w / 2, r.y - r.h / 2, r.w, r.h, r.arch || r.h / 2); c.clip(); }

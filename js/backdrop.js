@@ -15,10 +15,11 @@ function onCanvas(target, fn) {
 }
 const sheet = (w = W, h = H) => { const c = document.createElement("canvas"); c.width = w * RES; c.height = h * RES; return c; };
 
+// Plakatfarben: rauchiges Blaugrün oben, Glut am Horizont
 const AIR = {
-  day: { sky: ["#2566bd", "#5aa4e6", "#b5dcf6", "#ffecc9"], haze: "#e6eff6", far: ["#9dbfe0", "#cfe2f0"], near: ["#7c9fc6", "#b4cde3"] },
-  dusk: { sky: ["#2a2260", "#7a3f7e", "#e0705a", "#ffc07a"], haze: "#f0a080", far: ["#7a4a80", "#c87878"], near: ["#54356a", "#9a5a72"] },
-  night: { sky: ["#070a2c", "#151a52", "#3a3478", "#7a4f86"], haze: "#5a4a86", far: ["#2c2f6e", "#4a4080"], near: ["#1b1d50", "#322d68"] },
+  day: { sky: ["#1f5d68", "#5b9a9a", "#b7ccb4", "#f3c586"], haze: "#dcd8ba", far: ["#83a8a2", "#c6ceb6"], near: ["#587f7d", "#a2b39f"] },
+  dusk: { sky: ["#0c262c", "#2f5c5e", "#b0653a", "#f79a42"], haze: "#d67a3e", far: ["#3d5354", "#93603f"], near: ["#1f3639", "#613f2c"] },
+  night: { sky: ["#02080b", "#0a2229", "#1c444a", "#6a4a30"], haze: "#3d4a44", far: ["#193a41", "#40443a"], near: ["#0b2126", "#253233"] },
 };
 const SNOWAIR = { sky: ["#7f9ab6", "#a9bfd2", "#d3e0ea", "#f2f3f0"], haze: "#eef3f7", far: ["#a8bccf", "#d5e0e9"], near: ["#8aa2ba", "#bccddb"] };
 const air = () => CITIES[curCity].snow && phase === "day" ? SNOWAIR : AIR[phase];
@@ -43,11 +44,16 @@ function paintSky() {
   else if (phase === "night") starfield(230, 330);
   if (space) return;
   const glow = x.createRadialGradient(SUN.x, SUN.y, 20, SUN.x, SUN.y, 460); // Licht streut um die Sonne
-  glow.addColorStop(0, phase === "night" ? "#b8c4ff3c" : "#fff6cf99"); glow.addColorStop(.35, phase === "night" ? "#8f9cff16" : "#fff0c030"); glow.addColorStop(1, "#ffffff00");
+  glow.addColorStop(0, phase === "night" ? "#c8e0d83c" : "#fff6cf99"); glow.addColorStop(.35, phase === "night" ? "#8fc0ba16" : "#fff0c030"); glow.addColorStop(1, "#ffffff00");
   rect(0, 0, W, H, glow);
+  for (let i = 0; i < 1300; i++) { // Tuscheschraffur wie auf dem Plakat
+    const px = hash(i + 1000) * W, py = Math.pow(hash(i + 3000), 1.3) * 330, l = 7 + hash(i + 5000) * 20, up = Math.cos(px * .012) * 2, dark = Math.sin(px * .016 + py * .05) + hash(i + 7000) * 1.2 > .5;
+    x.strokeStyle = dark ? "#04141a" + (phase === "day" ? "20" : "48") : (phase === "night" ? "#8fc0ba1a" : "#fff0c82c"); x.lineWidth = .4 + hash(i + 8000) * .9; x.lineCap = "round";
+    x.beginPath(); x.moveTo(px, py); x.quadraticCurveTo(px + l / 2, py + up * .9, px + l, py + up); x.stroke();
+  }
   for (let i = 0; i < 9; i++) { // dünne Schleierwolken
     const px = hash(i + 20) * W, py = 90 + hash(i + 40) * 190;
-    x.fillStyle = phase === "night" ? "#a8a0ff0c" : "#ffffff20";
+    x.fillStyle = phase === "night" ? "#a0c8c00c" : "#ffffff20";
     for (let k = 0; k < 4; k++) { x.beginPath(); x.ellipse(px + k * 46, py + k * 5 + hash(i + k) * 6, 90 - k * 12, 3.4, -.04, 0, 7); x.fill(); }
   }
 }
@@ -56,7 +62,7 @@ function paintSky() {
 const cloudArt = {};
 function cloudSprite(kind, tone) {
   return cloudArt[kind + tone] ||= onCanvas(sheet(200, 100), () => {
-    const c = { day: ["#b9cde6", "#e9f1fa", "#ffffff"], dusk: ["#a05a80", "#f0a090", "#ffe0b8"], night: ["#232558", "#3a3c7c", "#6f73b8"] }[tone];
+    const c = { day: ["#8fa9a2", "#d6ddca", "#fbf3dc"], dusk: ["#4a4340", "#b8703f", "#ffc27a"], night: ["#10262b", "#1f3d42", "#44686a"] }[tone];
     const blobs = [[[46, 62, 22], [76, 50, 31], [110, 45, 35], [145, 58, 25], [98, 64, 28]], [[40, 66, 17], [66, 56, 25], [98, 58, 23], [126, 48, 29], [158, 64, 18]], [[58, 64, 18], [88, 56, 25], [118, 62, 20]]][kind];
     x.save(); x.beginPath(); x.rect(0, 0, 200, 80); x.clip(); // flache Unterseite
     for (const [a, b, r] of blobs) circle(a, b + 3, r, c[0]);

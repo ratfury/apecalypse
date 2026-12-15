@@ -36,13 +36,13 @@ function archRoom(room) {
 }
 const castleRoom = (x0, y0, w, h, type, extra) => ({ x: x0, y: y0, w, h, type, floor: Math.max(1, (H - y0) / 60 | 0), seed: Math.random() * 10, flip: Math.random() < .5, panic: 0, n: 2, alive: true, ...extra });
 
-function tower(px, w) {
+function tower(px, w, maiden) {
   const apex = H - (rnd(315, 345) | 0), eaves = apex + 96, mid = px + w / 2;
   ashlar(px, H - 90, w, 90, "#cfccc2"); crenels(px + 3, H - 90, w - 6, "#d8d5cc"); // Ringmauer am Fuß
   ashlar(mid - 34, eaves, 68, H - eaves, WHITE);
   cx.fillStyle = "#c9c4b6"; cx.fillRect(mid - 39, eaves - 2, 78, 9);
   spire(mid, eaves, 41, 96);
-  slit(mid, eaves + 16, 9, 20);
+  if (maiden) bower(mid, eaves + 25); else slit(mid, eaves + 16, 9, 20); // js/maiden.js
   for (let i = 0, y = eaves + 46; y + 47 < H - 6 && i < 3; i++, y += 56) archRoom(castleRoom(mid, y + 23, 52, 46, pick(["knight", "tourist", "banquet"]), { arch: [24, 24, 3, 3] }));
   buildings.push({ x: px, w, y: apex, color: WHITE, castle: true });
 }
@@ -67,7 +67,7 @@ function courtyard(px, w) {
   buildings.push({ x: px, w, y, color: "#d3cfc2", castle: true });
 }
 function buildCastle() {
-  tower(0, 104);
+  tower(0, 104, true);
   keep(104, 178, BRICK, ["throne", "feast", "tour"]);
   courtyard(282, 396);
   keep(678, 178, WHITE, ["feast", "throne", "tour"]);

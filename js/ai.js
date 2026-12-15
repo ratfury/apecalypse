@@ -42,13 +42,13 @@ function trackShot(b) {
   if (foe && !foe.dead && b.age > .25) b.best = Math.min(b.best ?? 400, Math.hypot(b.x - foe.x, b.y - (foe.y - 18)));
 }
 function noteShot(b) {
-  if (mode !== "ai" || b.w === 8 || (b.w === 4 && !b.mini)) return;
+  if (mode !== "ai" || SALVO[b.w] || (b.w === 4 && !b.mini)) return;
   if (b.owner === 1) { // Ist der Spieler davor weggesprungen, und wohin?
     rival.dodge += ((b.ran ? 1 : 0) - rival.dodge) * .15; store.set("gt-ai-dodge", rival.dodge.toFixed(2));
     if (b.ran) { rival.right += ((b.ran > 0 ? 1 : 0) - rival.right) * .25; store.set("gt-ai-right", rival.right.toFixed(2)); }
     return;
   }
-  if (b.best === undefined) return;
+  if (b.best === undefined || b.w === 3) return; // was selbst zielt, sagt nichts über den Spieler
   // Der Spieler schießt sich ein: Bruno bleibt nicht sitzen
   const bruno = gorillas[1];
   if (bruno && !bruno.dead && b.best < 70) bruno.moveT = Math.min(bruno.moveT ?? 9, rnd(.3, 1.1) + 1.5 * (1 - playerSkill()));
@@ -67,17 +67,17 @@ const aiPause = () => mode === "cpu" ? rnd(1, 1.7) : clamp(rival.pace * rnd(.85,
 function trial(me, a, p, w, tx, ty) {
   const b = launch(me, a, p, w);
   let d = 1e9;
-  while (b.y < H && b.x > -200 && b.x < W + 200 && b.age < 12) {
+  while (b.y < H && b.x > -200 && b.x < W + 200 && b.age < (WEAPONS[w].life || 12)) {
     step(b, 1 / 60);
     d = Math.min(d, Math.hypot(b.x - tx, b.y - ty));
-    if (b.age > .08 && solid(b.x, b.y)) break;
+    if ((b.age > .08 && solid(b.x, b.y)) || (w === 11 && b.age > FUSE)) break;
   }
   return { a, p, d, x: b.x, y: b.y };
 }
 // alle Würfe eines Rasters, ohne die, die einen selbst erwischen
 function trials(me, w, tx, ty, da, dp) {
   const list = [], danger = WEAPONS[w].r * mutant() + 22;
-  for (let a = 22; a <= 82; a += da) for (let p = 22; p <= 100; p += dp) {
+  for (let a = WEAPONS[w].thrust ? 0 : 22; a <= 82; a += da) for (let p = 22; p <= 100; p += dp) {
     const t = trial(me, a, p, w, tx, ty);
     if (Math.hypot(t.x - me.x, t.y - (me.y - 18)) > danger) list.push(t);
   }
@@ -87,7 +87,7 @@ function trials(me, w, tx, ty, da, dp) {
 function bestWeapon(me, weapons, tx, ty, runner) {
   let best = weapons[0], score = 1e9;
   for (const w of weapons) {
-    const r = WEAPONS[w].r, d = trials(me, w, tx, ty, 6, 6).reduce((m, t) => Math.min(m, t.d), 1e9);
+    const r = WEAPONS[w].blast || WEAPONS[w].r, d = trials(me, w, tx, ty, 6, 6).reduce((m, t) => Math.min(m, t.d), 1e9);
     const cost = Math.max(0, d - r * .7) - r * (runner ? .9 : .35) + rnd(0, 22); // etwas Zufall, damit er nicht immer dasselbe nimmt
     if (cost < score) { score = cost; best = w; }
   }
@@ -103,12 +103,14 @@ function aimPoint(foe) {
 }
 
 function aiAim(me) {
-  const foe = gorillas[1 - me.p], all = arsenal(), goal = aimPoint(foe);
+  const foe = gorillas[1 - me.p], goal = aimPoint(foe), far = Math.abs(foe.x - me.x), all = arsenal().filter(w => w !== 3 && !(WEAPONS[w].reach < far));
   // Ist das Ziel umgezogen, muss er sich neu einschießen
   if (me.lastX !== undefined && Math.abs(foe.x - me.lastX) > 40) me.shots = Math.min(me.shots || 0, 1);
   me.lastX = foe.x;
   me.shots = (me.shots || 0) + 1;
   const skill = mode === "cpu" ? .5 : playerSkill();
+  // Der Marschflugkörper zielt selbst: sobald er geladen ist, kommt er bald dran
+  if (arsenal().includes(3) && missileReady(me) && Math.random() < .25 + .4 * skill) { me.weapon = 3; me.angle = Math.round(rnd(40, 68)); me.power = Math.round(rnd(50, 85)); return; }
   if (mode === "cpu" || Math.random() > .5 + .5 * skill) me.weapon = pick(mode === "cpu" ? all : [...all, 0, 0, 9, 9].filter(w => all.includes(w)));
   else {
     const some = [...all].filter(w => w !== 8 && w !== 0).sort(() => Math.random() - .5).slice(0, 4);

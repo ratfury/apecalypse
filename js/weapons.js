@@ -5,15 +5,20 @@ const WEAPONS = [
   { r: 14, cd: 0.6, wind: 1,   grav: 1,   speed: 1,   color: "#ffe135" }, // 0 Banane: nur zum Anfang, kaum Schaden
   { r: 55, cd: 1.4,   wind: .25, grav: 1.15, speed: .9, color: "#7d8794" }, // 1 Schwere Rakete
   { r: 20, cd: 1.1, wind: 1,   grav: 1,   speed: 1,   color: "#ff7ac8" }, // 2 Mehrfachrakete
-  { r: 34, cd: 1.3,   wind: .15, grav: 1,   speed: .7,  color: "#e8eef5" }, // 3 Marschflugkörper
+  { r: 34, cd: 1.3,   wind: 0,   grav: 1,   speed: .7,  color: "#e8eef5", reload: 30 }, // 3 Marschflugkörper: sucht sein Ziel (js/missile.js), alle 30 Sekunden einer
   { r: 18, cd: 1.3,   wind: 1,   grav: 1,   speed: 1,   color: "#ff8c1a" }, // 4 Streubombe
   { r: 28, cd: 0.9,   wind: .8,  grav: 1,   speed: 1,   color: "#5be37a" }, // 5 Springbombe
   { r: 40, cd: 1.3,   wind: .6,  grav: 1,   speed: 1,   color: "#c07a45" }, // 6 Bohrbombe
   { r: 22, cd: 2,   wind: .5,  grav: 1.1, speed: .95, color: "#e8341c" }, // 7 Erdbebenbombe
   { r: 6,  cd: 2.2, wind: .2,  grav: .55, speed: 1.35, color: "#ffd23f" }, // 8 Minigun
   { r: 30, cd: 0.6, wind: 1,   grav: 1,   speed: 1,   color: "#ffe135" }, // 9 Standardrakete
+  { r: 5,  cd: 2.4, wind: .5,  grav: 1,   speed: .8,  color: "#ff7a1a", drag: .8, life: 2.1, reach: 430, blast: 34 }, // 10 Flammenwerfer: kurze Reichweite, setzt alles in Brand
+  { r: 44, cd: 1.5, wind: .4,  grav: 1.1, speed: .9,  color: "#8fae4a" }, // 11 Handgranate: springt, rollt und geht nach FUSE Sekunden hoch
+  { r: 30, cd: 2,   wind: 0,   grav: 1.6, speed: .8,  color: "#c9d06a", thrust: 680 }, // 12 Bazooka: zündet durch und fliegt einen flachen Bogen, schlägt hinter der Wand noch einmal ein
+  { r: 17, cd: 1.9, wind: 1,   grav: 1,   speed: 1,   color: "#ffe135", blast: 34 }, // 13 Bananen-Mehrfachwerfer: acht Bananen kurz hintereinander
 ];
 const BURST = 18, LETHAL = 4; // Kugeln je Feuerstoß, Treffer bis zum Tod
+// life = so viele Sekunden fliegt es höchstens, reach = weiter kommt der Computer damit nicht, blast = Wirkung, mit der er rechnet. Dauerfeuer und Flammenwerfer: js/arms.js
 function shootBullet(g) {
   const b = launch(g, g.angle + rnd(-2.2, 2.2), g.power * rnd(.97, 1.03), 8);
   b.seen = g.burst < BURST; // der Computer weicht nur einmal je Feuerstoß aus
@@ -44,13 +49,13 @@ function bulletGorilla(g, b) {
 const weaponR = b => (b.mini ? 18 : WEAPONS[b.w].r) * mutant();
 
 // Normale der Gebäudekante, damit die Springbombe richtig abprallt
-function bounce(b) {
+function bounce(b, keep = .72) {
   let nx = 0, ny = 0;
   for (let dx = -6; dx <= 6; dx += 2) for (let dy = -6; dy <= 6; dy += 2) if (solid(b.x + dx, b.y + dy)) { nx -= dx; ny -= dy; }
   const len = Math.hypot(nx, ny);
   if (!len) { nx = 0; ny = -1; } else { nx /= len; ny /= len; }
   const dot = b.vx * nx + b.vy * ny;
-  if (dot < 0) { b.vx = (b.vx - 2 * dot * nx) * .72; b.vy = (b.vy - 2 * dot * ny) * .72; }
+  if (dot < 0) { b.vx = (b.vx - 2 * dot * nx) * keep; b.vy = (b.vy - 2 * dot * ny) * keep; }
   for (let i = 0; i < 20 && solid(b.x, b.y); i++) { b.x += nx; b.y += ny; }
   b.bounces++; tone(220, 480, .12, "triangle", .08);
 }
@@ -120,11 +125,13 @@ function quake(px) {
 // Was passiert, wenn ein Geschoss ein Gebäude (oder einen Affen) trifft
 function impact(b) {
   const victim = explode(b.x, b.y, weaponR(b));
+  if (b.w === 12) pierce(b);
   if (b.w === 7) quake(b.x); else maybeCrumble(b.x, weaponR(b));
   return victim;
 }
 // liefert false, wenn das Geschoss weg ist
 function hitWall(b) {
+  if (b.w === 11) { settle(b); return true; }
   if (b.w === 5 && b.bounces < 3) { bounce(b); return true; }
   if (b.w === 6 && !b.drill) {
     const v = Math.hypot(b.vx, b.vy) || 1;

@@ -70,7 +70,9 @@ function impactOf(b, g) {
 function aiDodge(g) {
   for (const b of bananas) {
     if (b.owner === g.p || b.seen) continue;
-    const hit = impactOf(b, g), r = WEAPONS[b.w].r;
+    // die Handgranate zählt erst, wenn der Zünder fast abgelaufen ist
+    if (b.w === 11 && FUSE - b.age > .7) continue;
+    const hit = b.w === 11 ? { x: b.x, y: b.y, eta: FUSE - b.age } : impactOf(b, g), r = WEAPONS[b.w].r;
     if (!hit || hit.eta > .6 || Math.hypot(hit.x - g.x, hit.y - (g.y - 18)) > r + 16) continue;
     b.seen = true;
     const roll = Math.random(), k = aiReflex();
@@ -85,7 +87,7 @@ function aiDodge(g) {
 function fruitSalad() {
   for (let i = 0; i < bananas.length; i++) for (let k = i + 1; k < bananas.length; k++) {
     const a = bananas[i], b = bananas[k];
-    if (a.owner === b.owner || (a.w === 8 && b.w === 8)) continue;
+    if (a.owner === b.owner || (a.w === 8 && b.w === 8) || a.w === 10 || b.w === 10) continue;
     // kleinster Abstand während des letzten Zeitschritts, damit schnelle Bananen nicht durchrutschen
     const x0 = a.px - b.px, y0 = a.py - b.py, dx = a.x - b.x - x0, dy = a.y - b.y - y0;
     const t = clamp(-(x0 * dx + y0 * dy) / (dx * dx + dy * dy || 1), 0, 1);

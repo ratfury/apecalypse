@@ -204,7 +204,7 @@ SCENES.travel = {
       cloudBand(t, 420 * h, 3, 455, 60, 1.1, .65 * h);
     }
     const title = `${tr(["cities", from])}  ➜  ${tr(["cities", wins])}`;
-    if (t < 7) { x.save(); x.globalAlpha = fade(t, .2, 7); x.font = `800 26px ${FONT}`; const w = x.measureText(title).width + 56; plate(W / 2 - w / 2, 28, w, 48, 24, "30,26,90"); text(title, W / 2, 61, 26, "#ffffff"); x.restore(); }
+    if (t < 7) { x.save(); x.globalAlpha = fade(t, .2, 7); x.font = `400 26px ${TITLE}`; const w = x.measureText(title).width + 56; plate(W / 2 - w / 2, 28, w, 48, 24, "255,122,26"); text(title, W / 2, 61, 26, "#ffffff"); x.restore(); }
     caption(tr("trip_" + to.id), fade(t, 2.2, TRIP));
   },
 };

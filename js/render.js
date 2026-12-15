@@ -15,6 +15,7 @@ class GameScene extends Phaser.Scene {
     this.sky = layer("sky", canvas(W * RES, H * RES), 0);
     this.cityLayer = layer("city", city, 1);
     this.lifeLayer = layer("life", life, 2);
+    this.cityLayer.img.setTint(0xe0e2d6); this.lifeLayer.img.setTint(0xdcdfd4); // leicht ins Blaugrün gedämpft, passend zum Plakat
     this.world = layer("world", canvas(W * RES, H * RES), 3);
     this.hud = layer("hud", canvas(W * RES, H * RES), 5);
     this.makeShapes();

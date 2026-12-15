@@ -1,10 +1,12 @@
 "use strict";
 /* ---------- Zeichnen ---------- */
-const FONT = '"Trebuchet MS","Avenir Next",ui-rounded,system-ui,sans-serif';
+const FONT = '"Avenir Next Condensed","Roboto Condensed","Arial Narrow","sans-serif-condensed","Trebuchet MS",system-ui,sans-serif';
+const TITLE = `"ApeCalypse","PingFang SC","Microsoft YaHei",${FONT}`; // eigene Plakatschrift (tools/font.mjs), nur Großbuchstaben
+document.fonts?.load(`20px ${TITLE}`);
 const circle = (px, py, r, c) => { x.fillStyle = c; x.beginPath(); x.arc(px, py, r, 0, 7); x.fill(); };
 const rect = (px, py, w, h, c) => { x.fillStyle = c; x.fillRect(px, py, w, h); };
 function text(s, px, py, size = 14, c = "#fff", align = "center") {
-  x.font = `800 ${size}px ${FONT}`; x.textAlign = align;
+  x.font = size >= 15 ? `400 ${size}px ${TITLE}` : `700 ${size}px ${FONT}`; x.textAlign = align;
   x.lineWidth = 4; x.strokeStyle = "#000c"; x.strokeText(s, px, py); x.fillStyle = c; x.fillText(s, px, py);
 }
 function line(pts, c, w) { x.strokeStyle = c; x.lineWidth = w; x.lineCap = "round"; x.lineJoin = "round"; x.beginPath(); pts.forEach(([a, b], i) => i ? x.lineTo(a, b) : x.moveTo(a, b)); x.stroke(); }
@@ -91,8 +93,8 @@ function mane(ax, ay, bx, by, wx, wy, len, color, shine, speed) {
 }
 function drawGorilla(g) {
   if (g.dead || (g.shield && Math.sin(time * 30) < -.3)) return;
-  const px = g.x, py = g.y - (g.lift || 0), fur = g.p ? "#6d4a3a" : "#4b4b57", skin = "#c9976f", dir = facing(g);
-  const bob = Math.sin(time * 3 + g.p * 2), dark = g.p ? "#4a2f24" : "#2e2e39", light = g.p ? "#8d6350" : "#686878";
+  const px = g.x, py = g.y - (g.lift || 0), fur = g.p ? "#8c4a28" : "#40526e", skin = "#b08468", dir = facing(g);
+  const bob = Math.sin(time * 3 + g.p * 2), dark = g.p ? "#4c2413" : "#1e2a3c", light = g.p ? "#c47d4c" : "#6f8bab";
   const up = g.throwT > 0;
   // beim Laufen, Springen und Klettern eine eigene Haltung
   const pose = g.jump ? "jump" : "stand";
@@ -126,7 +128,7 @@ function drawGorilla(g) {
   x.fillStyle = skin; x.beginPath(); x.ellipse(px + dir * 2, hy + 3, 7, 5.5, 0, 0, 7); x.fill();
   if (blink) for (const d of [-3, 3]) line([[px + dir * 2 + d - 2, hy - 2], [px + dir * 2 + d + 2, hy - 2]], INK, 1.3);
   else {
-    circle(px + dir * 2 - 3, hy - 2, 2.2, "#fff"); circle(px + dir * 2 + 3, hy - 2, 2.2, "#fff");
+    circle(px + dir * 2 - 3, hy - 2, 2.2, "#ffb43a"); circle(px + dir * 2 + 3, hy - 2, 2.2, "#ffb43a");
     circle(px + dir * 3 - 3, hy - 2, 1.2, "#000"); circle(px + dir * 3 + 3, hy - 2, 1.2, "#000");
   }
   line([[px + dir * 2 - 6, hy - 6], [px + dir * 2, hy - 4], [px + dir * 2 + 6, hy - 6]], dark, 2.5); // böse Brauen
@@ -141,15 +143,7 @@ function drawGorilla(g) {
     const bx = px - dir * 28;
     rect(bx - 4, py - 46, 8, 42, "#000a"); rect(bx - 2, py - 6 - 38 * g.power / 100, 4, 38 * g.power / 100, g.power > 75 ? "#ff4d4d" : "#ffe45c");
   }
-  if (g.weapon === 8) {
-    x.save(); x.translate(px + dir * 13, py - 24); x.scale(dir, 1); x.rotate(-g.angle * Math.PI / 180);
-    rect(-5, -5, 13, 10, "#3a3f4a");
-    const spin = g.burst > 0 ? time * 40 : 0;
-    for (let i = 0; i < 3; i++) rect(8, Math.sin(spin + i * 2.1) * 3.2 - 1, 17, 2, "#9aa4b2");
-    rect(22, -5, 2.5, 10, "#2a2d36");
-    if (g.burst > 0 && Math.random() < .7) circle(29, 0, rnd(2.5, 5), pick(["#ffe45c", "#fff", "#ff8c1a"]));
-    x.restore();
-  }
+  drawGear(g, px, py, dir);
   if (g.hostage > 0 && CG) {
     const hx = px + dir * 18;
     x.fillStyle = "#d9455f"; x.beginPath(); x.moveTo(hx - 9, py - 36); x.quadraticCurveTo(hx, py - 31, hx + 9, py - 36); x.quadraticCurveTo(hx + 5, py - 22, hx + 9, py - 8); x.quadraticCurveTo(hx, py - 13, hx - 9, py - 8); x.quadraticCurveTo(hx - 5, py - 22, hx - 9, py - 36); x.fill();
@@ -184,7 +178,7 @@ function drawMoving(g, pose, fur, dark, light, skin) {
   const profile = (hx, hy) => {
     circle(hx - 3, hy - 4, 7.7, INK); circle(hx, hy, 10.2, INK); circle(hx - 3, hy - 4, 6.5, fur); circle(hx, hy, 9, fur); glint(hx, hy, 6.5, "88", 2.2); circle(hx - 4, hy - 1, 2.6, dark);
     x.fillStyle = skin; x.beginPath(); x.ellipse(hx + 6, hy + 3, 6, 4.8, .15, 0, 7); x.fill();
-    circle(hx + 4, hy - 2, 2.1, "#fff"); circle(hx + 4.8, hy - 2, 1.1, "#000");
+    circle(hx + 4, hy - 2, 2.1, "#ffb43a"); circle(hx + 4.8, hy - 2, 1.1, "#000");
     line([[hx, hy - 6], [hx + 8, hy - 3.5]], dark, 2.5); circle(hx + 10.5, hy + 1.5, .9, "#3a2418");
     line([[hx + 4, hy + 5.5], [hx + 10, hy + 5]], "#3a2418", 1.1);
   };
@@ -235,7 +229,8 @@ function drawShot(b) {
   const k = WEAPONS[b.w];
   if (b.w === 8) { line([[b.x - b.vx * .022, b.y - b.vy * .022], [b.x, b.y]], "#ff8c1a", 2.5); line([[b.x - b.vx * .008, b.y - b.vy * .008], [b.x, b.y]], "#fff7c0", 2); return; }
   x.save(); x.translate(b.x, b.y);
-  if (b.w === 0) { // Banane
+  if (FLIGHT[b.w]) FLIGHT[b.w](b); // js/arms.js
+  else if (b.w === 0) { // Banane
     x.rotate(b.rot); drawBanana(13);
   } else if (b.w >= 4 && b.w !== 9) { // Bomben sind rund
     const r = b.mini ? 3.5 : b.w === 7 ? 8 : 6;
@@ -255,7 +250,7 @@ function drawShot(b) {
   x.restore();
 }
 function drawJumper(p) {
-  const skin = "#eebd96", shirt = SHIRT[p.look % SHIRT.length], f = Math.sin(time * 20 + p.look), { x: px, y: py } = p;
+  const suit = CITIES[curCity].space, skin = suit ? "#eef2f8" : "#eebd96", shirt = suit ? "#eef2f8" : SHIRT[p.look % SHIRT.length], f = Math.sin(time * 20 + p.look), { x: px, y: py } = p;
   if (p.running) {
     line([[px - 4 * f, py + 8], [px, py + 2], [px + 4 * f, py + 8]], "#2d3550", 2.5);
     line([[px - 5 * f, py - 2], [px, py - 3], [px + 5 * f, py - 6]], skin, 2);
@@ -267,14 +262,16 @@ function drawJumper(p) {
     } else line([[px - 8, py - 7 + 4 * f], [px, py - 2], [px + 8, py - 7 - 4 * f]], skin, 2);
   }
   line([[px, py + 2], [px, py - 4]], shirt, 5);
+  if (suit) rect(px - 2.5, py - 1, 5, 1.8, SHIRT[p.look % SHIRT.length]);
   head(x, px, py - 8, p.look);
+  if (suit) bubble(px, py - 8.5, 6.4);
   if (!p.running && p.style !== "brolly") text("AAAH!", px, py - 16, 10);
 }
 // Verwelken: erst gelblich und krumm, dann braun, eingefallen, zuletzt ein Häufchen mit welken Blättern
 const WILT = 2.4;
 function drawWilt(p) {
   const age = WILT + 1.6 - p.life, k = Math.min(1, age / WILT), mixc = (a, b) => "#" + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k).toString(16).padStart(2, "0")).join("");
-  const fur = mixc(p.p ? "#6d4a3a" : "#4b4b57", "#8a7436"), skin = mixc("#c9976f", "#a8a060"), dir = p.p ? -1 : 1;
+  const fur = mixc(p.p ? "#8c4a28" : "#40526e", "#8a7436"), skin = mixc("#b08468", "#a8a060"), dir = p.p ? -1 : 1;
   const sink = 1 - k * .72, sag = k * 13 * dir, droop = k * 12;
   x.save(); x.translate(p.x, p.y); x.globalAlpha = Math.min(1, p.life / .8);
   x.fillStyle = "#6a5a2088"; x.beginPath(); x.ellipse(0, 0, 14 + k * 12, 3 + k, 0, 0, 7); x.fill();
@@ -303,8 +300,9 @@ function drawParts() {
     if (p.kind === "wilt") { drawWilt(p); continue; }
     if (GPU_PARTS.has(p.kind)) continue;
     if (p.kind === "star") text("★", p.x, p.y, 12, "#ffe45c");
-    else if (p.kind === "head") { x.save(); x.translate(p.x, p.y); x.rotate(p.rot); circle(0, 0, 9, "#4b4b57"); circle(1, 2, 5, "#c9976f"); text("x x", 1, 2, 7); x.restore(); }
-    else if (p.kind === "limb") { x.save(); x.translate(p.x, p.y); x.rotate(p.rot); line([[-6, 0], [6, 0]], "#4b4b57", 6); circle(7, 0, 3, "#a3121f"); circle(7, 0, 1.2, "#fff"); x.restore(); }
+    else if (p.kind === "head") { x.save(); x.translate(p.x, p.y); x.rotate(p.rot); circle(0, 0, 9, "#40526e"); circle(1, 2, 5, "#b08468"); text("x x", 1, 2, 7); x.restore(); }
+    else if (p.kind === "sandbag") { x.fillStyle = "#7d7050"; x.strokeStyle = INK; x.lineWidth = 1; x.beginPath(); x.ellipse(p.x, p.y, 3.4, 4.4, p.rot, 0, 7); x.fill(); x.stroke(); }
+    else if (p.kind === "limb") { x.save(); x.translate(p.x, p.y); x.rotate(p.rot); line([[-6, 0], [6, 0]], "#40526e", 6); circle(7, 0, 3, "#a3121f"); circle(7, 0, 1.2, "#fff"); x.restore(); }
     else { circle(p.x, p.y - 5, 3.5, "#e8b48c"); line([[p.x, p.y - 2], [p.x, p.y + 5]], "#5ad", 4); const f = Math.sin(time * 25) * 5; line([[p.x - 6, p.y - 3 + f], [p.x, p.y], [p.x + 6, p.y - 3 - f]], "#e8b48c", 2); text("AAAH!", p.x, p.y - 14, 10); }
   }
 }
@@ -367,7 +365,7 @@ function drawSilverback(g) {
   line([[px - 38, py - 10], [px - 72, py + 8], [px - 82, py - 28]], "#3a3a46", 19); line([[px + 38, py - 10], [px + 72, py + 8], [px + 82, py - 28]], "#3a3a46", 19);
   x.fillStyle = "#3a3a46"; x.beginPath(); x.ellipse(px, py, 46, 40, 0, 0, 7); x.fill();
   x.fillStyle = "#c9ced8"; x.beginPath(); x.ellipse(px, py - 12, 36, 20, 0, 0, 7); x.fill(); // der silberne Rücken
-  circle(px, py - 46, 27, "#3a3a46"); circle(px, py - 41, 17, "#c9976f");
+  circle(px, py - 46, 27, "#3a3a46"); circle(px, py - 41, 17, "#b08468");
   circle(px - 7, py - 47, 3, "#000"); circle(px + 7, py - 47, 3, "#000"); line([[px - 13, py - 54], [px + 13, py - 54]], "#222", 4);
   x.fillStyle = "#eee"; x.beginPath(); x.moveTo(px - 15, py - 33); x.lineTo(px + 15, py - 33); x.lineTo(px, py + 4); x.fill();
   x.strokeStyle = "#ffe45c"; x.lineWidth = 4; x.beginPath(); x.ellipse(px, py - 82, 24, 6, 0, 0, 7); x.stroke();
@@ -380,17 +378,20 @@ function drawWorld() {
   if (state === "menu") return;
   drawRoofs();
   drawGraves();
+  drawMaiden();
   drawCrews();
   gorillas.forEach(drawGorilla);
   if (heli) drawHeli(heli);
   drawFlyers();
   drawMartians();
+  drawBlaze();
   drawParts();
   for (const g of gorillas) if (g.poison > 0 && !g.dead) drawPoison(g);
   for (const g of gorillas) if (g.blessT && !g.dead) drawSilverback(g);
+  drawLock();
   for (const banana of bananas) {
     drawShot(banana);
-    if (banana.y < 0) text("🚀 " + Math.round(-banana.y) + " m", clamp(banana.x, 40, W - 40), 14, 12);
+    if (banana.y < 0 && !SALVO[banana.w]) text("🚀 " + Math.round(-banana.y) + " m", clamp(banana.x, 40, W - 40), 14, 12);
   }
   drawFate();
   if (ghost && ghost.t >= 0 && ghost.t < 4) {
@@ -404,28 +405,24 @@ function drawWorld() {
     if (!g.jump) for (const d of [-1, 1]) { const to = neighbour(g, d); if (to && (to.y >= H - 4 || to.y - g.y > maxDrop())) text("☠", to.x, Math.min(H - 36, to.y - 8), 18, "#ff5a6e"); }
   }
 }
-// Glasplatte mit weicher Kante, Schatten und Lichtkante oben
-function plate(px, py, w, h, r = 10, hue = "40,36,110") {
+// Stahlplatte mit schräg geschnittenen Ecken, Nieten und farbiger Glutkante (hue) unten
+function plate(px, py, w, h, r = 10, hue = "150,175,175") {
+  const k = Math.min(9, h * .3, r), shape = () => { x.beginPath(); x.moveTo(px + k, py); x.lineTo(px + w, py); x.lineTo(px + w, py + h - k); x.lineTo(px + w - k, py + h); x.lineTo(px, py + h); x.lineTo(px, py + k); x.closePath(); };
   x.save();
-  x.shadowColor = "#000a"; x.shadowBlur = 6; x.shadowOffsetY = 2;
-  const g = x.createLinearGradient(0, py, 0, py + h); g.addColorStop(0, `rgba(${hue},.86)`); g.addColorStop(1, "rgba(10,8,38,.9)");
-  x.fillStyle = g; x.beginPath(); x.roundRect(px, py, w, h, r); x.fill();
-  x.shadowColor = "transparent";
-  // gewölbtes Glas: Glanz in der oberen Hälfte, Widerschein unten, erhabener Rand
-  x.clip();
-  const top = x.createLinearGradient(0, py, 0, py + h * .48); top.addColorStop(0, "rgba(255,255,255,.42)"); top.addColorStop(1, "rgba(255,255,255,.07)");
-  x.fillStyle = top; x.beginPath(); x.roundRect(px + 3, py + 2, w - 6, h * .46, [r * .8, r * .8, r * .4, r * .4]); x.fill();
-  const low = x.createLinearGradient(0, py + h * .65, 0, py + h); low.addColorStop(0, "rgba(160,150,255,0)"); low.addColorStop(1, "rgba(160,150,255,.28)");
-  x.fillStyle = low; x.fillRect(px, py + h * .65, w, h * .35);
-  const edge = x.createLinearGradient(0, py, 0, py + h); edge.addColorStop(0, "#ffffffee"); edge.addColorStop(.45, "#b3a9ff99"); edge.addColorStop(1, "#1d1580");
-  x.strokeStyle = edge; x.lineWidth = 4; x.beginPath(); x.roundRect(px, py, w, h, r); x.stroke();
+  x.shadowColor = "#000b"; x.shadowBlur = 7; x.shadowOffsetY = 2;
+  x.fillStyle = grad(0, py, 0, py + h, ["rgba(52,70,73,.93)", "rgba(24,36,39,.93)", "rgba(10,17,19,.94)"]); shape(); x.fill();
+  x.shadowColor = "transparent"; x.clip();
+  x.fillStyle = "#ffffff0d"; x.beginPath(); x.moveTo(px, py); x.lineTo(px + w, py); x.lineTo(px + w, py + h * .3); x.lineTo(px, py + h * .55); x.fill(); // schräger Schliff
+  x.fillStyle = `rgba(${hue},.2)`; x.fillRect(px, py + h * .55, w, h * .45); x.fillStyle = `rgb(${hue})`; x.fillRect(px, py + h - 2.6, w, 2.6);
+  shape(); x.strokeStyle = "#05090a"; x.lineWidth = 3; x.stroke(); x.strokeStyle = "#a9c0c055"; x.lineWidth = 1; x.beginPath(); x.moveTo(px + 1.8, py + h); x.lineTo(px + 1.8, py + k + .6); x.lineTo(px + k + .6, py + 1.8); x.lineTo(px + w, py + 1.8); x.stroke();
   x.restore();
 }
-function pill(px, py, h, s, size, hue) { x.font = `800 ${size}px ${FONT}`; const w = x.measureText(s).width + 20; plate(px, py, w, h, h / 2, hue); return w; }
+function pill(px, py, h, s, size, hue) { x.font = `700 ${size}px ${FONT}`; const w = x.measureText(s).width + 20; plate(px, py, w, h, h / 2, hue); return w; }
 // kleines Bild der gewählten Waffe
-function weaponIcon(w, px, py) {
+function weaponIcon(w, px, py) { // auch groß auf dem Wurfknopf (touch.js)
   x.save(); x.translate(px, py);
-  if (w === 8) { x.rotate(-.5); rect(-9, -3.5, 8, 7, "#59637a"); for (const d of [-2.6, 0, 2.6]) rect(-1, d - .8, 10, 1.6, "#dfe5ee"); rect(5, -4, 2, 8, "#3b4152"); }
+  if (GEAR[w]) { x.rotate(-.5); const z = { 12: .4, 13: .5 }[w] || .62; x.scale(z, z); x.translate(w === 12 ? -6 : -9, 0); GEAR[w](false, true); }
+  else if (w === 11) { x.rotate(.3); x.scale(1.15, 1.15); pineapple(false); }
   else { x.beginPath(); x.arc(0, 0, 12, 0, 7); x.clip(); const z = [.72, .48, .9, .62, 1, 1, 1, .8, 1, .68][w]; x.scale(z, z); if (w === 2) for (const d of [-7, 0, 7]) { x.save(); x.translate(2, d); drawShot({ x: 0, y: 0, vx: 1, vy: 0, w, rot: 0 }); x.restore(); } else drawShot({ x: 0, y: w >= 4 && w !== 9 ? 2 : 0, vx: 1, vy: -.6, w, rot: 0 }); }
   x.restore();
 }
@@ -435,7 +432,7 @@ function drawHud() {
   // Punktestand links und rechts
   for (const p of [0, 1]) {
     const px = p ? W - 168 : 8;
-    plate(px, 6, 160, 36, 12, p ? "120,50,70" : "40,70,120");
+    plate(px, 6, 160, 36, 12, p ? "200,92,40" : "84,132,170");
     text(who(p), p ? px + 150 : px + 12, 29, 13, "#fff", p ? "right" : "left");
     text(String(score[p]), p ? px + 14 : px + 148, 33, 24, "#ffe45c", p ? "left" : "right");
   }
@@ -445,17 +442,18 @@ function drawHud() {
     const t = Math.ceil(left), low = t <= 15, pulse = low ? 1 + Math.sin(time * 9) * .06 : 1;
     x.save(); x.translate(W / 2, 22); x.scale(pulse, pulse); x.translate(-W / 2, -22);
     if (sudden) { plate(W / 2 - 84, 6, 168, 32, 16, "170,20,40"); text(tr("suddenT"), W / 2, 28, 15, "#ffe45c"); }
-    else { plate(W / 2 - 44, 6, 88, 32, 16, low ? "150,30,40" : "40,36,110");
+    else { plate(W / 2 - 44, 6, 88, 32, 16, low ? "230,60,30" : "150,175,175");
     text(`${t / 60 | 0}:${String(t % 60).padStart(2, "0")}`, W / 2, 29, 20, low ? "#ff8a96" : "#fff"); }
     x.restore();
     // Zielhilfe und Waffe unten
     for (const g of gorillas) if (isLocal(g)) {
       const px = g.p ? W - 246 : 8, py = H - 66, k = WEAPONS[g.weapon];
-      plate(px, py, 238, 58, 14, g.p ? "120,50,70" : "40,36,110");
+      plate(px, py, 238, 58, 14, g.p ? "200,92,40" : "84,132,170");
       circle(px + 20, py + 18, 12.5, "#00000066"); x.strokeStyle = k.color + "bb"; x.lineWidth = 1.4; x.beginPath(); x.arc(px + 20, py + 18, 12.5, 0, 7); x.stroke();
       weaponIcon(g.weapon, px + 20, py + 18);
       text(`◀ ${slotOf(g)} · ${tr(["weapons", g.weapon])} ▶`, px + 36, py + 23, 14, k.color, "left");
       text(`${Math.round(g.angle)}°`, px + 16, py + 47, 14, "#fff", "left");
+      drawReload(g, px, py);
       const bx = px + 62, bw = 160, f = clamp((g.power - 1) / 99, 0, 1);
       x.fillStyle = "#00000099"; x.beginPath(); x.roundRect(bx, py + 38, bw, 12, 6); x.fill();
       const gg = x.createLinearGradient(bx, 0, bx + bw, 0); gg.addColorStop(0, "#4ade80"); gg.addColorStop(.6, "#ffe45c"); gg.addColorStop(1, "#ff4a4a");
@@ -467,13 +465,13 @@ function drawHud() {
   // Windanzeige
   const len = clamp(wind * 1.3, -92, 92);
   plate(W / 2 - 78, H - 34, 156, 26, 13);
-  text(tr("wind"), W / 2 - 52, H - 16, 10, "#bfb8ff");
+  text(tr("wind"), W / 2 - 52, H - 16, 10, "#b4c8c6");
   if (wind) { const ax = W / 2 + 22; line([[ax - len / 2, H - 21], [ax + len / 2, H - 21]], "#ff5a6e", 3); line([[ax + len / 2 - Math.sign(wind) * 6, H - 26], [ax + len / 2, H - 21], [ax + len / 2 - Math.sign(wind) * 6, H - 16]], "#ff5a6e", 3); }
-  else text("–", W / 2 + 22, H - 16, 12, "#bfb8ff");
+  else text("–", W / 2 + 22, H - 16, 12, "#b4c8c6");
   if (attract && time % 1.6 < 1.1) { plate(W / 2 - 110, H - 70, 220, 30, 15, "150,100,20"); text(tr("demo"), W / 2, H - 50, 13, "#fff6a8"); }
   if (msg) {
     const age = (msg.t0 ??= msg.t) - msg.t, pop = age < .3 ? 1 + (1 - age / .3) * .25 : 1, a = msg.t < .4 ? msg.t / .4 : Math.min(1, age / .12);
-    x.font = `800 14px ${FONT}`;
+    x.font = `700 14px ${FONT}`;
     // Umbruch nach Breite; Chinesisch darf zwischen allen Zeichen umbrechen
     const rows = [];
     for (const item of msg.body) { // jeder Satz beginnt in einer neuen Zeile
@@ -482,14 +480,14 @@ function drawHud() {
     }
     // Nur so breit wie nötig, und dort, wo kein Affe darunter liegt
     const widest = Math.max(...rows.map(r => x.measureText(r).width));
-    x.font = `900 22px ${FONT}`;
+    x.font = `400 22px ${TITLE}`;
     const bw = Math.max(widest, x.measureText(tr(msg.title)).width) + 36, bh = 38 + rows.length * 17;
     msg.y ??= cardTop(bw, bh);
     const y = msg.y, mid = y + bh / 2;
     x.save(); x.globalAlpha = a * .93; x.translate(W / 2, mid); x.scale(pop, pop); x.translate(-W / 2, -mid);
-    plate(W / 2 - bw / 2, y, bw, bh, 14, "30,26,90");
-    x.textAlign = "center"; x.lineJoin = "round"; x.lineWidth = 5; x.strokeStyle = "#7a1020"; x.strokeText(tr(msg.title), W / 2, y + 26);
-    const tg = x.createLinearGradient(0, y + 8, 0, y + 28); tg.addColorStop(0, "#fff6a8"); tg.addColorStop(1, "#ffb020"); x.fillStyle = tg; x.fillText(tr(msg.title), W / 2, y + 26);
+    plate(W / 2 - bw / 2, y, bw, bh, 14, "255,122,26");
+    x.textAlign = "center"; x.lineJoin = "round"; x.lineWidth = 5; x.strokeStyle = "#0a0f10"; x.strokeText(tr(msg.title), W / 2, y + 26);
+    const tg = x.createLinearGradient(0, y + 8, 0, y + 28); tg.addColorStop(0, "#ffd98a"); tg.addColorStop(.5, "#ff9a3a"); tg.addColorStop(1, "#d9551a"); x.fillStyle = tg; x.fillText(tr(msg.title), W / 2, y + 26);
     rows.forEach((r, i) => text(r.trim(), W / 2, y + 44 + i * 17, 14));
     x.restore();
   }

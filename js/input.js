@@ -76,6 +76,14 @@ cv.addEventListener("pointerup", e => {
   drags.delete(e.pointerId);
   if (d?.own && !d.moved && state === "play") hostage(gorillas[d.p]);
 });
+// Mausrad blättert durch die Waffen
+let wheelAt = 0;
+cv.addEventListener("wheel", e => {
+  e.preventDefault();
+  const g = state === "play" && !paused && gorillas.find(isLocal), now = performance.now();
+  if (!g || !e.deltaY || now - wheelAt < 110) return;
+  wheelAt = now; cycleWeapon(g, Math.sign(e.deltaY));
+}, { passive: false });
 cv.addEventListener("pointercancel", e => { drags.delete(e.pointerId); charge = null; });
 // nächstes Match per Klick, Leertaste oder Enter; das Menü erreicht man oben über „Menü“
 function nextMatch() {
@@ -121,11 +129,11 @@ function restart() {
 addEventListener("blur", () => { keys.clear(); keyCharges.clear(); charge = null; });
 let status = null, copyKey = "copy";
 const SMALL = matchMedia("(max-width: 700px), (max-height: 520px)"); // wie in css/style.css
-SMALL.addEventListener("change", () => { $("help").open = !SMALL.matches; labels(); });
-$("help").open = !SMALL.matches;
+SMALL.addEventListener("change", () => labels());
 function labels() {
   document.documentElement.lang = lang === "zh" ? "zh-Hans" : lang;
   document.querySelectorAll("[data-t]").forEach(el => el.innerHTML = TEXTS[lang][el.dataset.t]);
+  $("menu").querySelector("h1").innerHTML = "<span>Ape</span><span>Calypse</span>"; // zwei Zeilen wie auf einem Filmplakat
   $("code").placeholder = tr("code");
   $("copy").textContent = tr(copyKey);
   $("status").textContent = tr(status);
@@ -136,7 +144,7 @@ function labels() {
   const rows = tr("help").split("<br>"), phone = [rows[0], ...rows[2].replace(/^[^:：]*[:：]\s*/, "").split(/\s*·\s*/), rows[6]];
   $("help").querySelector("summary").textContent = { de: "Steuerung", en: "Controls", fr: "Commandes", es: "Controles", zh: "操作说明" }[lang];
   $("help").querySelector("div").innerHTML = (SMALL.matches ? phone : rows).map(r => `<p>${r}</p>`).join("");
-  $("prog").textContent = tr(["prog", { n: Math.min(wins + 1, ORDER.length), m: ORDER.length }]);
+  $("prog").textContent = tr(["prog", { n: unlocked().length, m: ORDER.length }]);
 }
 $("lang").onclick = () => { lang = LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length]; store.set("gt-lang", lang); labels(); $("lang").blur(); };
 $("gore").onclick = () => { gore = (gore + 1) % 3; store.set("gt-gore", gore); if (!gore) { stains = []; parts = []; } labels(); $("gore").blur(); };

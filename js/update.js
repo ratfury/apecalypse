@@ -15,12 +15,12 @@ function update(dt) {
   }
 
   for (const g of gorillas) {
-    g.throwT = Math.max(0, g.throwT - dt); g.cd = Math.max(0, g.cd - dt);
+    g.throwT = Math.max(0, g.throwT - dt); g.cd = Math.max(0, g.cd - dt); updateMissile(g, dt);
     g.shield = Math.max(0, g.shield - dt); g.jumpCd = Math.max(0, g.jumpCd - dt); g.hostage = Math.max(0, g.hostage - dt); g.blessT = Math.max(0, (g.blessT || 0) - dt); g.poison = Math.max(0, (g.poison || 0) - dt);
     if (g.dead) { if (state === "play" && (g.deadT -= dt) <= 0) resurrect(g); continue; }
     if (state === "play") {
       steer(g, dt);
-      if (g.burst > 0 && (g.burstT -= dt) <= 0) { g.burstT += .055; shootBullet(g); g.burst--; }
+      updateSalvo(g, dt);
       if (isAI(g)) { aiDodge(g); aiMove(g, dt); }
       const foe = gorillas[1 - g.p];
       if (isAI(g) && !g.cd && !g.jump && g.x > 10 && g.x < W - 10 && !foe.dead && !foe.jump) { aiAim(g); fire(g); g.cd = g.cdMax = Math.max(g.cd, aiPause()); }
@@ -45,33 +45,36 @@ function update(dt) {
   }
 
   for (const b of bananas) { b.px = b.x; b.py = b.y; }
+  bananas.forEach(contrail);
   updatePending(dt);
-  if (state === "play") { updateRepair(dt); updateFlyers(dt); updateMartians(dt); updateFate(dt); }
+  if (state === "play") { updateRepair(dt); updateFlyers(dt); updateMartians(dt); updateFate(dt); updateBlaze(dt); }
   const spawned = [], flying = bananas;
   bananas = bananas.filter(b => {
     culprit = b.owner;
     for (let i = 0; i < 5; i++) {
       step(b, dt / 5);
       trackShot(b);
-      b.rot += dt / 5 * 12;
+      if (!b.rest) b.rot += dt / 5 * 12;
       if (Math.hypot(b.x - SUN.x, b.y - SUN.y) < SUN.r - 5 && !sunHurt && !CITIES[curCity].space) { sunHurt = true; tone(500, 90, .5, "sawtooth"); say("ouch", phase === "night" ? "moon" : "sun"); }
       if (Math.hypot(b.x - SUN.x, b.y - SUN.y) < 95) sunMood = .4;
       hitMartians(b);
       if (hitFlyer(b)) return false;
       if (heli && !heli.down && Math.abs(b.x - heli.x) < 30 && Math.abs(b.y - heli.y) < 16) { heli.down = true; boom(); spray(b.x, b.y, 30, "fire"); return false; }
-      const g = gorillas.find(g => !g.shield && hits(g, b.x, b.y) && (g.p !== b.owner || b.age > .35));
-      if (g) { if (b.w === 8) bulletGorilla(g, b); else { kill(g, false, b.owner); impact(b); } return false; }
+      if (b.w === 11 && !tick(b)) { report(impact(b)); return false; }
+      const g = gorillas.find(g => !g.shield && hits(g, b.x, b.y) && (g.p !== b.owner || b.age > .35) && !(b.donk > b.age));
+      if (g) { if (b.w === 8) bulletGorilla(g, b); else if (b.w === 10) singe(g, b.owner, 1); else if (b.w === 11) { donk(g, b); continue; } else { kill(g, false, b.owner); impact(b); } return false; }
       if (b.w === 4 && !b.mini && b.age > .3 && b.vy > 0) { spawned.push(...split(b)); return false; }
       if (b.drill) {
         b.drill -= Math.hypot(b.vx, b.vy) * dt / 5;
         if (b.drill <= 0 || !solid(b.x, b.y)) { b.drill = 0; report(impact(b)); return false; }
       } else if (b.free) { if (!solid(b.x, b.y)) b.free = false; }
-      else if (b.age > .08 && solid(b.x, b.y)) {
+      else if (!b.rest && b.age > .08 && solid(b.x, b.y)) {
         if (b.w === 8) { bulletHit(b); return false; }
+        if (b.w === 10) { flameHit(b); return false; }
         if (!hitWall(b)) return false;
       }
       if (inWater(b)) { spray(b.x, b.y, 8, "star", 130); tone(500, 120, .2, "sine", .07); return false; }
-      if (b.y > H || b.x < -300 || b.x > W + 300 || b.age > 12) return false;
+      if (b.y > H || b.x < -300 || b.x > W + 300 || b.age > (WEAPONS[b.w].life || 12)) return false;
     }
     return true;
   });
@@ -81,7 +84,7 @@ function update(dt) {
   fruitSalad();
 
   const sharing = shareOn; shareOn = false; // Partikel rechnet jede Seite selbst
-  fateFx(); updateParts(dt);
+  fateFx(); blazeFx(); updateParts(dt);
   shareOn = sharing;
   netTick();
 }

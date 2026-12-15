@@ -6,16 +6,17 @@
 <title>ApeCalypse</title>
 <meta name="claude:search" content="Artillerie-Spiel im Stil alter QBasic-Artillerieklassiker mit schwarzem Humor. Zwei Affen auf Hochhäusern werfen explosive Bananen, mit Wind und zerstörbarer Stadt. Gegen den Computer oder zu zweit an einem Gerät.">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#0d0a24">
+<meta name="theme-color" content="#081214">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ApeCalypse">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="css/style.css?v=4c3426c">
+<link rel="stylesheet" href="css/style.css?v=7ec9b5d">
 </head>
 <body>
+<div id="poster"><canvas></canvas><img src="img/apes.webp?v=7ec9b5d" alt="" draggable="false"><canvas id="sparks"></canvas></div>
 <div id="wrap">
   <canvas id="c" width="960" height="540"></canvas>
   <div id="menu">
@@ -42,42 +43,47 @@
   <button id="lang"></button>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js" defer></script>
-<script src="vendor/phaser.min.js?v=4c3426c"></script>
-<script src="js/config.js?v=4c3426c"></script>
-<script src="js/i18n.js?v=4c3426c"></script>
-<script src="js/cities.js?v=4c3426c"></script>
-<script src="js/platform.js?v=4c3426c"></script>
-<script src="js/city.js?v=4c3426c"></script>
-<script src="js/residents.js?v=4c3426c"></script>
-<script src="js/gloss.js?v=4c3426c"></script>
-<script src="js/halls.js?v=4c3426c"></script>
-<script src="js/modules.js?v=4c3426c"></script>
-<script src="js/castle.js?v=4c3426c"></script>
-<script src="js/foundry.js?v=4c3426c"></script>
-<script src="js/martians.js?v=4c3426c"></script>
-<script src="js/quips.js?v=4c3426c"></script>
-<script src="js/terrain.js?v=4c3426c"></script>
-<script src="js/match.js?v=4c3426c"></script>
-<script src="js/weapons.js?v=4c3426c"></script>
-<script src="js/progress.js?v=4c3426c"></script>
-<script src="js/repair.js?v=4c3426c"></script>
-<script src="js/fate.js?v=4c3426c"></script>
-<script src="js/flyers.js?v=4c3426c"></script>
-<script src="js/dodge.js?v=4c3426c"></script>
-<script src="js/combat.js?v=4c3426c"></script>
-<script src="js/ai.js?v=4c3426c"></script>
-<script src="js/update.js?v=4c3426c"></script>
-<script src="js/draw.js?v=4c3426c"></script>
-<script src="js/backdrop.js?v=4c3426c"></script>
-<script src="js/input.js?v=4c3426c"></script>
-<script src="js/touch.js?v=4c3426c"></script>
-<script src="js/pause.js?v=4c3426c"></script>
-<script src="js/online.js?v=4c3426c"></script>
-<script src="js/attract.js?v=4c3426c"></script>
-<script src="js/scenes.js?v=4c3426c"></script>
-<script src="js/travel.js?v=4c3426c"></script>
-<script src="js/render.js?v=4c3426c"></script>
-<script src="js/pwa.js?v=4c3426c"></script>
-<script src="js/main.js?v=4c3426c"></script>
+<script src="vendor/phaser.min.js?v=7ec9b5d"></script>
+<script src="js/config.js?v=7ec9b5d"></script>
+<script src="js/i18n.js?v=7ec9b5d"></script>
+<script src="js/cities.js?v=7ec9b5d"></script>
+<script src="js/platform.js?v=7ec9b5d"></script>
+<script src="js/city.js?v=7ec9b5d"></script>
+<script src="js/residents.js?v=7ec9b5d"></script>
+<script src="js/gloss.js?v=7ec9b5d"></script>
+<script src="js/halls.js?v=7ec9b5d"></script>
+<script src="js/modules.js?v=7ec9b5d"></script>
+<script src="js/castle.js?v=7ec9b5d"></script>
+<script src="js/maiden.js?v=7ec9b5d"></script>
+<script src="js/missile.js?v=7ec9b5d"></script>
+<script src="js/foundry.js?v=7ec9b5d"></script>
+<script src="js/martians.js?v=7ec9b5d"></script>
+<script src="js/quips.js?v=7ec9b5d"></script>
+<script src="js/terrain.js?v=7ec9b5d"></script>
+<script src="js/match.js?v=7ec9b5d"></script>
+<script src="js/weapons.js?v=7ec9b5d"></script>
+<script src="js/arms.js?v=7ec9b5d"></script>
+<script src="js/progress.js?v=7ec9b5d"></script>
+<script src="js/repair.js?v=7ec9b5d"></script>
+<script src="js/fate.js?v=7ec9b5d"></script>
+<script src="js/flyers.js?v=7ec9b5d"></script>
+<script src="js/balloon.js?v=7ec9b5d"></script>
+<script src="js/dodge.js?v=7ec9b5d"></script>
+<script src="js/combat.js?v=7ec9b5d"></script>
+<script src="js/ai.js?v=7ec9b5d"></script>
+<script src="js/update.js?v=7ec9b5d"></script>
+<script src="js/draw.js?v=7ec9b5d"></script>
+<script src="js/backdrop.js?v=7ec9b5d"></script>
+<script src="js/input.js?v=7ec9b5d"></script>
+<script src="js/touch.js?v=7ec9b5d"></script>
+<script src="js/pause.js?v=7ec9b5d"></script>
+<script src="js/online.js?v=7ec9b5d"></script>
+<script src="js/attract.js?v=7ec9b5d"></script>
+<script src="js/scenes.js?v=7ec9b5d"></script>
+<script src="js/travel.js?v=7ec9b5d"></script>
+<script src="js/render.js?v=7ec9b5d"></script>
+<script src="js/poster.js?v=7ec9b5d"></script>
+<script src="js/pwa.js?v=7ec9b5d"></script>
+<script src="js/main.js?v=7ec9b5d"></script>
 </body>
 </html>

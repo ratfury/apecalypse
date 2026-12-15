@@ -26,7 +26,7 @@ function actor(p, px, py, s, opt = {}) {
   x.restore();
 }
 function apeHead(px, py, p) {
-  circle(px, py, 9, p ? "#6d4a3a" : "#4b4b57"); x.fillStyle = "#c9976f"; x.beginPath(); x.ellipse(px, py + 3, 6, 4.5, 0, 0, 7); x.fill();
+  circle(px, py, 9, p ? "#8c4a28" : "#40526e"); x.fillStyle = "#b08468"; x.beginPath(); x.ellipse(px, py + 3, 6, 4.5, 0, 0, 7); x.fill();
   circle(px - 3, py - 2, 1.8, "#fff"); circle(px + 3, py - 2, 1.8, "#fff"); circle(px - 3, py - 2, .9, "#000"); circle(px + 3, py - 2, .9, "#000");
 }
 const grad = (x0, y0, x1, y1, stops) => { const g = x.createLinearGradient(x0, y0, x1, y1); stops.forEach((c, i) => g.addColorStop(i / (stops.length - 1), c)); return g; };
@@ -107,18 +107,18 @@ function planet(px, py, r, base) {
 function caption(s, k) {
   if (k <= 0) return;
   x.save(); x.globalAlpha = Math.min(1, k);
-  x.font = `800 19px ${FONT}`; const w = x.measureText(s).width + 48;
-  plate(W / 2 - w / 2, H - 58, w, 40, 20, "30,26,90"); text(s, W / 2, H - 31, 19, "#fff6a8");
+  x.font = `400 19px ${TITLE}`; const w = x.measureText(s).width + 48;
+  plate(W / 2 - w / 2, H - 58, w, 40, 20, "255,122,26"); text(s, W / 2, H - 31, 19, "#fff6a8");
   x.restore();
 }
 const fade = (t, a, b) => Math.min(seg(t, a, a + .35), 1 - seg(t, b - .35, b));
 
 /* Bausteine, aus denen die Reisen bestehen */
-const FUR = p => p ? ["#6d4a3a", "#4a2f24", "#8d6350"] : ["#4b4b57", "#2e2e39", "#686878"];
+const FUR = p => p ? ["#8c4a28", "#4c2413", "#c47d4c"] : ["#40526e", "#1e2a3c", "#6f8bab"];
 function climber(p, px, py, s) {
   const [fur, dark, light] = FUR(p);
   x.save(); x.translate(px, py); x.scale(s, s);
-  drawMoving({ p, x: 0, y: 0, stride: py * 1.4, throwT: 0, jump: null }, "climb", fur, dark, light, "#c9976f");
+  drawMoving({ p, x: 0, y: 0, stride: py * 1.4, throwT: 0, jump: null }, "climb", fur, dark, light, "#b08468");
   x.restore();
 }
 function ladder(px, top, bottom) {
@@ -248,7 +248,7 @@ function voyage(t, o) {
 }
 const spaceSky = t => { still("space", () => { sky("#02010a", "#12112e"); starfield(300, 440); }); stars(t, 24, 0); };
 
-function stencil(s, px, py, size) { x.font = `900 ${size}px ${FONT}`; x.textAlign = "center"; x.fillStyle = "#23407a"; x.fillText(s, px, py); }
+function stencil(s, px, py, size) { x.font = `400 ${size}px ${TITLE}`; x.textAlign = "center"; x.fillStyle = "#23407a"; x.fillText(s, px, py); }
 function airliner(px, py, s, faces) {
   x.save(); x.translate(px, py); x.scale(s, s);
   const wingFill = grad(0, 0, -40, 80, ["#d5dce6", "#8a94a8"]), red = grad(0, -70, 0, 0, ["#f0485c", "#a81f32"]);
@@ -409,6 +409,7 @@ function drawScene(t) {
   c.setTransform(RES, 0, 0, RES, 0, 0); c.clearRect(0, 0, W, H); x = c; time = t;
   try {
     SCENES[scene.name].draw(t);
+    x.save(); x.globalCompositeOperation = "multiply"; rect(0, 0, W, H, grad(0, 0, 0, H, ["#a9b8a0", "#dcd6b8", "#f2c79a"])); x.restore(); // Farbstimmung des Plakats
     text(tr("skip"), W - 14, 24, 12, "#ffffffaa", "right");
   } finally { x = keep; } // sonst malt nach einem Fehler das Spiel auf die Sequenz
 }

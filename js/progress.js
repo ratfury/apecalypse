@@ -1,7 +1,7 @@
 "use strict";
 /* ---------- Fortschritt: Waffen kommen nach und nach ---------- */
 // Reihenfolge, in der Siege gegen den Computer Waffen freischalten (Nummern wie in WEAPONS)
-const ORDER = [0, 9, 2, 4, 5, 1, 3, 6, 8, 7];
+const ORDER = [0, 9, 2, 11, 4, 5, 13, 1, 10, 3, 12, 6, 8, 7];
 const LAST = CITIES.length - 1; // letztes Level; die Waffen sind schon vorher alle da
 // Testmodus für die Levelübergänge: index.html?test (mit &level=7 ab Level 7). Gegen den Computer dauert ein Match
 // 10 Sekunden und beginnt mit 9:0; der echte Spielstand wird nicht überschrieben. Nur beim lokalen Start.
@@ -11,8 +11,12 @@ let wins = Math.max(0, Math.min(LAST, +store.get("gt-wins", 0) || 0));
   const q = new URLSearchParams(location.search), lv = q.has("level") ? +q.get("level") - 1 : q.has("wins") ? +q.get("wins") : null;
   if (lv !== null && !isNaN(lv)) wins = Math.max(0, Math.min(LAST, lv | 0));
 }
+// Wer schon vor den neuen Waffen gespielt hat, behält alles, was in der alten Reihenfolge freigeschaltet war
+if (store.get("gt-arms") == null) store.set("gt-arms", [0, 9, 2, 4, 5, 1, 3, 6, 8, 7].slice(0, Math.max(0, +store.get("gt-wins", 0) || 0) + 1).join());
+const KEPT = String(store.get("gt-arms")).split(",").map(Number);
+const unlocked = () => ORDER.filter((w, i) => i <= wins || KEPT.includes(w));
 // gegen den Computer: nur freigeschaltete Waffen (Bruno hat dieselben); zu zweit und online alle außer der Starterbanane
-const arsenal = () => mode === "ai" ? ORDER.slice(0, Math.min(wins + 1, ORDER.length)) : ORDER.slice(1);
+const arsenal = () => mode === "ai" ? unlocked() : ORDER.slice(1);
 const startWeapon = () => mode === "ai" ? 0 : 9;
 function pickWeapon(g, slot) {
   const a = arsenal();
@@ -31,5 +35,5 @@ function wonAgainstBruno() {
   wins++; if (!TEST) store.set("gt-wins", wins);
   pendingScene = CITIES[wins].scene || (TRAVEL[CITIES[wins].id] ? "travel" : null); // Reise dorthin läuft vor dem nächsten Match
   labels();
-  return ORDER[wins] === undefined ? ["newLevel", { c: ["cities", wins] }] : ["unlocked", { w: ["weapons", ORDER[wins]] }];
+  return ORDER[wins] === undefined || KEPT.includes(ORDER[wins]) ? ["newLevel", { c: ["cities", wins] }] : ["unlocked", { w: ["weapons", ORDER[wins]] }];
 }

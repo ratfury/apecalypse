@@ -10,10 +10,17 @@ noTouch(cv);
 for (const ev of ["selectstart", "dragstart", "gesturestart"]) document.addEventListener(ev, e => { if (e.target.tagName !== "INPUT") e.preventDefault(); });
 // welcher Affe gemeint ist, entscheidet sich beim Drücken
 const padOwner = side => mode === "2p" ? gorillas[side] : gorillas.find(isLocal);
+// Der Wurfknopf zeigt immer die gewählte Waffe
+const throwIcons = [];
+function showWeapon(icon, w, wait = 0) { // wait: so viele Sekunden lädt sie noch
+  if (icon.w === w && icon.wait === wait) return;
+  icon.w = w; icon.wait = wait;
+  onCanvas(icon.c, () => { x.save(); x.translate(24, 24); if (w === 0) { x.translate(0, -3); x.rotate(-.35); drawBanana(17); } else { x.scale(1.95, 1.95); weaponIcon(w, 0, 0); } x.restore(); if (wait) { circle(24, 24, 24, "#000000a0"); text(String(wait), 24, 32, 24, "#fff"); } });
+}
 function padButton(side, k) {
   const b = document.createElement("button");
   b.className = k === "f" ? "throw" : "arrow"; b.dataset.k = k;
-  if (k === "f") b.append(onCanvas(sheet(48, 48), () => { x.translate(24, 21); x.rotate(-.35); drawBanana(17); }));
+  if (k === "f") { const c = sheet(48, 48); b.append(c); throwIcons.push({ side, c, w: -1 }); showWeapon(throwIcons.at(-1), 0); }
   else b.innerHTML = `<svg viewBox="0 0 24 24" style="transform:rotate(${{ jl: -90, jr: 90, u: 0, d: 180 }[k]}deg)"><path d="M12 5 20 17.5H4z"/></svg>`;
   let code = null;
   const up = () => { if (code) { release(code); code = null; b.classList.remove("held"); } };
@@ -35,4 +42,5 @@ setInterval(() => {
   const on = touchUI && state === "play" && !paused && !attract && gorillas.some(isLocal), two = mode === "2p";
   for (const p of solo) p.hidden = !on || two;
   for (const p of duo) p.hidden = !on || !two;
-}, 200);
+  if (on) for (const icon of throwIcons) { const g = padOwner(icon.side); if (g) showWeapon(icon, g.weapon, g.weapon === 3 ? Math.ceil(g.reload || 0) : 0); }
+}, 100);

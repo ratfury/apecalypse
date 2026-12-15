@@ -12,9 +12,12 @@ function launch(g, angle, power, w = g.weapon) {
 }
 function step(b, dt) {
   const k = WEAPONS[b.w];
+  if (b.rest) { b.age += dt; return; } // Handgranate liegt still und tickt
   if (b.drill) { /* bohrt geradeaus */ }
-  else if (b.w === 3) { b.vy *= Math.exp(-2.6 * dt); b.vx += (b.dir * 190 + wind * .9 * k.wind) * dt; } // Antrieb, geht in den Horizontalflug
+  else if (b.w === 3) guide(b, dt);
   else { b.vx += wind * .9 * k.wind * dt; b.vy += G * grav() * k.grav * dt; }
+  if (k.thrust) { const v = Math.hypot(b.vx, b.vy) || 1, f = 1 + (k.thrust / v - 1) * Math.min(1, 2.6 * dt); b.vx *= f; b.vy *= f; } // Treibsatz
+  if (k.drag) { const slow = Math.exp(-k.drag * dt); b.vx *= slow; b.vy *= slow; }
   b.x += b.vx * dt; b.y += b.vy * dt; b.age += dt;
 }
 // Trefferbereich wie gezeichnet: Rumpf plus Kopf (mit Helm größer), dazu etwas Spielraum für das Geschoss
@@ -28,11 +31,13 @@ function hits(g, px, py, pad = 3) {
 function fire(g) {
   if (isGuest()) return ask("fire", g);
   if (state !== "play" || g.dead || g.jump || g.cd > 0) return;
+  if (g.weapon === 3 && !missileReady(g)) return tone(170, 110, .06, "square", .04); // klick: noch nicht geladen
   noteThrow(g);
-  if (g.weapon === 8) { g.burst = BURST; g.burstT = 0; g.cd = g.cdMax = WEAPONS[8].cd; return; }
+  if (g.weapon !== 3) g.lastW = g.weapon;
+  if (SALVO[g.weapon]) return startSalvo(g);
   for (const spread of g.weapon === 2 ? [-8, 0, 8] : [0]) bananas.push(launch(g, g.angle + spread, g.power * (1 + spread / 160)));
   g.throwT = .4; g.cd = g.cdMax = WEAPONS[g.weapon].cd;
-  tone(300, 900, .25);
+  if (g.weapon === 12) backblast(g); else if (g.weapon === 3) { tone(90, 420, .7, "sawtooth", .06); loadMissile(g); } else tone(300, 900, .25);
 }
 
 /* ---------- Zerstörung ---------- */
@@ -81,7 +86,7 @@ function explode(px, py, r) {
 function kill(g, byFall, by, wilted, line) { // line: eigener Spruch zur Todesart
   if (g.dead || state !== "play" || decided()) return;
   if (g.hostage > 0 && !byFall) return sacrifice(g);
-  g.dead = true; g.poison = 0; g.burst = 0; g.deadT = 2.2; g.jump = null; g.hostage = 0;
+  g.dead = true; g.poison = 0; g.heat = 0; g.burst = 0; g.deadT = 2.2; g.jump = null; g.hostage = 0;
   if (wilted) { // Marsschleim: kein Knall, der Affe geht einfach ein
     g.deadT = WILT + .4;
     addPart({ kind: "wilt", p: g.p, x: g.x, y: g.y, vx: 0, vy: 0, rot: 0, life: WILT + 1.6, rest: true, size: 0 });

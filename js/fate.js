@@ -9,6 +9,8 @@ function casualty(n = 1) { civ += n; if (culprit !== null) civBy[culprit] += n; 
 // Nur lokal zum Ausprobieren: ?test&draw=civ|quake|wind beginnt 0:0 mit 5 Sekunden, ?test&fate=tornado|flood|tsunami|fire|reactor|quake
 const TRY = TEST ? new URLSearchParams(location.search) : new URLSearchParams();
 const FATES = { tornado: 9, flood: 14, tsunami: 8, fire: 24, reactor: 18, quake: 13 }, WARN = 3; // Dauer und Vorwarnung in Sekunden
+// Im Binnenland (inland) gibt es kein Meer, also weder Tsunami noch Springflut
+const fatesHere = () => Object.keys(FATES).filter(k => !CITIES[curCity].inland || (k !== "tsunami" && k !== "flood"));
 function resetFate() {
   fate = sudden = culprit = null; falling = []; civBy = [0, 0]; fateAt = -1;
   if (TRY.has("draw")) { score[0] = 0; left = 5; }
@@ -151,7 +153,7 @@ function updateFate(dt) {
   updateFalling(dt);
   if (sudden) updateSudden(dt);
   if (state !== "play") return;
-  if (!fate) { if (!sudden && left <= fateAt) { fateAt = -1; startFate(TRY.get("fate") in FATES ? TRY.get("fate") : pick(Object.keys(FATES))); } return; }
+  if (!fate) { if (!sudden && left <= fateAt) { fateAt = -1; startFate(TRY.get("fate") in FATES ? TRY.get("fate") : pick(fatesHere())); } return; }
   const f = fate, was = f.t;
   f.t += dt;
   if (f.t < 0) { if (f.kind === "tsunami" || f.kind === "flood" || f.kind === "quake") shake = Math.max(shake, .12); return; }
@@ -213,13 +215,14 @@ function updateFate(dt) {
 // Verstrahlte Bananen: größere Krater
 const mutant = () => fate?.kind === "reactor" && fate.t > 0 ? 1.5 : 1;
 // Flammen und Gischt rechnet jede Seite selbst
+function roomFx(r) {
+  const k = Math.min(1, r.t * 1.5);
+  if (Math.random() < .5 * k) parts.push({ kind: "fire", x: r.x + rnd(-.42, .42) * r.w, y: r.y + r.h * rnd(-.1, .45), vx: rnd(-9, 9) + wind * .1, vy: rnd(-95, -45), life: rnd(.4, .9), rot: 0, size: rnd(3, 5.5) });
+  if (Math.random() < .07) parts.push({ kind: "smoke", x: r.x, y: r.y - r.h * .5, vx: wind * .3, vy: rnd(-40, -20), life: rnd(1.2, 2.4), rot: 0, size: rnd(4, 7) });
+}
 function fateFx() {
   if (!fate || state !== "play") return;
-  if (fate.kind === "fire") for (const r of fate.rooms) {
-    const k = Math.min(1, r.t * 1.5);
-    if (Math.random() < .5 * k) parts.push({ kind: "fire", x: r.x + rnd(-.42, .42) * r.w, y: r.y + r.h * rnd(-.1, .45), vx: rnd(-9, 9) + wind * .1, vy: rnd(-95, -45), life: rnd(.4, .9), rot: 0, size: rnd(3, 5.5) });
-    if (Math.random() < .07) parts.push({ kind: "smoke", x: r.x, y: r.y - r.h * .5, vx: wind * .3, vy: rnd(-40, -20), life: rnd(1.2, 2.4), rot: 0, size: rnd(4, 7) });
-  }
+  if (fate.kind === "fire") fate.rooms.forEach(roomFx);
   if (fate.kind === "tsunami" && fate.t > 0 && Math.random() < .7) parts.push({ kind: "star", x: fate.x - fate.dir * rnd(20, 60), y: H - rnd(120, 180), vx: fate.dir * rnd(40, 160), vy: rnd(-160, -40), life: rnd(.2, .5), rot: 0, size: 2 });
 }
 
@@ -298,11 +301,8 @@ function drawFate() {
   if (fate.t < 0) return;
   if (fate.kind === "tornado") drawTornado();
   else if (fate.kind === "flood" || fate.kind === "tsunami") drawWater();
-  else if (fate.kind === "fire") for (const r of fate.rooms) {
-    const k = Math.min(1, r.t) * (.75 + .25 * Math.sin(time * 17 + r.x)), g = x.createRadialGradient(r.x, r.y + r.h * .3, 2, r.x, r.y, r.w * .9);
-    g.addColorStop(0, "#ffe27acc"); g.addColorStop(.4, "#ff7a1a99"); g.addColorStop(1, "#ff3c0000");
-    x.globalAlpha = k; circle(r.x, r.y, r.w * .9, g); x.globalAlpha = 1;
-  } else if (fate.kind === "reactor") {
+  else if (fate.kind === "fire") fate.rooms.forEach(glowRoom);
+  else if (fate.kind === "reactor") {
     const k = seg(fate.t, 0, 2) * (1 - seg(fate.t, 16, 18));
     x.save(); x.globalAlpha = k;
     for (let i = 0; i < 15; i++) { const px = wrapX(hash(i + 8) * W + time * (12 + i % 3 * 9), W + 320) - 160, py = 70 + hash(i + 28) * 400, r = 60 + hash(i + 48) * 70, g = x.createRadialGradient(px, py, 4, px, py, r); g.addColorStop(0, "#a8ff5a3c"); g.addColorStop(1, "#6aff3a00"); circle(px, py, r, g); }
@@ -311,6 +311,13 @@ function drawFate() {
     x.restore();
     trefoil(W / 2 + 78, 22, 11 + Math.sin(time * 6));
   }
+}
+
+// Feuerschein eines brennenden Zimmers
+function glowRoom(r) {
+  const k = Math.min(1, r.t) * (.75 + .25 * Math.sin(time * 17 + r.x)), g = x.createRadialGradient(r.x, r.y + r.h * .3, 2, r.x, r.y, r.w * .9);
+  g.addColorStop(0, "#ffe27acc"); g.addColorStop(.4, "#ff7a1a99"); g.addColorStop(1, "#ff3c0000");
+  x.globalAlpha = k; circle(r.x, r.y, r.w * .9, g); x.globalAlpha = 1;
 }
 
 /* ---------- Texte ---------- */

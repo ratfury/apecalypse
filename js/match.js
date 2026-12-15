@@ -8,12 +8,12 @@ function newMatch() {
   parts = []; stains = []; bananas = []; graves = []; ghost = null; sunHurt = false; civ = 0; blessing = 0;
   const test = TEST && mode === "ai";
   score[0] = test ? 9 : 0; score[1] = 0; left = test ? 10 : DURATION; windT = 12; heliT = rnd(4, 20); heli = null; flyers = []; flyT = rnd(5, 12);
-  gorillas = [1, buildings.length - 2].map((i, p) => { const b = buildings[i]; return { p, x: b.x + b.w / 2, y: b.y, vy: 0, fall: 0, dead: false, deadT: 0, jump: null, jumpCd: 0, hostage: 0, shieldUsed: false, shield: 0, throwT: 0, cd: mode === "cpu" ? 1.2 + p * .4 : p && mode === "ai" ? 2.5 : 0, shots: 0, angle: 45, power: 55, weapon: startWeapon(), burst: 0, burstT: 0, lead: 0, cdMax: COOLDOWN, risen: false }; });
+  gorillas = [1, buildings.length - 2].map((i, p) => { const b = buildings[i]; return { p, x: b.x + b.w / 2, y: b.y, vy: 0, fall: 0, dead: false, deadT: 0, jump: null, jumpCd: 0, hostage: 0, shieldUsed: false, shield: 0, throwT: 0, cd: mode === "cpu" ? 1.2 + p * .4 : p && mode === "ai" ? 2.5 : 0, shots: 0, angle: 45, power: 55, weapon: startWeapon(), burst: 0, burstT: 0, lead: 0, cdMax: COOLDOWN, reload: isAI({ p }) ? rnd(6, 20) : 0, risen: false }; });
   wind = Math.round(rnd(-60, 60) * (CITIES[curCity].wind ?? 1));
   rival.lastHop = time;
   resetMartians();
   resetFate();
-  pending = [];
+  pending = []; blaze = [];
   state = "play";
   const place = ["cities", curCity];
   say("go", [mode === "ai" ? ["stage", { n: wins + 1, c: place }] : ["stage2", { c: place }], [`q_${CITIES[curCity].id}_go`, 0]], 3.4);

@@ -1,9 +1,9 @@
 "use strict";
 /* ---------- Reisen zwischen den Städten: Flugzeug, Schiff oder Zug ---------- */
 // Eine durchgehende Einstellung: links zieht die alte Stadt davon, rechts kommt die neue ins Bild.
-// Aufruf zum Ansehen: index.html?level=4&scene=travel (Reise nach Level 4)
+// Aufruf zum Ansehen: index.html?level=5&scene=travel (Reise nach Level 5)
 // Burg, Mond und Mars haben ihre eigenen Sequenzen in scenes.js.
-const TRAVEL = { sg: "plane", ldn: "ship", par: "train", ber: "train", haj: "train", tyo: "plane", dxb: "plane", rio: "ship", cai: "plane", hosp: "plane", mall: "train", winter: "train" };
+const TRAVEL = { sg: "plane", ldn: "ship", par: "train", ber: "train", haj: "train", tyo: "plane", dxb: "plane", rio: "ship", cai: "plane", skp: "plane", winter: "train" };
 const TRIP = 9; // Sekunden
 const PEAKSNOW = ["#ffffff", "#c9dbef"];
 
@@ -38,7 +38,11 @@ function cityView(i, dx, base) {
   if (dx < -W || dx > W) return;
   const c = CITIES[i];
   x.save(); x.translate(dx, 0);
-  x.save(); x.translate(0, base - 470); still("lm" + c.id, () => x.drawImage(landmarkArt(c.id, false), 0, 0, W, H)); x.restore();
+  x.save(); x.translate(0, base - 470);
+  if (c.id === "winter") for (const [px, top, w] of [[230, 170, 170], [470, 215, 170], [740, 150, 190]]) peak(px, top, w, "#8fa8c2", "#748eac", PEAKSNOW, .34); // Alpen
+  still("lm" + c.id, () => x.drawImage(landmarkArt(c.id, false), 0, 0, W, H));
+  if (c.id === "winter") path(grad(0, 320, 0, 470, ["#f6fafd", "#cddbe8"]), () => { x.moveTo(60, H); x.bezierCurveTo(170, 320, 330, 318, 500, 326); x.bezierCurveTo(680, 318, 800, 330, 900, H); }); // verschneiter Hang, auf dem die Tannen stehen
+  x.restore();
   for (let k = 0, px = 170; px < 800; k++) {
     const w = 38 + (k * 29 + i * 7) % 26, h = 38 + (k * 53 + i * 31) % (Math.abs(px - 480) < 90 ? 34 : 96), y = base - h, col = c.base[k % c.base.length];
     rect(px, y, w, h + 40, col);
@@ -147,7 +151,7 @@ SCENES.travel = {
     [7, () => tone(880, 880, .25, "triangle", .08)],
   ],
   draw(t) {
-    const to = CITIES[wins], how = TRAVEL[to.id] || "plane", from = Math.max(0, wins - 1);
+    const to = CITIES[wins], how = TRAVEL[to.id] || "plane", from = Math.max(0, wins - (["hosp", "mall"].includes(CITIES[wins - 1]?.id) ? 2 : 1)); // abgereist wird aus der Stadt, nicht aus dem Krankenhaus
     const go = seg(t, .6, 7.4), dist = go * 2200; // Strecke: erst anfahren, dann abbremsen
     if (how === "ship") {
       heaven(["#27498f", "#6f8fd0", "#f7b98a", "#ffd9a0"], 790, 300);
@@ -220,8 +224,7 @@ Object.assign(TEXTS.de, {
   trip_dxb: "Zollkontrolle: 400 Bananen als „Eigenbedarf“ durchgewunken.",
   trip_rio: "Drei Wochen auf See. Der Kapitän wirkt seit Tag zwei sehr müde.",
   trip_cai: "Notausgang ist hinten. Bei Affen an Bord auch vorne, links und oben.",
-  trip_hosp: "Krankenflug. Die Versicherung zahlt nur den Hinweg.",
-  trip_mall: "Regionalbahn zum Kaufhaus. Sie hält auch an jedem Unglück.",
+  trip_skp: "Kairo–Skopje. Im Frachtraum: noch eine Statue.",
   trip_winter: "Nachtzug in den Schnee. Geschlafen hat nur der Lokführer.",
 });
 Object.assign(TEXTS.en, {
@@ -234,8 +237,7 @@ Object.assign(TEXTS.en, {
   trip_dxb: "Customs waved through 400 bananas as “personal use”.",
   trip_rio: "Three weeks at sea. The captain has looked tired since day two.",
   trip_cai: "Emergency exit is at the back. With apes aboard, also front, side and roof.",
-  trip_hosp: "Medical flight. The insurance only covers the way there.",
-  trip_mall: "Local train to the mall. It also stops at every disaster.",
+  trip_skp: "Cairo to Skopje. In the hold: yet another statue.",
   trip_winter: "Night train into the snow. Only the driver got any sleep.",
 });
 Object.assign(TEXTS.fr, {
@@ -248,8 +250,7 @@ Object.assign(TEXTS.fr, {
   trip_dxb: "La douane laisse passer 400 bananes : « consommation personnelle ».",
   trip_rio: "Trois semaines en mer. Le capitaine a l’air fatigué depuis le deuxième jour.",
   trip_cai: "Issue de secours à l’arrière. Avec des singes, aussi devant, sur les côtés et au toit.",
-  trip_hosp: "Vol sanitaire. L’assurance ne paie que l’aller.",
-  trip_mall: "Train régional vers le centre commercial. Il s’arrête à chaque catastrophe.",
+  trip_skp: "Le Caire–Skopje. En soute : encore une statue.",
   trip_winter: "Train de nuit vers la neige. Seul le conducteur a dormi.",
 });
 Object.assign(TEXTS.es, {
@@ -262,8 +263,7 @@ Object.assign(TEXTS.es, {
   trip_dxb: "La aduana deja pasar 400 plátanos como «consumo propio».",
   trip_rio: "Tres semanas en alta mar. El capitán parece cansado desde el segundo día.",
   trip_cai: "Salida de emergencia atrás. Con simios a bordo, también delante, al lado y arriba.",
-  trip_hosp: "Vuelo sanitario. El seguro solo cubre la ida.",
-  trip_mall: "Tren regional al centro comercial. Para en cada desgracia.",
+  trip_skp: "El Cairo–Skopie. En la bodega: otra estatua más.",
   trip_winter: "Tren nocturno a la nieve. Solo durmió el maquinista.",
 });
 Object.assign(TEXTS.zh, {
@@ -276,7 +276,6 @@ Object.assign(TEXTS.zh, {
   trip_dxb: "海关放行400根香蕉，理由是“自己吃”。",
   trip_rio: "海上三周。船长从第二天起就很累了。",
   trip_cai: "紧急出口在后面。有猩猩登机时，前面、侧面和屋顶也算。",
-  trip_hosp: "医疗专机。保险只报销单程。",
-  trip_mall: "开往商场的慢车。每场灾难它都停一下。",
+  trip_skp: "开罗飞往斯科普里。货舱里又是一座雕像。",
   trip_winter: "开往雪地的夜车。只有司机睡着了。",
 });

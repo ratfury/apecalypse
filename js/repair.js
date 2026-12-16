@@ -42,7 +42,6 @@ function mend(h) {
   for (const o of holes) if (Math.hypot(o.x - h.x, o.y - h.y) < R + o.r + SOOT) cutHole(o); // Löcher daneben bleiben offen
   cx.restore();
   refreshMask(h.x - R - 9, h.y - R - 9, 2 * R + 18, 2 * R + 18);
-  tone(520, 780, .18, "triangle", .06);
 }
 function updateRepair(dt) {
   if (mode !== "ai" && mode !== "cpu") return;
@@ -54,11 +53,11 @@ function updateRepair(dt) {
     if (h) {
       const b = buildings.find(b => h.x >= b.x && h.x < b.x + b.w);
       const kind = b && h.y - h.r < b.y + 30 ? "roofer" : pick(["tenant", "caretaker", "tenant"]);
-      crews.push({ h, kind, t: 0, dur: (3 + h.r / 10) * s.pace, tick: 0 });
+      crews.push({ h, kind, t: 0, dur: (3 + h.r / 10) * s.pace });
     }
   }
   for (const c of crews) {
-    if ((c.t += dt) < c.dur) { if ((c.tick -= dt) <= 0) { c.tick = .45; tone(rnd(160, 220), 90, .05, "square", .025); } continue; }
+    if ((c.t += dt) < c.dur) continue;
     if (near(c.h)) { c.dur += .5; continue; }
     mend(c.h); c.done = true;
   }

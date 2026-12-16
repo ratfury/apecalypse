@@ -138,13 +138,13 @@ function drawGorilla(g) {
   else line([[px + dir * 2 - 3, hy + 5.5], [px + dir * 2 + 3, hy + (up ? 6.5 : 5)]], "#3a2418", 1.2);
   }
   if (g.risen) { x.strokeStyle = "#ffe45c"; x.lineWidth = 2; x.beginPath(); x.ellipse(px, py - 52 + bob, 8, 2.5, 0, 0, 7); x.stroke(); } // Auferstandene tragen Heiligenschein
-  if (state === "play") { rect(px - 14, py + 4, 28, 4, "#0008"); rect(px - 14, py + 4, 28 * (1 - Math.min(1, g.cd / g.cdMax)), 4, g.cd ? "#ff8c1a" : "#7dff6b"); rect(px - 14, py + 9, 28 * (1 - g.jumpCd / 2), 2, "#6bd5ff"); if (!g.shieldUsed) circle(px + 19, py + 7, 3, CG ? "#d9455f" : "#e8b48c"); } // Nachladen, Sprung, Schild bereit
+  if (state === "play") { rect(px - 14, py + 4, 28, 4, "#0008"); rect(px - 14, py + 4, 28 * (1 - Math.min(1, g.cd / g.cdMax)), 4, g.cd ? "#ff8c1a" : "#7dff6b"); rect(px - 14, py + 9, 28 * (1 - g.jumpCd / 2), 2, "#6bd5ff"); if (!g.shieldUsed) circle(px + 19, py + 7, 3, MILD ? "#d9455f" : "#e8b48c"); } // Nachladen, Sprung, Schild bereit
   if (charge?.p === g.p || keyCharges.has(g.p)) {
     const bx = px - dir * 28;
     rect(bx - 4, py - 46, 8, 42, "#000a"); rect(bx - 2, py - 6 - 38 * g.power / 100, 4, 38 * g.power / 100, g.power > 75 ? "#ff4d4d" : "#ffe45c");
   }
   drawGear(g, px, py, dir);
-  if (g.hostage > 0 && CG) {
+  if (g.hostage > 0 && MILD) {
     const hx = px + dir * 18;
     x.fillStyle = "#d9455f"; x.beginPath(); x.moveTo(hx - 9, py - 36); x.quadraticCurveTo(hx, py - 31, hx + 9, py - 36); x.quadraticCurveTo(hx + 5, py - 22, hx + 9, py - 8); x.quadraticCurveTo(hx, py - 13, hx - 9, py - 8); x.quadraticCurveTo(hx - 5, py - 22, hx - 9, py - 36); x.fill();
     circle(hx, py - 22, 2, "#ffe45c");
@@ -436,8 +436,12 @@ function drawHud() {
     text(who(p), p ? px + 150 : px + 12, 29, 13, "#fff", p ? "right" : "left");
     text(String(score[p]), p ? px + 14 : px + 148, 33, 24, "#ffe45c", p ? "left" : "right");
   }
-  const toll = tr(["civ", { n: civ }]) + (civBy[0] + civBy[1] ? ` (${civBy[0]} : ${civBy[1]})` : ""); // in Klammern: wer wie viele verursacht hat
-  const cw = pill(8, 46, 22, toll, 11, "90,30,50"); text(toll, 8 + cw / 2, 61, 11, "#ff9aa5");
+  // zivile Opfer unter dem Punktestand dessen, der sie verursacht hat
+  for (const p of [0, 1]) {
+    const toll = tr(["civ", { n: civBy[p] }]); x.font = `700 11px ${FONT}`;
+    const cw = x.measureText(toll).width + 20, px = p ? W - 8 - cw : 8, w = pill(px, 46, 22, toll, 11, "90,30,50");
+    text(toll, px + w / 2, 61, 11, "#ff9aa5");
+  }
   if (gorillas.length) {
     const t = Math.ceil(left), low = t <= 15, pulse = low ? 1 + Math.sin(time * 9) * .06 : 1;
     x.save(); x.translate(W / 2, 22); x.scale(pulse, pulse); x.translate(-W / 2, -22);

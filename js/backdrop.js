@@ -146,13 +146,13 @@ function row(seed, top, spread, width, colors, look, lit) {
 }
 
 // Wahrzeichen: Umriss aus cities.js, darüber Material, Licht und Einzelheiten
-const LANDMARK = { ny: "#8d8798", sg: "#8fb0c8", ldn: "#c2a268", par: "#8a6444", ber: "#98a2b6", haj: "#c2ab82", tyo: "#e0603a", dxb: "#7fa9cc", rio: "#5d9468", cai: "#e0bb78", hosp: "#bccfdc", mall: "#c0a67c", winter: "#7c93a6" };
+const LANDMARK = { ny: "#8d8798", sg: "#8fb0c8", ldn: "#c2a268", par: "#8a6444", ber: "#98a2b6", haj: "#c2ab82", tyo: "#e0603a", dxb: "#7fa9cc", rio: "#5d9468", cai: "#e0bb78", skp: "#cdb98e", hosp: "#bccfdc", mall: "#c0a67c", winter: "#7c93a6" };
 function landmarkArt(id, night) {
   const X = W / 2 + 20, art = sheet(), glow = (px, py, r, c) => { const g = x.createRadialGradient(px, py, 0, px, py, r); g.addColorStop(0, c); g.addColorStop(1, c.slice(0, 7) + "00"); circle(px, py, r, g); };
   onCanvas(art, () => {
     drawLandmark(id, LANDMARK[id]);
     x.globalCompositeOperation = "source-atop";
-    const half = { ny: 30, sg: 70, ldn: 60, par: 50, ber: 14, haj: 200, tyo: 34, dxb: 28, rio: 110, cai: 130, hosp: 100, mall: 130, winter: 180 }[id];
+    const half = { ny: 30, sg: 70, ldn: 60, par: 50, ber: 14, haj: 200, tyo: 34, dxb: 28, rio: 110, cai: 130, skp: 200, hosp: 100, mall: 130, winter: 180 }[id];
     if (id !== "cai" && id !== "winter") rect(X - half, 0, half * 2, H, grad(X - half, 0, X + half, 0, ["#ffffff70", "#ffffff18", "#00000000", "#10205050"]));
     const win = (x0, x1, y0, y1, dx, dy, w, h, rate = .55) => { for (let py = y0; py < y1; py += dy) for (let px = x0; px < x1; px += dx) rect(px, py, w, h, night ? (hash(px * 3 + py * 7) < rate ? "#ffdf90" : "#0c103a90") : hash(px + py) > .75 ? "#ffffffa0" : "#2c4a7a88"); };
     if (id === "ny") { for (let px = X - 27; px < X + 28; px += 6) rect(px, 200, 1.6, 340, "#3a4668" + "55"); win(X - 25, X + 26, 258, 470, 6, 8, 3, 4.5); win(X - 17, X + 17, 222, 248, 6, 8, 3, 4.5); for (const y of [192, 216, 251]) rect(X - 32, y, 64, 2.2, "#ffffff99"); if (night) rect(X - 8, 168, 16, 24, "#ffe9a8"); else for (let px = X - 6; px < X + 7; px += 4) rect(px, 170, 1.6, 22, "#3a466866"); rect(X - 14, 192, 28, 24, night ? "#ffd98a88" : "#00000000"); }
@@ -160,7 +160,8 @@ function landmarkArt(id, night) {
     if (id === "ldn") { win(X + 18, X + 122, 280, 470, 7, 13, 3, 8, .7); for (let px = X - 11; px < X + 12; px += 5) rect(px, 232, 1.6, 240, "#6a4e2880"); rect(X - 18, 186, 36, 3, "#ffffffaa"); rect(X - 18, 230, 36, 2, "#00000050"); circle(X, 211, 12, "#6a4e28"); circle(X, 211, 10, night ? "#fff0b0" : "#fbf6e6"); line([[X, 211], [X, 204]], "#222", 1.4); line([[X, 211], [X + 5, 214]], "#222", 1.4); path("#4d6a62", () => { x.moveTo(X - 14, 186); x.lineTo(X, 140); x.lineTo(X + 14, 186); }); }
     if (id === "par") { const at = y => y < 262 ? 5 + (y - 170) * .065 : 11 + (y - 262) * .148; for (let y = 128; y < H; y += 14) { const a = y < 170 ? 4 : at(y), b = y < 156 ? 4 : at(y + 14); line([[X - a, y], [X + b, y + 14]], night ? "#ffd98a" : "#5c4230aa", 1); line([[X + a, y], [X - b, y + 14]], night ? "#ffd98a" : "#5c4230aa", 1); } rect(X - 17, 257, 34, 3, night ? "#fff0b8" : "#e8d0b0"); rect(X - 9, 169, 18, 2.4, night ? "#fff0b8" : "#e8d0b0"); if (night) rect(X - 60, 100, 120, 440, "#ffb0403c"); }
     if (id === "ber") { for (let k = -2; k <= 2; k++) { x.strokeStyle = "#ffffff90"; x.lineWidth = .8; x.beginPath(); x.ellipse(X, 178, Math.abs(k) * 6 + .5, 14, 0, 0, 7); x.stroke(); } rect(X - 14, 176, 28, 4, night ? "#ffe9a0" : "#2c4a7a"); glow(X - 5, 172, 7, "#ffffffee"); for (let y = 108, i = 0; y < 164; y += 7, i++) rect(X - 4, y, 8, 7, i % 2 ? "#ffffff" : "#d8383a"); }
-    if (id === "haj") { const k = .6, gx = v => X + (v - 525) * k, gy = v => 400 - (510 - v) * k; circle(gx(530), gy(214), 40, grad(gx(490), 0, gx(580), 0, ["#a8dcc0", "#4f9a80", "#2c6a5a"])); rect(gx(466), gy(212), 130 * k, 2.5, "#ffffffaa"); circle(gx(530), gy(250), 9, "#6a5230"); circle(gx(530), gy(250), 7.4, night ? "#fff0b0" : "#fbf6e6"); line([[gx(530), gy(250)], [gx(530), gy(241)]], "#222", 1.2); line([[gx(530), gy(250)], [gx(538), gy(253)]], "#222", 1.2); win(gx(155), gx(900), gy(350), 440, 9, 13, 4, 8, .6); win(gx(236), gx(286), gy(232), gy(270), 8, 12, 3, 6); win(gx(714), gx(764), gy(232), gy(270), 8, 12, 3, 6); rect(gx(145), gy(335), 760 * k, 2.4, "#8a4a34"); }
+    if (id === "haj") paintRathaus(X, night);
+    if (id === "skp") paintSkopje(X, night);
     if (id === "tyo") { for (const [a, b] of [[96, 118], [140, 162], [188, 204], [250, 285], [330, 375]]) rect(X - 50, a, 100, b - a, "#f8f2ec"); for (let y = 130; y < H; y += 13) { const w = y < 205 ? 4 + (y - 130) * .06 : 7 + (y - 205) * .0925; line([[X - w, y], [X + w, y + 13]], "#7a2a1a77", .9); line([[X + w, y], [X - w, y + 13]], "#7a2a1a77", .9); } rect(X - 12, 203, 24, 6, night ? "#ffe9a0" : "#e8eef6"); if (night) rect(X - 50, 90, 100, 450, "#ff8a3038"); }
     if (id === "dxb") { for (let y = 130; y < 480; y += 6) rect(X - 30, y, 60, 1.3, night ? hash(y) > .4 ? "#ffe9a0b0" : "#8fd0ff80" : "#3f6a9a66"); for (const y of [150, 182, 202, 242, 262]) rect(X - 30, y, 60, 2.4, "#ffffffcc"); rect(X - 7, 60, 3, 480, "#ffffff99"); rect(X + 9, 180, 2, 360, "#ffffff55"); }
     if (id === "rio") { for (let i = 0; i < 130; i++) circle(X - 130 + hash(i) * 260, 245 + hash(i + 60) * 230, 4 + hash(i + 9) * 7, night ? ["#1f4a48", "#2c5a50"][i % 2] : ["#4a8456", "#6fae72", "#3d724c"][i % 3]); for (const [a, b, w, h] of [[-3, 190, 6, 46], [-20, 206, 40, 6]]) rect(X + a, b, w, h, "#f6f3ea"); circle(X, 197, 5, "#f6f3ea"); rect(X + .5, 194, 3, 42, "#a8a89c"); if (night) glow(X, 208, 34, "#ffffff90"); }
@@ -179,7 +180,7 @@ function landmarkArt(id, night) {
 }
 function stencilGold(s, px, py) { x.font = `900 19px ${FONT}`; x.textAlign = "center"; x.fillStyle = "#ffd970"; x.fillText(s, px, py); }
 
-const LOOK = { par: "mansard", ldn: "gable", haj: "gable", winter: "gable", cai: "dome", rio: "flat" };
+const LOOK = { par: "mansard", ldn: "gable", haj: "gable", skp: "gable", hosp: "gable", mall: "gable", winter: "gable", cai: "dome", rio: "flat" };
 function paintFar() {
   const id = CITIES[curCity].id, a = air(), night = phase === "night", look = LOOK[id] || "tower", low = look !== "tower";
   const snow = night ? ["#aab0e0", "#6f74b4"] : ["#ffffff", "#c9dbef"], rock = night ? ["#34376e", "#252858"] : ["#93aecb", "#6f8fb4"];
@@ -192,14 +193,29 @@ function paintFar() {
     pines(440, 30, 46, night ? ["#1d2c56", "#162244"] : ["#4f8c6c", "#3b7258"], 3);
     return pines(486, 36, 64, night ? ["#142042", "#0e1732"] : ["#33704f", "#245840"], 8);
   }
+  if (id === "skp") { // Berg Vodno mit dem Millenniumskreuz
+    const c = night ? "#ffe9b0" : "#f4f6f4"; peak(185, 226, 330, night ? "#2c4660" : "#8fb0a0", night ? "#22384e" : "#779a8c"); peak(800, 285, 300, night ? "#2c4660" : "#9dbaac", night ? "#22384e" : "#86a698");
+    if (night) { const g = x.createRadialGradient(185, 200, 2, 185, 200, 46); g.addColorStop(0, "#ffe9b080"); g.addColorStop(1, "#ffe9b000"); circle(185, 200, 46, g); }
+    line([[185, 228], [185, 178]], c, 3.4); line([[171, 193], [199, 193]], c, 3.4);
+  }
   if (id === "tyo") peak(250, 205, 330, night ? "#3c3f80" : "#93aed2", night ? "#313470" : "#7d9ac4", snow, .3);
   if (id === "rio") { for (const [px, top, w] of [[120, 285, 80], [215, 335, 70], [800, 300, 90], [900, 340, 80]]) { x.fillStyle = grad(0, top, 0, 440, night ? ["#2c3f70", "#3a3a78"] : ["#7fb094", "#b5d4cc"]); x.beginPath(); x.moveTo(px - w, H); x.bezierCurveTo(px - w * .7, top + 40, px - w * .4, top, px, top); x.bezierCurveTo(px + w * .45, top, px + w * .6, top + 70, px + w, H); x.fill(); } }
+  if (id === "winter") { // Alpenpanorama mit Seilbahn
+    const ice = night ? ["#aab4e6", "#7078b8"] : ["#ffffff", "#d3e1ee"];
+    for (const [px, top, w] of [[300, 205, 250], [660, 185, 260], [930, 225, 240]]) peak(px, top, w, night ? "#3a4280" : "#a5bad0", night ? "#30376e" : "#8ea7c2", ice, .3);
+    rect(0, 240, W, 300, grad(0, 240, 0, 430, [a.haze + "00", a.haze + (night ? "50" : "90")]));
+    for (const [px, top, w] of [[110, 150, 290], [470, 235, 230], [835, 135, 300]]) peak(px, top, w, night ? "#2c3268" : "#7f98b4", night ? "#232856" : "#67829f", ice, .34);
+    const rope = night ? "#0e1330" : "#4a5a70"; line([[110, 152], [330, 330]], rope, 1.2); rect(103, 143, 14, 9, rope);
+    for (const k of [.28, .68]) { const gx = 110 + 220 * k, gy = 152 + 178 * k; line([[gx, gy], [gx, gy + 9]], rope, 1.4); path("#d8403a", () => x.roundRect(gx - 9, gy + 9, 18, 13, 3)); rect(gx - 7, gy + 11, 14, 5, night ? "#ffdf90" : "#dff0fa"); }
+  }
   if (id === "winter") { hills(1, 350, 60, 150, night ? ["#4a4f90", "#34386e"] : ["#e2ebf3", "#c3d3e2"]); hills(4, 392, 44, 90, night ? ["#5a60a4", "#3c4080"] : ["#f6fafd", "#d5e2ed"]); }
   if (id === "cai" || id === "dxb") { hills(1.5, 372, 34, 140, night ? ["#3d3a72", "#2c2a5c"] : ["#f0d6a0", "#d8b478"]); }
-  if (id === "haj" || id === "ber" || id === "par") hills(3, 378, 36, 170, night ? ["#26305e", "#202650"] : ["#a3c8b0", "#8ab49c"]);
+  if (id === "haj" || id === "mall" || id === "ber" || id === "par") hills(3, 378, 36, 170, night ? ["#26305e", "#202650"] : ["#a3c8b0", "#8ab49c"]);
   if (id !== "cai") row(11 + curCity, low ? 330 : 268, low ? 46 : 96, low ? 40 : 46, a.far, look, night);
   else row(11, 372, 34, 34, a.far, look, night);
   rect(0, 240, W, 300, grad(0, 240, 0, 450, [a.haze + "00", a.haze + (night ? "58" : "a0")]));
+  const town = { hosp: "ldn", mall: "haj" }[id]; // Krankenhaus und Kaufhaus: links dahinter das Wahrzeichen ihrer Stadt
+  if (town) { x.save(); x.globalAlpha = .8; x.drawImage(landmarkArt(town, night), town === "ldn" ? -270 : -330, 0, W, H); x.restore(); }
   x.drawImage(landmarkArt(id, night), 0, 0, W, H);
   if (id === "sg" || id === "rio" || id === "dxb") water(424, night ? ["#3a4a9a", "#1a2058"] : ["#8fcbe6", "#3f86b8"], 5);
   if (id === "cai") { hills(5, 430, 30, 100, night ? ["#4a447e", "#2c2858"] : ["#f6dcA4", "#cfa468"]); for (const px of [110, 150, 760, 860]) palm(px, 432, .9 + hash(px) * .4, night); }
@@ -250,7 +266,7 @@ function drawSky() {
 // Reine Zierde ohne Trefferfläche; verschwinden, sobald das Dach darunter fehlt.
 const ROOF = {
   ny: ["tank", "ac", "mast", "vent"], sg: ["garden", "ac", "garden", "mast"], ldn: ["chimney", "chimney", "dish", "vent"], par: ["chimney", "garden", "chimney", "dish"], ber: ["solar", "mast", "ac", "dish"], haj: ["chimney", "solar", "dish", "chimney"],
-  tyo: ["neon", "ac", "mast", "tank"], dxb: ["ac", "garden", "dish", "mast"], rio: ["laundry", "tank", "dish", "laundry"], cai: ["dish", "laundry", "dish", "ac"], hosp: ["ac", "vent", "mast", "ac"], mall: ["flag", "ac", "flag", "vent"], winter: ["chimney", "snowman", "chimney", "dish"],
+  tyo: ["neon", "ac", "mast", "tank"], dxb: ["ac", "garden", "dish", "mast"], rio: ["laundry", "tank", "dish", "laundry"], cai: ["dish", "laundry", "dish", "ac"], skp: ["chimney", "dish", "laundry", "ac"], hosp: ["ac", "vent", "mast", "ac"], mall: ["flag", "ac", "flag", "vent"], winter: ["chimney", "snowman", "chimney", "dish"],
 };
 function drawRoofs() {
   const kinds = ROOF[CITIES[curCity].id];

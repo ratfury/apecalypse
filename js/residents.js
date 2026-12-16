@@ -17,7 +17,7 @@ function paintRoom(r) {
   if (r.flip) { c.translate(w, 0); c.scale(-1, 1); }
   const lamp = px => { stroke(c, [[px, 0], [px, 5]], "#222", .7); dot(c, px, 7, 6, "#ffe9a030"); box(c, px - 3, 5, 6, 3, "#ffd76a"); };
   const picture = (px, py) => { box(c, px, py, 9, 7, "#caa04a"); box(c, px + 1, py + 1, 7, 5, "#7ec0e8"); box(c, px + 1, py + 4, 7, 2, "#4f8a4a"); };
-  if (CG && r.type === "love") {
+  if (MILD && r.type === "love") {
     box(c, 3, h - 19, 30, 8, "#6a3f8a"); box(c, 3, h - 11, 30, 6, "#8a58ac"); picture(w - 12, 6);
   } else if (r.type === "sleep" || r.type === "love") {
     box(c, 3, h - 16, 3, 11, "#4a2f20"); box(c, 5, h - 10, Math.min(30, w - 8), 5, "#7a5238"); box(c, 5, h - 13, Math.min(30, w - 8), 3, "#eee8dc");
@@ -145,7 +145,7 @@ function drawResidents(c, r) {
     c.fillStyle = "#fff"; c.font = "bold 7px monospace";
     for (let i = 0; i < 3; i++) { const f = (t * .35 + i / 3) % 1; c.globalAlpha = 1 - f; c.save(); c.translate(15 + f * 10, h - 20 - f * 13); if (r.flip) c.scale(-1, 1); c.fillText("z", 0, 0); c.restore(); }
     c.globalAlpha = 1;
-  } else if (CG && r.type === "love") {
+  } else if (MILD && r.type === "love") {
     const lean = Math.sin(t) * .6;
     for (const [px, i, d] of [[13, 0, 1], [22, 2, -1]]) {
       stroke(c, [[px, h - 11], [px + 4, h - 10], [px + 4, h - 5]], "#2d3550", 2.4); stroke(c, [[px, h - 11], [px + d * 1.2, h - 18]], shirt(i), 4.5); head(c, px + d * (2 + lean), h - 22, k + i);

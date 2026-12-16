@@ -47,7 +47,8 @@ function update(dt) {
   for (const b of bananas) { b.px = b.x; b.py = b.y; }
   bananas.forEach(contrail);
   updatePending(dt);
-  if (state === "play") { updateRepair(dt); updateFlyers(dt); updateMartians(dt); updateFate(dt); updateBlaze(dt); }
+  if (state === "play" || state === "match") updateFlyers(dt); // der Luftverkehr hält nicht an, wenn das Match vorbei ist
+  if (state === "play") { updateRepair(dt); updateMartians(dt); updateFate(dt); updateBlaze(dt); }
   const spawned = [], flying = bananas;
   bananas = bananas.filter(b => {
     culprit = b.owner;

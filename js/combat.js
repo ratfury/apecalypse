@@ -54,7 +54,7 @@ function leap() {
   for (const w of windows.filter(w => w.n > 0 && w.panic > 2 && !w.alien).sort(() => Math.random() - .5)) {
     if (jumps >= 2 || Math.random() > .3) continue;
     jumps++;
-    if (CG) { casualty(); darken(w.x, w.y); umbrella(w); continue; }
+    if (MILD) { casualty(); darken(w.x, w.y); umbrella(w); continue; }
     const roll = Math.random(), style = roll < .3 ? "brolly" : roll < .55 || !gore ? "run" : "splat";
     if (style === "splat") casualty();
     darken(w.x, w.y);
@@ -74,7 +74,7 @@ function explode(px, py, r) {
   for (const [w, n] of hit) for (let i = 0; i < n; i++) {
     casualty(); victim = w;
     if (w.alien) { spray(w.x, w.y, 8, "star", 140); continue; } // Marsianer zerplatzen nur grün
-    if (CG) { umbrella(w); continue; }
+    if (MILD) { umbrella(w); continue; }
     if (gore) { spray(w.x, w.y, gore * 12, "blood", 150); if (gore === 2) spray(w.x, w.y, 3, "limb", 160); }
     addPart({ kind: "tenant", x: w.x, y: w.y, vx: rnd(-60, 60), vy: -80, life: 6, rot: 0, size: 5 });
     tone(900, 250, .8, "triangle", .07);

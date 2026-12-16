@@ -51,8 +51,8 @@ class GameScene extends Phaser.Scene {
   render() {
     const n = this.frameNo++, changed = cityDirty;
     // selten Bewegtes seltener hochladen
-    if (n % 4 === 3) this.paint(this.sky, drawSky); // das Sonnenbaby soll blinzeln können
-    if (n === 0) this.paint(this.sky, drawSky);
+    const blast = fate?.kind === "reactor" && fate.t > -.1 && fate.t < 4.5; // die Explosion am Horizont soll nicht ruckeln
+    if (n % 4 === 3 || n === 0 || blast) this.paint(this.sky, drawSky); // sonst reicht es, damit das Sonnenbaby blinzeln kann
     if (changed) { this.cityLayer.tex.refresh(); cityDirty = false; }
     if (changed || n % 4 === 1) { drawLife(changed); this.lifeLayer.tex.refresh(); }
     this.paint(this.world, drawWorld);

@@ -12,9 +12,12 @@ const pick = a => a[Math.random() * a.length | 0];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const store = { get(k, d) { try { return localStorage.getItem(k) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
 
-// CrazyGames-Version (build-crazygames.py setzt window.CG): Gewalt ist fest ausgeschaltet
-const CG = !!window.CG;
-let gore = CG ? 0 : +store.get("gt-gore", 2), sound = store.get("gt-snd", "1") === "1";
+// CG: CrazyGames-Version mit deren SDK. PUBLIC: veröffentlichte Fassung (CrazyGames und GitHub Pages), die Build-Skripte setzen beides.
+// Veröffentlicht ist Splatter aus, und es gibt keinen Knopf dafür. An geht er nur mit ?splatter in der Adresse (?splatter=1: etwas weniger).
+const CG = !!window.CG, PUBLIC = CG || !!window.PUBLIC;
+const SPLATTER = (q => q.has("splatter") ? q.get("splatter") === "" ? 2 : clamp(q.get("splatter") | 0, 0, 2) : null)(new URLSearchParams(location.search));
+const MILD = CG && !SPLATTER; // CrazyGames ohne Splatter: niemand kommt zu Schaden, auch mildere Sätze
+let gore = SPLATTER ?? (PUBLIC ? 0 : +store.get("gt-gore", 2)), sound = store.get("gt-snd", "1") === "1";
 let mode = "ai", state = "menu", wind = 0, left = DURATION, windT = 0, heliT = 0, mask;
 let gorillas = [], buildings = [], windows = [], parts = [], stains = [], graves = [];
 let bananas = [], heli = null, ghost = null, msg = null, shake = 0, civ = 0, endT = 0, sunMood = 0, sunHurt = false, time = 0, blessing = 0;

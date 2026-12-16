@@ -21,7 +21,7 @@ function newMatch() {
 const isAI = g => mode === "cpu" || (mode === "ai" && g.p === 1);
 // Affen, die an diesem Gerät gesteuert werden
 const isLocal = g => mode === "online" ? g.p === me : !isAI(g);
-function say(title, body, dur = 2.5) { share("say", [title, body, dur]); msg = { title, body: [].concat(body), t: dur }; }
+function say(title, body, dur = 2.5) { if (state === "match" && dur < 1e9) return; /* das Ergebnis bleibt stehen */ share("say", [title, body, dur]); msg = { title, body: [].concat(body), t: dur }; }
 
 // Ein Haufen Bauschutt als letzter Standplatz
 function rubbleHeap(px) {

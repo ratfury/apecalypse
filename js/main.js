@@ -10,7 +10,7 @@ addEventListener("load", async () => {
 for (const ev of ["pointerdown", "pointerup", "touchend", "keydown"]) addEventListener(ev, () => { try { ac ||= new AudioContext(); ac.resume(); } catch {} }, { once: true });
 
 labels();
-if (CG) $("gore").remove();
+if (PUBLIC) $("gore").remove();
 buildCity();
 const webgl = !!document.createElement("canvas").getContext("webgl");
 const game = new Phaser.Game({

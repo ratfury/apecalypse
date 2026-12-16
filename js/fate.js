@@ -4,13 +4,13 @@
 let fate = null, fateAt = -1; // laufende Katastrophe; fateAt = Restzeit, bei der sie beginnt
 let sudden = null;            // Sudden Death: { kind: "quake" | "wind", t, next, over, at }
 let civBy = [0, 0], culprit = null; // Opfer je Affe; culprit = wessen Geschoss gerade einschlägt
-function casualty(n = 1) { civ += n; if (culprit !== null) civBy[culprit] += n; }
+function casualty(n = 1) { if (state !== "play") return; civ += n; if (culprit !== null) civBy[culprit] += n; }
 
 // Nur lokal zum Ausprobieren: ?test&draw=civ|quake|wind beginnt 0:0 mit 5 Sekunden, ?test&fate=tornado|flood|tsunami|fire|reactor|quake
 const TRY = TEST ? new URLSearchParams(location.search) : new URLSearchParams();
 const FATES = { tornado: 9, flood: 14, tsunami: 8, fire: 24, reactor: 18, quake: 13 }, WARN = 3; // Dauer und Vorwarnung in Sekunden
-// Im Binnenland (inland) gibt es kein Meer, also weder Tsunami noch Springflut
-const fatesHere = () => Object.keys(FATES).filter(k => !CITIES[curCity].inland || (k !== "tsunami" && k !== "flood"));
+// Im Binnenland (inland) gibt es kein Meer, also weder Tsunami noch Springflut. Erdbeben nur, wo sie hingehören (quake)
+const fatesHere = () => Object.keys(FATES).filter(k => k === "quake" ? CITIES[curCity].quake : !CITIES[curCity].inland || (k !== "tsunami" && k !== "flood"));
 function resetFate() {
   fate = sudden = culprit = null; falling = []; civBy = [0, 0]; fateAt = -1;
   if (TRY.has("draw")) { score[0] = 0; left = 5; }
@@ -62,7 +62,7 @@ function tieBreak() {
   const want = TRY.get("draw"), [a, b] = civBy;
   // Es zählt, wer mehr Opfer verursacht hat. Auch da Gleichstand: dann eben Sudden Death
   if (a !== b && (want ? want === "civ" : Math.random() < .5)) return endMatch(a > b ? 0 : 1);
-  const kind = CITIES[curCity].space || want === "quake" || (want !== "wind" && Math.random() < .5) ? "quake" : "wind"; // ohne Luft kein Sturm
+  const { space, quake: shaky } = CITIES[curCity], kind = space || want === "quake" || (shaky && want !== "wind" && Math.random() < .5) ? "quake" : "wind"; // ohne Luft kein Sturm
   sudden = { kind, t: 0, next: .8, over: 0, at: -1 };
   if (kind === "wind" && Math.abs(wind) < 30) wind = wind < 0 ? -30 : 30;
   say("suddenT", kind === "quake" ? "suddenQ" : "suddenW", 3);
@@ -96,6 +96,7 @@ function suddenHit() { if (sudden && !sudden.over) { sudden.over = 1.6; sudden.a
 /* ---------- Katastrophen ---------- */
 function startFate(kind) {
   fate = { kind, t: -WARN, dir: Math.random() < .5 ? 1 : -1, seed: Math.random() * 99, swim: [], rooms: [], x: 0, tick: 0, hit: 2 + (Math.random() * 3 | 0) };
+  if (kind === "reactor") Object.assign(fate, plantSpot());
   say(`f_${kind}T`, `f_${kind}B`, 3.2);
   for (let i = 0; i < 3; i++) setTimeout(() => tone(440, 720, .5, "sawtooth", .05), i * 600);
 }
@@ -117,7 +118,7 @@ function wreck(px, py, r) {
 // Das Zimmer leert sich: Manche erwischt es, die anderen schweben am Schirm davon
 function flee(w, risk, quiet) {
   const n = w.n;
-  for (let i = 0; i < n; i++) { if (CG || Math.random() < risk) casualty(); darken(w.x, w.y); }
+  for (let i = 0; i < n; i++) { if (MILD || Math.random() < risk) casualty(); darken(w.x, w.y); }
   if (n && !quiet && parts.length < 300) addPart({ kind: "jumper", style: "brolly", x: w.x, y: w.y, vx: rnd(-55, 55), vy: -90, life: 12, rot: 0, size: 5, look: Math.random() * 12 | 0, running: false });
 }
 // Affen bewegen sich nie von allein: Wer nicht rechtzeitig springt, den erwischt es. Im Sprung ist man sicher.
@@ -210,7 +211,10 @@ function updateFate(dt) {
   } else if (f.kind === "quake") { // Erdstöße, alle paar Sekunden stürzt ein Haus ein
     shake = Math.max(shake, .22);
     if (f.t < 10.5 && beat(2.3)) { const up = standing(); if (up.length) topple(pick(up), rnd(70, 150)); }
-  } else if (f.kind === "reactor" && beat(rnd(.08, .5))) tone(1900, 1500, .03, "square", .03); // Geigerzähler
+  } else if (f.kind === "reactor") {
+    if (was <= 0) { boom(1); shake = 1.2; setTimeout(() => boom(.6), 450); } // das Kraftwerk fliegt in die Luft
+    if (beat(rnd(.08, .5))) tone(1900, 1500, .03, "square", .03); // Geigerzähler
+  }
 }
 // Verstrahlte Bananen: größere Krater
 const mutant = () => fate?.kind === "reactor" && fate.t > 0 ? 1.5 : 1;
@@ -227,22 +231,6 @@ function fateFx() {
 }
 
 /* ---------- Zeichnen ---------- */
-// hinter der Stadt: Kühltürme am Horizont
-function drawFateSky() {
-  if (fate?.kind !== "reactor") return;
-  const k = seg(fate.t, -WARN, -WARN + 1.5) * (1 - seg(fate.t, 16, 18)), night = phase === "night";
-  x.save(); x.globalAlpha = k;
-  rect(0, 0, W, H, grad(0, 0, 0, H, ["#5aff3a00", "#7dff4a44", "#b8ff5a77"]));
-  for (const [px, s] of [[610, 1], [712, .8]]) {
-    const top = 250 - 40 * s;
-    for (let i = 0; i < 9; i++) { const f = (time * .09 + i / 9) % 1, q = (16 + f * 44) * s; circle(px + Math.sin(i * 2 + f * 5) * 12 + f * (40 + wind * .5), top - f * 130, q, `rgba(${night ? "120,220,90" : "205,255,170"},${.55 * (1 - f)})`); }
-    const tower = () => { x.moveTo(px - 46 * s, H); x.bezierCurveTo(px - 26 * s, 380, px - 24 * s, 300, px - 32 * s, top); x.lineTo(px + 32 * s, top); x.bezierCurveTo(px + 24 * s, 300, px + 26 * s, 380, px + 46 * s, H); };
-    path(grad(px - 40 * s, 0, px + 40 * s, 0, night ? ["#8a94a8", "#59627a", "#2c3348"] : ["#f0eee8", "#bfc2c8", "#7f8696"]), tower);
-    x.save(); x.beginPath(); tower(); x.clip(); rect(px - 50, top + 14, 100, 9, "#d6404c"); rect(px - 50, top + 34, 100, 9, "#d6404c"); x.restore();
-    x.fillStyle = "#b8ff5a"; x.beginPath(); x.ellipse(px, top, 32 * s, 5, 0, 0, 7); x.fill();
-  }
-  x.restore();
-}
 function trefoil(px, py, r) {
   circle(px, py, r + 2.5, INK); circle(px, py, r, "#ffd23f");
   for (let i = 0; i < 3; i++) { x.fillStyle = INK; x.beginPath(); x.moveTo(px, py); x.arc(px, py, r * .82, i * 2.094 - .52 - 1.571, i * 2.094 + .52 - 1.571); x.fill(); }
@@ -303,7 +291,8 @@ function drawFate() {
   else if (fate.kind === "flood" || fate.kind === "tsunami") drawWater();
   else if (fate.kind === "fire") fate.rooms.forEach(glowRoom);
   else if (fate.kind === "reactor") {
-    const k = seg(fate.t, 0, 2) * (1 - seg(fate.t, 16, 18));
+    const k = seg(fate.t, 1, 3) * (1 - seg(fate.t, 16, 18));
+    if (fate.t < .4) rect(0, 0, W, H, `rgba(255,248,214,${.55 * (1 - fate.t / .4)})`); // Blitz
     x.save(); x.globalAlpha = k;
     for (let i = 0; i < 15; i++) { const px = wrapX(hash(i + 8) * W + time * (12 + i % 3 * 9), W + 320) - 160, py = 70 + hash(i + 28) * 400, r = 60 + hash(i + 48) * 70, g = x.createRadialGradient(px, py, 4, px, py, r); g.addColorStop(0, "#a8ff5a3c"); g.addColorStop(1, "#6aff3a00"); circle(px, py, r, g); }
     for (const b of bananas) { const g = x.createRadialGradient(b.x, b.y, 2, b.x, b.y, 26); g.addColorStop(0, "#d8ff6acc"); g.addColorStop(1, "#6aff3a00"); circle(b.x, b.y, 26, g); }
@@ -329,4 +318,4 @@ for (const [l, t] of Object.entries({
   zh: {"f_quakeT": "地震！", "f_quakeB": "房产中介改口了：现在全是一楼。", "f_deadAir": "随风而去。及时跳开就没事了。", "f_deadWater": "他会很多事，就是不会游泳。", "suddenT": "突然死亡", "suddenQ": "下一击定胜负。地震过后，城市正在下沉。", "suddenW": "下一击定胜负。风越来越大。", "tieCiv": "平局。比伤亡人数：{a} {n}，{b} {m}。", "tieCity": "无论如何，城市都输了。", "f_tornadoT": "龙卷风！", "f_tornadoB": "请固定好松动物品。猩猩也算。 及时跳开！", "f_floodT": "风暴潮！", "f_floodB": "一楼现在有海景了。在屋里看。", "f_tsunamiT": "海啸！", "f_tsunamiB": "请前往更高的屋顶。房租照付。 跳过海浪！", "f_fireT": "着火了！", "f_fireB": "消防车堵在路上。都怪猩猩。", "f_reactorT": "切尔诺贝利快讯", "f_reactorB": "“一切尽在掌控”，穿防护服的发言人说。香蕉正在变大。"},
 })) Object.assign(TEXTS[l], t);
 // CrazyGames: ohne Opfer, dort werden die Mieter nur evakuiert
-if (CG) for (const [l, t] of Object.entries({"de": "Gleichstand. Es zählen die Evakuierten: {a} {n}, {b} {m}.", "en": "It's a tie. Evacuations decide: {a} {n}, {b} {m}.", "fr": "Égalité. Les évacués décident : {a} {n}, {b} {m}.", "es": "Empate. Deciden los evacuados: {a} {n}, {b} {m}.", "zh": "平局。比疏散人数：{a} {n}，{b} {m}。"})) TEXTS[l].tieCiv = t;
+if (MILD) for (const [l, t] of Object.entries({"de": "Gleichstand. Es zählen die Evakuierten: {a} {n}, {b} {m}.", "en": "It's a tie. Evacuations decide: {a} {n}, {b} {m}.", "fr": "Égalité. Les évacués décident : {a} {n}, {b} {m}.", "es": "Empate. Deciden los evacuados: {a} {n}, {b} {m}.", "zh": "平局。比疏散人数：{a} {n}，{b} {m}。"})) TEXTS[l].tieCiv = t;

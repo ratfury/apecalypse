@@ -33,7 +33,7 @@ function bulletHit(b) {
   spray(b.x, b.y, 3, "rubble", 120);
   for (const w of hit) {
     casualty();
-    if (CG) umbrella(w);
+    if (MILD) umbrella(w);
     else {
       if (gore) spray(w.x, w.y, gore * 6, "blood", 130);
       addPart({ kind: "tenant", x: w.x, y: w.y, vx: rnd(-60, 60), vy: -80, life: 6, rot: 0, size: 5 });

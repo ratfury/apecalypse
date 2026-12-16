@@ -6,7 +6,7 @@
 > Hier liegt nur die gebaute, spielbare Version. Sie wird bei jeder Veröffentlichung automatisch erzeugt,
 > Änderungen in diesem Repository werden beim nächsten Mal überschrieben.
 
-Zwei Affen. Eine Stadt. Explosive Bananen. Die Mieter wurden nicht informiert.
+Zwei Affen. Von New York bis zum Mars. Explosive Bananen. Die Mieter wurden nicht informiert.
 
 ## Worum geht's?
 
@@ -14,8 +14,8 @@ Du (Kong) wirfst gegen Bruno, in Echtzeit, zwei Minuten lang. Wer den anderen ö
 Häuser gehen dabei kaputt, Handwerker versuchen am Anfang noch, sie mit dem Kran zu flicken.
 
 - Du startest mit einer harmlosen Banane. Jeder Sieg gegen Bruno schaltet eine weitere Waffe frei.
-- Jedes Level spielt woanders: New York, Singapur, London, Paris, Berlin, Hannover und mehr,
-  dazu ein Krankenhaus, ein Kaufhaus und eine Winterstadt.
+- Jedes Level spielt woanders: New York, Singapur, London, Paris, Berlin, Hannover, Skopje und mehr,
+  dazu ein Krankenhaus in London, ein Kaufhaus in Hannover und ein Wintersportort in den Alpen.
 - Der Computer passt sich an: Er spielt ungefähr so gut wie du.
 - Außerdem: Computer gegen Computer zum Zuschauen (läuft nach 30 Sekunden ohne Eingabe von selbst), zu zweit an einem Gerät oder online mit Freund.
 
@@ -37,5 +37,5 @@ Häuser gehen dabei kaputt, Handwerker versuchen am Anfang noch, sie mit dem Kra
 This repository is for **playing** the game. It is **not the source code** of the project, only the built,
 playable version, which is overwritten with every release.
 
-Two apes. One city. Explosive bananas. The tenants were not informed. The game is available in
+Two apes. From New York to Mars. Explosive bananas. The tenants were not informed. The game is available in
 English, German, French, Spanish and Chinese.

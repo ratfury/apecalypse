@@ -311,19 +311,6 @@ function chute(px, py, c, t) {
   dome(); x.strokeStyle = INK; x.lineWidth = 2; x.stroke();
 }
 
-// Besucher mit Kameras drängen ins Bild
-function tourists(t, k) {
-  for (let i = 0; i < 5; i++) {
-    const px = mix(W + 60 + i * 50, 760 + i * 42, k) + (i % 2) * 6, base = 505 + (i % 2) * 14, col = ["#3d7fd9", "#e8b23a", "#44a86a", "#8a5ac8", "#e05a4a"][i];
-    oval(px, base + 1, 13, 3, "#00000038");
-    for (const [c, w] of [[INK, 8], ["#2d3550", 5]]) line([[px - 6, base], [px, base - 18], [px + 6, base]], c, w);
-    for (const [c, w] of [[INK, 16.5], [col, 13]]) line([[px, base - 18], [px, base - 42]], c, w); line([[px - 4, base - 20], [px - 4, base - 42]], "#ffffff55", 2.6);
-    circle(px, base - 52, 10.4, INK); circle(px, base - 52, 9, grad(px - 9, 0, px + 9, 0, ["#ffdcb8", "#dca478"])); rect(px - 13, base - 63, 26, 6.6, INK); rect(px - 12, base - 62, 24, 4.6, "#f4eed4"); rect(px - 7, base - 69, 14, 7, "#e8e2c8"); rect(px - 7, base - 64.5, 14, 2, col); circle(px - 3, base - 53, 1.4, "#222"); circle(px - 8, base - 50, 1.4, "#222");
-    line([[px, base - 36], [px - 14, base - 46]], "#eebd96", 4); rect(px - 24, base - 53, 12, 9, "#222"); circle(px - 18, base - 48, 2.5, "#6ab8ff");
-    if (((t * 1.3 + i * .37) % 1) > .92) { circle(px - 24, base - 54, 11, "#ffffffcc"); }
-  }
-}
-
 // Flughafen im Abendrot
 function airport() {
   rect(0, 0, W, H, grad(0, 0, 0, 440, ["#1b2560", "#5a4590", "#e07a70", "#ffc890"]));

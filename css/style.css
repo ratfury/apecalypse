@@ -104,7 +104,7 @@ body:has(#menu:not([hidden])) #bar button,body:has(#lobby:not([hidden])) #bar bu
 }
 /* Hochformat: Affen oben, Titel darüber gelegt, Knöpfe darunter */
 @media (max-aspect-ratio:1/1){
-  #poster img{--w:min(114vw,70vh);width:var(--w);left:calc(50% - var(--w)/2);bottom:auto;top:max(0px,calc(43vh - var(--w)*.745));
+  #poster img{--w:min(103vw,70vh);width:var(--w);left:calc(50% - var(--w)/2);bottom:auto;top:max(0px,calc(43vh - var(--w)*.745));
     -webkit-mask:linear-gradient(90deg,#0000,#000 5% 95%,#0000),linear-gradient(#000 88%,#0000);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,#0000,#000 5% 95%,#0000),linear-gradient(#000 88%,#0000);mask-composite:intersect}
   #poster::after{background:linear-gradient(#05090a00 34%,#05090ad0 55%,#05090af4 75%)}
   #menu,#lobby{inset:0;width:auto;justify-content:flex-start;gap:clamp(10px,1.7vh,18px);padding:34vh max(20px,env(safe-area-inset-right)) calc(82px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}

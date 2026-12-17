@@ -1,5 +1,5 @@
 "use strict";
-/* ---------- Neuschwanstein: Türme, Torhaus, Palas und in der Mitte der Burghof ---------- */
+/* ---------- Märchenschloss: Türme, Torhaus, Palas und in der Mitte der Burghof ---------- */
 // Feste Aufteilung von links nach rechts; Kong steht auf dem Torhaus, Bruno auf dem Palas
 const WHITE = "#e9e7e0", BRICK = "#b5563f", SLATE = "#34507c";
 function ashlar(px, py, w, h, color) {

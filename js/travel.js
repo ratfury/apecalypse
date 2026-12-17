@@ -3,7 +3,8 @@
 // Eine durchgehende Einstellung: links zieht die alte Stadt davon, rechts kommt die neue ins Bild.
 // Aufruf zum Ansehen: index.html?level=5&scene=travel (Reise nach Level 5)
 // Burg, Mond und Mars haben ihre eigenen Sequenzen in scenes.js.
-const TRAVEL = { sg: "plane", ldn: "ship", par: "train", ber: "train", haj: "train", tyo: "plane", dxb: "plane", rio: "ship", cai: "plane", skp: "plane", winter: "train" };
+// Nach Singapur mit dem Schiff: Vor der Skyline von New York fliegt kein Flugzeug
+const TRAVEL = { sg: "ship", ldn: "plane", par: "train", ber: "train", haj: "train", tyo: "plane", dxb: "plane", rio: "ship", cai: "plane", skp: "plane", winter: "train" };
 const TRIP = 9; // Sekunden
 const PEAKSNOW = ["#ffffff", "#c9dbef"];
 
@@ -215,8 +216,8 @@ SCENES.travel = {
 
 // Spruch zum Reiseziel
 Object.assign(TEXTS.de, {
-  trip_sg: "Economy, Mittelsitz. Bruno darf die Armlehne nicht haben.",
-  trip_ldn: "Seeweg nach London. Seekrank sein spart das Essen.",
+  trip_sg: "Seeweg nach Singapur. Seekrank sein spart das Essen.",
+  trip_ldn: "Economy, Mittelsitz. Bruno darf die Armlehne nicht haben.",
   trip_par: "Unter dem Kanal durch. Endlich Dunkelheit ohne Stromrechnung.",
   trip_ber: "Paris–Berlin, direkt. Die Koffer reisen getrennt, vermutlich für immer.",
   trip_haj: "Nach Hannover: 3 Stunden Verspätung. Niemand hat es eilig.",
@@ -228,8 +229,8 @@ Object.assign(TEXTS.de, {
   trip_winter: "Nachtzug in den Schnee. Geschlafen hat nur der Lokführer.",
 });
 Object.assign(TEXTS.en, {
-  trip_sg: "Economy, middle seat. Bruno does not get the armrest.",
-  trip_ldn: "By sea to London. Being seasick saves on meals.",
+  trip_sg: "By sea to Singapore. Being seasick saves on meals.",
+  trip_ldn: "Economy, middle seat. Bruno does not get the armrest.",
   trip_par: "Under the Channel. Finally, darkness without a power bill.",
   trip_ber: "Paris to Berlin, direct. The luggage travels separately, probably forever.",
   trip_haj: "To Hanover: 3 hours late. Nobody is in a hurry.",
@@ -241,8 +242,8 @@ Object.assign(TEXTS.en, {
   trip_winter: "Night train into the snow. Only the driver got any sleep.",
 });
 Object.assign(TEXTS.fr, {
-  trip_sg: "Classe éco, siège du milieu. Bruno n’aura pas l’accoudoir.",
-  trip_ldn: "Londres par la mer. Le mal de mer, ça économise les repas.",
+  trip_sg: "Singapour par la mer. Le mal de mer, ça économise les repas.",
+  trip_ldn: "Classe éco, siège du milieu. Bruno n’aura pas l’accoudoir.",
   trip_par: "Sous la Manche. Enfin le noir sans facture d’électricité.",
   trip_ber: "Paris–Berlin direct. Les valises voyagent à part, sans doute pour toujours.",
   trip_haj: "Vers Hanovre : 3 heures de retard. Personne n’est pressé.",
@@ -254,8 +255,8 @@ Object.assign(TEXTS.fr, {
   trip_winter: "Train de nuit vers la neige. Seul le conducteur a dormi.",
 });
 Object.assign(TEXTS.es, {
-  trip_sg: "Turista, asiento del medio. Bruno no se queda el reposabrazos.",
-  trip_ldn: "A Londres por mar. Con mareo se ahorra en comidas.",
+  trip_sg: "A Singapur por mar. Con mareo se ahorra en comidas.",
+  trip_ldn: "Turista, asiento del medio. Bruno no se queda el reposabrazos.",
   trip_par: "Bajo el Canal. Por fin oscuridad sin factura de la luz.",
   trip_ber: "París–Berlín, directo. Las maletas viajan aparte, quizá para siempre.",
   trip_haj: "A Hannover: 3 horas de retraso. Nadie tiene prisa.",
@@ -267,8 +268,8 @@ Object.assign(TEXTS.es, {
   trip_winter: "Tren nocturno a la nieve. Solo durmió el maquinista.",
 });
 Object.assign(TEXTS.zh, {
-  trip_sg: "经济舱中间座。扶手可不归布鲁诺。",
-  trip_ldn: "走海路去伦敦。晕船能省饭钱。",
+  trip_sg: "走海路去新加坡。晕船能省饭钱。",
+  trip_ldn: "经济舱中间座。扶手可不归布鲁诺。",
   trip_par: "穿过海峡隧道。终于有了不花电费的黑暗。",
   trip_ber: "巴黎直达柏林。行李单独旅行，大概永远不回来了。",
   trip_haj: "开往汉诺威：晚点3小时。反正没人着急。",

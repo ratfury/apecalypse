@@ -1,5 +1,5 @@
 "use strict";
-/* ---------- Besucher vor Neuschwanstein ---------- */
+/* ---------- Besucher vor dem Märchenschloss ---------- */
 // Jede Figur schaut nach links zu den Affen; Nullpunkt zwischen den Füßen, etwa 85 hoch.
 // at: Standplatz, row: 0 hinten, 1 vorn, s: Größe
 const VISITORS = [

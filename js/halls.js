@@ -1,5 +1,5 @@
 "use strict";
-/* ---------- Große Säle: Neuschwanstein und Kaufhaus ---------- */
+/* ---------- Große Säle: Märchenschloss und Kaufhaus ---------- */
 const STONE = ["#8d8678", "#857a6c"], FOLK = ["#3d7fd9", "#e05a4a", "#44a86a", "#e8b23a", "#8a5ac8", "#eee"];
 // ein Mensch, Füße bei (px, py); raise hebt die Arme
 function person(c, px, py, shirt, k, raise = 0) {

@@ -1,9 +1,10 @@
 "use strict";
 /* ---------- Flugzeug und Heißluftballon (js/balloon.js) fliegen vorbei ---------- */
+// noPlanes: Über New York fliegen nur Ballons
 let flyers = [], flyT = 10;
 function spawnFlyer() {
   const dir = Math.random() < .5 ? 1 : -1;
-  if (Math.random() < .5) flyers.push({ kind: "plane", dir, x: dir > 0 ? -140 : W + 140, y: rnd(36, 100), vx: dir * rnd(95, 135), vy: 0, down: false, b: Math.random() * 4 | 0, rot: 0 });
+  if (!CITIES[curCity].noPlanes && Math.random() < .5) flyers.push({ kind: "plane", dir, x: dir > 0 ? -140 : W + 140, y: rnd(36, 100), vx: dir * rnd(95, 135), vy: 0, down: false, b: Math.random() * 4 | 0, rot: 0 });
   else flyers.push(newBalloon(Math.abs(wind) > 15 ? Math.sign(wind) : dir)); // startet mit dem Wind im Rücken
 }
 function updateFlyers(dt) {

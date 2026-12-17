@@ -119,7 +119,7 @@ addEventListener("keydown", e => {
 });
 function restart() {
   if (mode === "online") return;
-  try { ac ||= new AudioContext(); ac.resume(); } catch {}
+  wakeAudio();
   keys.clear(); drags.clear(); keyCharges.clear(); charge = null;
   $("menu").hidden = true; $("lobby").hidden = true;
   if (mode === "ai" && pendingScene) { const s = pendingScene; pendingScene = null; return playScene(s, restart); }
@@ -148,10 +148,11 @@ function labels() {
 }
 $("lang").onclick = () => { lang = LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length]; store.set("gt-lang", lang); labels(); $("lang").blur(); };
 $("gore").onclick = () => { gore = (gore + 1) % 3; store.set("gt-gore", gore); if (!gore) { stains = []; parts = []; } labels(); $("gore").blur(); };
-$("snd").onclick = () => { sound = !sound; store.set("gt-snd", sound ? "1" : "0"); labels(); $("snd").blur(); };
+$("snd").onclick = () => { sound = !sound; store.set("gt-snd", sound ? "1" : "0"); wakeAudio(); tone(440, 880, .18, "triangle", .1); labels(); $("snd").blur(); }; // ein Ton zur Probe
 function showMenu() { cancelScene(); leaveOnline(); if (mode === "online") mode = "ai"; state = "menu"; msg = null; keys.clear(); drags.clear(); keyCharges.clear(); charge = null; $("menu").hidden = false; }
+$("help").addEventListener("toggle", () => { if ($("help").open) $("help").scrollIntoView({ block: "start", behavior: "smooth" }); }); // sonst öffnet sich der Text auf dem Handy hinter der Leiste
 $("home").onclick = () => { showMenu(); $("home").blur(); };
 document.querySelectorAll("[data-mode]").forEach(b => b.onclick = () => {
-  try { ac ||= new AudioContext(); ac.resume(); } catch {}
+  wakeAudio();
   mode = b.dataset.mode; b.blur(); restart();
 });

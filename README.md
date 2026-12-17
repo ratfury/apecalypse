@@ -23,7 +23,7 @@ Häuser gehen dabei kaputt, Handwerker versuchen am Anfang noch, sie mit dem Kra
 
 | Aktion | Maus / Touch | Tastatur |
 |---|---|---|
-| Zielen und werfen | Maus: zielen, linke Taste halten, loslassen · Handy: wie eine Schleuder zurückziehen und loslassen | ↑ ↓ oder W/S Winkel, Leertaste halten lädt die Kraft |
+| Zielen und werfen | Maus: zielen, linke Taste halten, loslassen · Handy: mit dem Finger ins Bild zielen oder ▲ ▼, Feuerknopf halten lädt die Kraft, loslassen wirft | ↑ ↓ oder W/S Winkel, Leertaste halten lädt die Kraft |
 | Aufs Nachbardach springen | Rechtsklick daneben · Handy: ◀ ▶ | ← → oder A / D |
 | Pause | Knopf „Pause“ unter dem Spielfeld | P |
 | Mieterschild (einmal pro Leben) | Rechtsklick oder Tippen auf den eigenen Affen | F |
@@ -39,3 +39,5 @@ playable version, which is overwritten with every release.
 
 Two apes. From New York to Mars. Explosive bananas. The tenants were not informed. The game is available in
 English, German, French, Spanish and Chinese.
+
+© 2026 Impossible Wash Game Studio

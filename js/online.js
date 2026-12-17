@@ -128,8 +128,8 @@ function ask(act, g) {
   send({ act, angle: g.angle, power: g.power, weapon: g.weapon });
 }
 
-$("online").onclick = () => { try { ac ||= new AudioContext(); ac.resume(); } catch {} hostRoom(); };
-$("join").onclick = () => { try { ac ||= new AudioContext(); ac.resume(); } catch {} joinRoom($("code").value); };
+$("online").onclick = () => { wakeAudio(); hostRoom(); };
+$("join").onclick = () => { wakeAudio(); joinRoom($("code").value); };
 $("cancel").onclick = showMenu;
 $("copy").onclick = async () => { $("link").select(); try { await navigator.clipboard.writeText($("link").value); copyKey = "copied"; } catch { copyKey = "copyself"; } labels(); };
 

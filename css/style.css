@@ -54,6 +54,9 @@ p{margin:0;max-width:56ch}
 #prog{font:400 13px/1 var(--title);text-transform:uppercase;letter-spacing:.04em;color:var(--gold);text-shadow:0 2px 3px #000}
 #prog::before,#prog::after{content:"";display:inline-block;vertical-align:middle;width:28px;height:2px;margin:0 10px;background:linear-gradient(90deg,#0000,var(--ember))}
 #prog::after{transform:scaleX(-1)}
+/* Studio und Jahr: quer unten links auf dem Plakat, hochkant unter der Knopfleiste; im Spiel ausgeblendet */
+body:not(:has(#menu:not([hidden]),#lobby:not([hidden]))) #studio{display:none}
+#studio{position:fixed;left:max(18px,env(safe-area-inset-left));bottom:calc(16px + env(safe-area-inset-bottom));font:400 13px/1 var(--title);text-transform:uppercase;letter-spacing:.05em;color:#c4d2cf;text-shadow:0 1px 3px #000,0 0 10px #000}
 input{background:#0a1416;color:var(--gold);border:1px solid #5a7072;border-radius:0;padding:11px 12px;font:inherit;box-sizing:border-box}
 #link{width:min(100%,30em)} #code{width:9em;text-transform:uppercase}
 #modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:min(100%,440px)}
@@ -99,7 +102,8 @@ body:has(#menu:not([hidden])) #bar button,body:has(#lobby:not([hidden])) #bar bu
   #menu h1{--t:min(8.6vw,19vh)}
   #modes{gap:7px} #modes button{min-height:42px;font-size:12px;padding-inline:20px} #menu #modes [data-mode="ai"]{min-height:48px;font-size:17px}
   #sub,#prog{display:none} #help summary{padding:8px}
-  body:has(#menu:not([hidden])) #bar,body:has(#lobby:not([hidden])) #bar{width:46vw;padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+  #studio{font-size:10px;bottom:calc(10px + env(safe-area-inset-bottom))}
+  body:has(#menu:not([hidden])) #bar,body:has(#lobby:not([hidden])) #bar{width:46vw;padding-bottom:calc(10px + env(safe-area-inset-bottom));background:linear-gradient(#05090a00,#05090a 24%)}
   body:has(#menu:not([hidden])) #bar button,body:has(#lobby:not([hidden])) #bar button{font-size:10px;padding:11px 10px}
 }
 /* Hochformat: Affen oben, Titel darüber gelegt, Knöpfe darunter */
@@ -107,12 +111,35 @@ body:has(#menu:not([hidden])) #bar button,body:has(#lobby:not([hidden])) #bar bu
   #poster img{--w:min(103vw,70vh);width:var(--w);left:calc(50% - var(--w)/2);bottom:auto;top:max(0px,calc(43vh - var(--w)*.745));
     -webkit-mask:linear-gradient(90deg,#0000,#000 5% 95%,#0000),linear-gradient(#000 88%,#0000);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,#0000,#000 5% 95%,#0000),linear-gradient(#000 88%,#0000);mask-composite:intersect}
   #poster::after{background:linear-gradient(#05090a00 34%,#05090ad0 55%,#05090af4 75%)}
-  #menu,#lobby{inset:0;width:auto;justify-content:flex-start;gap:clamp(10px,1.7vh,18px);padding:34vh max(20px,env(safe-area-inset-right)) calc(82px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
-  #lobby{padding-top:48vh} #lobby h1{font-size:clamp(28px,8vw,56px)}
+  #menu,#lobby{inset:0;width:auto;justify-content:flex-start;gap:clamp(10px,1.7vh,18px);padding:34vh max(20px,env(safe-area-inset-right)) calc(106px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left))}
+  #lobby{padding-top:48vh} #lobby button{min-height:42px} #lobby h1{font-size:clamp(28px,8vw,56px)}
   #menu h1{--t:min(17.5vw,10.5vh,120px)}
+  #studio{position:static;flex:0 0 100%;text-align:center;font-size:11px}
   #sub{font-size:clamp(15px,2.2vw,20px)}
   #modes button{min-height:48px} #menu #modes [data-mode="ai"]{min-height:64px}
-  body:has(#menu:not([hidden])) #bar,body:has(#lobby:not([hidden])) #bar{left:0;width:auto;padding:12px 12px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(#05090a00,#05090a 22%);padding-top:24px}
+  body:has(#menu:not([hidden])) #bar,body:has(#lobby:not([hidden])) #bar{left:0;width:auto;flex-wrap:wrap;row-gap:12px;padding:12px 12px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(#05090a00,#05090a 22%);padding-top:24px}
   body:has(#menu:not([hidden])) #bar button,body:has(#lobby:not([hidden])) #bar button{min-height:44px}
 }
 @media (max-width:420px){#modes button{font-size:12px;padding-inline:20px} body #bar button{font-size:11px;padding-inline:10px}}
+/* Kleine Handys hochkant: alles bis zum dritten Knopf bleibt über der Leiste */
+@media (max-aspect-ratio:1/1) and (max-height:720px){
+  #menu{padding-top:29vh;gap:9px} #lobby{padding-top:37vh;gap:9px}
+  #menu h1{--t:min(16vw,9vh)}
+  #sub{font-size:13px;line-height:1.25}
+  #modes{gap:8px} #modes button{min-height:42px} #menu #modes [data-mode="ai"]{min-height:52px;padding-block:6px}
+}
+/* Lokale Fassung mit Gewalt-Knopf: vier Knöpfe passen hochkant trotzdem in eine Zeile */
+@media (max-width:420px) and (max-aspect-ratio:1/1){
+  body:has(#menu:not([hidden])):has(#gore) #bar{column-gap:5px;padding-inline:6px}
+  body:has(#menu:not([hidden])):has(#gore) #bar button{font-size:9.5px;padding-inline:6px}
+}
+/* Daumengröße: auf Touchgeräten nichts unter 40 Pixel */
+@media (pointer:coarse){#help summary{display:flex;align-items:center;justify-content:center;min-height:40px;box-sizing:border-box;padding-block:0} #bar button{min-height:40px;min-width:40px} #lobby button{min-height:42px}}
+/* Im laufenden Spiel braucht auf dem Handy niemand den Installieren-Knopf, der Platz gehört den Daumen */
+@media (pointer:coarse){body:not(:has(#menu:not([hidden]))) #install{display:none}}
+/* Handy hochkant zu zweit: Bild und Leiste sitzen in der Mitte des Platzes über drei Reihen Daumenknöpfen */
+@media (pointer:coarse) and (max-aspect-ratio:1/1){body:has(.pad[data-rows="3"]:not([hidden])){box-sizing:border-box;padding-bottom:calc(clamp(46px,14.5vmin,72px)*3.55 + 36px + env(safe-area-inset-bottom))}}
+/* Lokale Fassung auf schmalen Handys quer: vier Knöpfe in 46 % der Breite */
+@media (max-height:520px) and (max-width:700px){body:has(#menu:not([hidden])):has(#gore) #bar{gap:4px;padding-inline:4px} body:has(#menu:not([hidden])):has(#gore) #bar button{font-size:8.5px;padding-inline:5px}}
+/* Kleine Handys quer im Spiel: die Leiste passt zwischen die Daumenknöpfe */
+@media (pointer:coarse) and (max-height:520px) and (max-width:760px){#bar{gap:5px;padding:0} #bar button{font-size:9.5px;padding-inline:7px}}

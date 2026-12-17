@@ -30,7 +30,7 @@ function padButton(side, k) {
   return b;
 }
 function makePad(side, rows) {
-  const pad = document.createElement("div"); pad.className = `pad side${side}`; pad.hidden = true;
+  const pad = document.createElement("div"); pad.className = `pad side${side}`; pad.dataset.rows = rows.length; pad.hidden = true;
   for (const r of rows) { const row = document.createElement("div"); row.append(...r.map(k => padButton(side, k))); pad.append(row); }
   noTouch(pad);
   document.body.append(pad);

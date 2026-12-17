@@ -3,7 +3,7 @@
 // base: Hausfarben, h: Höhenbereich, roof: Dachkante, land: Wahrzeichen im Hintergrund (zeichnet drawLandmark)
 // Das Krankenhaus steht in London, das Kaufhaus in Hannover; beide folgen ohne Reise auf ihre Stadt
 const CITIES = [
-  { id: "ny", base: ["#8a3b45", "#6b4a3a", "#565672", "#4d5560", "#7a5f3a"], h: [170, 340], roof: "#cfc6b8" },
+  { id: "ny", noPlanes: true, base: ["#8a3b45", "#6b4a3a", "#565672", "#4d5560", "#7a5f3a"], h: [170, 340], roof: "#cfc6b8" },
   { id: "sg", base: ["#3e8f86", "#e8e4da", "#4a9a6a", "#5aa0c0", "#d8d2c0"], h: [150, 330], roof: "#f4f1e8" },
   { id: "ldn", base: ["#7a3b2e", "#6a4a3a", "#5a5a60", "#8a5a3a", "#4a4a52"], h: [110, 230], roof: "#8a8478" },
   { id: "hosp", base: ["#dfe9ee", "#cfe3ea", "#e8eee8", "#d6e4f0", "#eef0f2"], h: [150, 300], roof: "#ffffff", types: ["surgery", "blood", "ward", "waiting", "revive", "ward", "waiting", "blood", "empty"] },
@@ -11,10 +11,10 @@ const CITIES = [
   { id: "ber", inland: true, base: ["#9a9a9a", "#b8a890", "#8a8f98", "#c9b27a", "#7e8a78"], h: [130, 300], roof: "#b0b0b0" },
   { id: "haj", inland: true, base: ["#8a3b2e", "#9a4a36", "#7a3a30", "#a85a40", "#6a3a34"], h: [110, 230], roof: "#c9b8a0" },
   { id: "mall", inland: true, base: ["#d8c8a8", "#c9b27a", "#e0d4bc", "#b8a888", "#d6c3a0"], h: [150, 330], bw: [180, 205], room: 96, big: true, roof: "#9a7a3a", types: ["atrium", "boutique", "foodcourt", "rush"] },
-  { id: "tyo", quake: true, base: ["#3a4468", "#5a3a6a", "#2f5a6a", "#4a4a5a", "#7a3a5a"], h: [150, 330], roof: "#9aa4b8" },
+  { id: "tyo", quake: true, fates: ["quake"], base: ["#3a4468", "#5a3a6a", "#2f5a6a", "#4a4a5a", "#7a3a5a"], h: [150, 330], roof: "#9aa4b8" },
   { id: "dxb", base: ["#c9a46a", "#6a98b8", "#d8c08a", "#4a7a9a", "#b8905a"], h: [200, 340], roof: "#f0e6c8" },
   { id: "rio", base: ["#e0a060", "#d86a7a", "#6ac08a", "#e8d060", "#6a9ad8"], h: [120, 250], roof: "#fff4e0" },
-  { id: "cai", base: ["#c9a46a", "#b8905a", "#d8bc88", "#a8825a", "#c98a5a"], h: [110, 220], roof: "#e8d8b0" },
+  { id: "cai", inland: true, base: ["#c9a46a", "#b8905a", "#d8bc88", "#a8825a", "#c98a5a"], h: [110, 220], roof: "#e8d8b0" },
   { id: "skp", inland: true, quake: true, base: ["#e0cfa8", "#c98a5a", "#d8b48a", "#b87a5a", "#e8dcc0"], h: [110, 230], roof: "#b0563a" },
   { id: "winter", inland: true, base: ["#7a8fa8", "#8a6a5a", "#6a7a90", "#9a8a78", "#5f7a7a"], h: [130, 300], roof: "#ffffff", snow: true, sky: { day: ["#9db2c6", "#e8eff4"], dusk: ["#4a5a7a", "#e8b0a0"], night: ["#0d1a30", "#3a4c6c"] }, types: ["fire", "tree", "eat", "sleep", "tv", "study", "fire", "tree", "love", "empty"] },
   { id: "castle", base: ["#e8e6e0", "#d8d4c8", "#cfd2da", "#e0d8c8"], h: [125, 320], bw: [180, 205], room: 96, big: true, roof: "#3a5a8a", merlons: true, scene: "plane", inland: true, types: ["tourney", "throne", "feast", "tour"] },
@@ -118,6 +118,8 @@ function paintSkopje(X, night, flat) {
   x.restore();
 }
 // Silhouette des Wahrzeichens, Fußpunkt unten am Bildrand
+// Kairo: linker Fuß, Spitze, Höhe der Spitze, rechter Fuß. Steigung wie in Gizeh, gut 50 Grad
+const PYRAMIDS = [[-370, -150, 262, 70], [-173, 70, 232, 313], [146, 300, 345, 454]];
 function drawLandmark(id, c) {
   const X = W / 2 + 20, B = H, R = (a, b, w, h) => rect(a, b, w, h, c);
   if (id === "ny") { R(X - 30, 250, 60, 300); R(X - 22, 215, 44, 40); R(X - 14, 190, 28, 30); R(X - 8, 168, 16, 24); R(X - 2, 120, 4, 50); }
@@ -142,9 +144,9 @@ function drawLandmark(id, c) {
     R(X + 36, 330, 26, 80); poly([[X + 32, 330], [X + 49, 312], [X + 66, 330]], c);
   }
   else if (id === "castle") { for (const [a, t, w] of [[-330, 280, 240], [300, 260, 260]]) poly([[X + a - w, H], [X + a, t], [X + a + w, H]], c); }
-  else if (id === "cai") { poly([[X - 100, B], [X - 34, 252], [X + 32, B]], c); poly([[X - 10, B], [X + 52, 222], [X + 114, B]], c); poly([[X + 96, B], [X + 128, 300], [X + 160, B]], c); }
+  else if (id === "cai") { for (const [l, px, top, r] of PYRAMIDS) poly([[X + l, B], [X + px, top], [X + r, B]], c); }
 }
-// Neuschwanstein: auch in den Reisesequenzen zu sehen. Mit color nur als Scherenschnitt
+// Märchenschloss: auch in den Reisesequenzen zu sehen. Mit color nur als Scherenschnitt
 function castleShape(X, base, k = 1, color) {
   const P = (pts, c, edge) => { poly(pts.map(([a, b]) => [X + a * k, base + b * k]), c); if (edge && !color) { x.strokeStyle = "#3c4662"; x.lineWidth = 1.2; x.lineJoin = "round"; x.stroke(); } };
   const span = (a, b, stops) => color || grad(X + a * k, 0, X + b * k, 0, stops), wall = (a, b) => span(a, b, ["#ffffff", "#f0eee8", "#b4b6c6"]), slate = (a, b) => span(a, b, ["#6f9ad0", "#3a5a8a", "#22365c"]);

@@ -1,5 +1,5 @@
 "use strict";
-/* ---------- Burgfräulein im Turm von Neuschwanstein ---------- */
+/* ---------- Burgfräulein im Turm des Märchenschlosses ---------- */
 // Sie wohnt in einem ganz normalen Zimmer (windows) und teilt dessen Schicksal. Alle 26 Sekunden lässt sie den Zopf herunter,
 // ein Ritter klettert daran hoch und rutscht kurz vor dem Ziel wieder ab.
 const ROUND = 26, DOWN = 3, SLIP = 17, FELL = 18.4, UP = 22.5;

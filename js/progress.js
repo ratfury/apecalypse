@@ -21,9 +21,9 @@ let wins = Math.max(0, Math.min(LAST, +store.get("gt-wins", 0) || 0));
 if (store.get("gt-arms") == null) store.set("gt-arms", [0, 9, 2, 4, 5, 1, 3, 6, 8, 7].slice(0, Math.max(0, +store.get("gt-wins", 0) || 0) + 1).join());
 const KEPT = String(store.get("gt-arms")).split(",").map(Number);
 const unlocked = () => ORDER.filter((w, i) => i <= wins || KEPT.includes(w));
-// gegen den Computer: nur freigeschaltete Waffen (Bruno hat dieselben); zu zweit und online alle außer der Starterbanane
-const arsenal = () => mode === "ai" ? unlocked() : ORDER.slice(1);
-const startWeapon = () => mode === "ai" ? 0 : 9;
+// gegen den Computer: nur freigeschaltete Waffen (Bruno hat dieselben); zu zweit und online alle. Waffe 1 ist immer die einzelne Banane
+const arsenal = () => mode === "ai" ? unlocked() : ORDER;
+const startWeapon = () => 0;
 function pickWeapon(g, slot) {
   const a = arsenal();
   if (slot >= 0 && slot < a.length) { g.weapon = a[slot]; tone(500, 700, .06, "square", .03); }

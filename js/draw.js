@@ -350,7 +350,8 @@ function drawAim(g) {
   line([[ox, oy], [ox + dir * (R + 10), oy]], "#fff7", 1.5);
   line([[ox, oy], [ox + dir * Math.cos(a) * (R + 10), oy - Math.sin(a) * (R + 10)]], "#ffe45c", 2);
   x.strokeStyle = "#ffe45c"; x.lineWidth = 2; x.beginPath();
-  x.arc(ox, oy, R, dir > 0 ? -a : Math.PI, dir > 0 ? 0 : Math.PI + a); x.stroke();
+  const from = dir > 0 ? -a : Math.PI + a, to = dir > 0 ? 0 : Math.PI; // auch unter der Waagerechten der kurze Bogen
+  x.arc(ox, oy, R, Math.min(from, to), Math.max(from, to)); x.stroke();
   text(angle + "°", ox + dir * Math.cos(a / 2) * (R + 22), oy - Math.sin(a / 2) * (R + 22) + 4, 13, "#ffe45c");
   const pts = [[ox, oy]];
   for (let i = 0; i < 54; i++) { step(b, 1 / 60); if (b.free && !solid(b.x, b.y)) b.free = false; if (!b.free && b.age > .08 && solid(b.x, b.y)) break; pts.push([b.x, b.y]); }
@@ -426,6 +427,15 @@ function weaponIcon(w, px, py) { // auch groß auf dem Wurfknopf (touch.js)
   else { x.beginPath(); x.arc(0, 0, 12, 0, 7); x.clip(); const z = [.72, .48, .9, .62, 1, 1, 1, .8, 1, .68][w]; x.scale(z, z); if (w === 2) for (const d of [-7, 0, 7]) { x.save(); x.translate(2, d); drawShot({ x: 0, y: 0, vx: 1, vy: 0, w, rot: 0 }); x.restore(); } else drawShot({ x: 0, y: w >= 4 && w !== 9 ? 2 : 0, vx: 1, vy: -.6, w, rot: 0 }); }
   x.restore();
 }
+// Waffenanzeige unten in der Ecke. Auf dem Handy größer, sonst ist sie kaum zu lesen und schwer zu treffen.
+// Ragen Daumenknöpfe ins Bild (kleine Handys quer, zu zweit), rückt sie so weit ein und die Windanzeige eine Zeile hoch.
+// 1,65 ist das Höchste, bei dem sie hochkant zu zweit noch neben die Windanzeige passt.
+function weaponBox(g) {
+  const ov = touchUI ? padCover[g.p] : 0, x0 = 8 + ov, s = touchUI ? Math.min(1.65, (W / 2 - (ov ? 6 : 80) - x0) / 238) : 1, w = 238 * s, h = 58 * s;
+  return { x: g.p ? W - x0 - w : x0, y: H - 8 - h, w, h, s };
+}
+// Steht ein Affe so tief, dass er hinter der Anzeige verschwände (Mond, Mars), wird sie durchsichtig
+const hidesApe = b => gorillas.some(o => !o.dead && o.x + 16 > b.x && o.x - 16 < b.x + b.w && o.y > b.y + 2);
 function drawHud() {
   if (state === "menu") return;
   const who = p => mode === "cpu" || (mode === "ai" && p) ? names[p] + " (CPU)" : names[p];
@@ -451,7 +461,8 @@ function drawHud() {
     x.restore();
     // Zielhilfe und Waffe unten
     for (const g of gorillas) if (isLocal(g)) {
-      const px = g.p ? W - 246 : 8, py = H - 66, k = WEAPONS[g.weapon];
+      const box = weaponBox(g), px = 0, py = 0, k = WEAPONS[g.weapon];
+      x.save(); x.translate(box.x, box.y); x.scale(box.s, box.s); if (hidesApe(box)) x.globalAlpha = .45;
       plate(px, py, 238, 58, 14, g.p ? "200,92,40" : "84,132,170");
       circle(px + 20, py + 18, 12.5, "#00000066"); x.strokeStyle = k.color + "bb"; x.lineWidth = 1.4; x.beginPath(); x.arc(px + 20, py + 18, 12.5, 0, 7); x.stroke();
       weaponIcon(g.weapon, px + 20, py + 18);
@@ -464,14 +475,17 @@ function drawHud() {
       x.fillStyle = gg; x.beginPath(); x.roundRect(bx, py + 38, Math.max(8, bw * f), 12, 6); x.fill();
       x.fillStyle = "#ffffff55"; x.beginPath(); x.roundRect(bx + 2, py + 40, Math.max(4, bw * f - 4), 3, 2); x.fill();
       text(String(Math.round(g.power)), bx + bw / 2, py + 48.5, 10, "#fff");
+      x.restore();
     }
   }
-  // Windanzeige
-  const len = clamp(wind * 1.3, -92, 92);
+  // Windanzeige; steht eine Zeile höher, wenn die Waffenanzeigen zur Mitte gerückt sind
+  const len = clamp(wind * 1.3, -92, 92), lift = Math.max(0, ...gorillas.filter(g => isLocal(g) && touchUI && padCover[g.p]).map(g => weaponBox(g).h + 6));
+  x.save(); x.translate(0, -lift);
   plate(W / 2 - 78, H - 34, 156, 26, 13);
   text(tr("wind"), W / 2 - 52, H - 16, 10, "#b4c8c6");
   if (wind) { const ax = W / 2 + 22; line([[ax - len / 2, H - 21], [ax + len / 2, H - 21]], "#ff5a6e", 3); line([[ax + len / 2 - Math.sign(wind) * 6, H - 26], [ax + len / 2, H - 21], [ax + len / 2 - Math.sign(wind) * 6, H - 16]], "#ff5a6e", 3); }
   else text("–", W / 2 + 22, H - 16, 12, "#b4c8c6");
+  x.restore();
   if (attract && time % 1.6 < 1.1) { plate(W / 2 - 110, H - 70, 220, 30, 15, "150,100,20"); text(tr("demo"), W / 2, H - 50, 13, "#fff6a8"); }
   if (msg) {
     const age = (msg.t0 ??= msg.t) - msg.t, pop = age < .3 ? 1 + (1 - age / .3) * .25 : 1, a = msg.t < .4 ? msg.t / .4 : Math.min(1, age / .12);

@@ -15,7 +15,7 @@ function steer(g, dt) {
   const c = keyCharges.get(g.p);
   if (c) g.power = Math.min(100, 20 + (c.t += dt) * 60);
   for (const k of keysOf(g)) {
-    g.angle = clamp(g.angle + (down(k.u) - down(k.d)) * 50 * dt, 0, 180);
+    g.angle = clamp(g.angle + (down(k.u) - down(k.d)) * 50 * dt, MIN_ANGLE, 180);
     if (down(k.jl)) jump(g, -1);
     if (down(k.jr)) jump(g, 1);
     if (down(k.s)) hostage(g);
@@ -28,7 +28,8 @@ const mousePlayer = s => mode === "online" ? me : mode === "2p" && s.x > W / 2 ?
 function mouseAim(g, s, held = true) {
   const dx = (s.x - g.x) * facing(g), dy = g.y - 40 - s.y;
   if (!held && dx < 0) return;
-  g.angle = dy < 0 ? (dx < 0 ? 180 : 0) : Math.atan2(dy, dx) * 180 / Math.PI;
+  const a = Math.atan2(dy, dx) * 180 / Math.PI; // unter dem Affen nach vorn bis MIN_ANGLE, nach hinten unten bleibt es waagerecht
+  g.angle = a < -90 ? 180 : Math.max(MIN_ANGLE, a);
 }
 cv.addEventListener("contextmenu", e => e.preventDefault());
 cv.addEventListener("pointerdown", e => {
@@ -39,9 +40,10 @@ cv.addEventListener("pointerdown", e => {
   if (state !== "play") return;
   const s = pos(e);
   // Tipp auf den Waffennamen: linke Hälfte zurück, rechte vor
-  for (const g of gorillas) if (isLocal(g) && s.y > H - 66 && s.y < H - 8) {
-    const from = g.p ? W - 246 : 8;
-    if (s.x >= from && s.x < from + 238) { cycleWeapon(g, s.x < from + 119 ? -1 : 1); return; }
+  for (const g of gorillas) if (isLocal(g)) {
+    const b = weaponBox(g);
+    const nearApe = Math.abs(s.x - g.x) < 60 && Math.abs(s.y - (g.y - 20)) < 80; // dort will man zielen, auch wenn die Anzeige darunter liegt
+    if (!nearApe && s.x >= b.x && s.x < b.x + b.w && s.y > b.y && s.y < b.y + b.h) { cycleWeapon(g, s.x < b.x + b.w / 2 ? -1 : 1); return; }
   }
   if (!isLocal(gorillas[mousePlayer(s)])) return; // beim Zuschauen steuert niemand
   if (e.pointerType === "mouse") {

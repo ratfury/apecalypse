@@ -63,7 +63,7 @@ async function hostData(c, d) {
   }
   const g = gorillas[1];
   if (!g || state !== "play") return;
-  if (Number.isFinite(d.angle) && Number.isFinite(d.power)) { g.angle = clamp(d.angle, 0, 180); g.power = clamp(d.power, 1, 100); }
+  if (Number.isFinite(d.angle) && Number.isFinite(d.power)) { g.angle = clamp(d.angle, MIN_ANGLE, 180); g.power = clamp(d.power, 1, 100); }
   if (Number.isInteger(d.weapon) && WEAPONS[d.weapon]) g.weapon = d.weapon;
   const act = { fire: () => fire(g), jl: () => jump(g, -1), jr: () => jump(g, 1), shield: () => hostage(g) };
   if (Object.hasOwn(act, d.act)) act[d.act]();

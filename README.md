@@ -26,8 +26,8 @@ Häuser gehen dabei kaputt, Handwerker versuchen am Anfang noch, sie mit dem Kra
 | Zielen und werfen | Maus: zielen, linke Taste halten, loslassen · Handy: mit dem Finger ins Bild zielen oder ▲ ▼, Feuerknopf halten lädt die Kraft, loslassen wirft | ↑ ↓ oder W/S Winkel, Leertaste halten lädt die Kraft |
 | Aufs Nachbardach springen | Rechtsklick daneben · Handy: ◀ ▶ | ← → oder A / D |
 | Pause | Knopf „Pause“ unter dem Spielfeld | P |
-| Mieterschild (einmal pro Leben) | Rechtsklick oder Tippen auf den eigenen Affen | F |
-| Waffe wechseln | Waffenname antippen | X oder 1–9, 0 |
+| Schild (einmal pro Leben) | Rechtsklick auf den eigenen Affen · Handy: Schildknopf | F |
+| Waffe wechseln | Mausrad oder Waffenname anklicken · Handy: linke oder rechte Hälfte der Waffenanzeige antippen | X oder 1–9, 0 |
 | Neues Spiel | | R |
 
 ## English

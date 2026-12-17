@@ -1,5 +1,7 @@
 "use strict";
 const W = 960, H = 540, CW = 1320, STREET = 22, G = 260, DURATION = 120, COOLDOWN = .6;
+// Zielen geht bis 45 Grad unter die Waagerechte, für Gegner weiter unten. Steiler träfe man nur das eigene Dach.
+const MIN_ANGLE = -45;
 const $ = id => document.getElementById(id);
 const cv = $("c");
 let x = null, cityDirty = true; // Zeichenziel der aktuellen Ebene

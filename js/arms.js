@@ -104,7 +104,7 @@ function donk(g, b) { // prallt vom Affen ab und bleibt ihm vor den Füßen lieg
 
 /* ---------- Bazooka ---------- */
 function backblast(g) { // Feuer und Qualm hinten aus dem Rohr
-  const a = g.angle * Math.PI / 180, d = facing(g), px = g.x - d * Math.cos(a) * 26, py = g.y - 26 + Math.sin(a) * 26;
+  const a = g.angle * Math.PI / 180, d = facing(g), px = g.x - d * Math.cos(a) * 26, py = g.y - 26 + Math.max(0, Math.sin(a)) * 26; // wie das Rohr in drawGear
   for (let i = 0; i < 14; i++) addPart({ kind: i < 8 ? "fire" : "smoke", x: px, y: py, vx: -d * Math.cos(a) * rnd(60, 300) + rnd(-25, 25), vy: Math.sin(a) * rnd(60, 300) + rnd(-25, 25), life: rnd(.25, i < 8 ? .5 : 1.3), rot: 0, size: rnd(3, 6) });
   tone(420, 50, .5, "sawtooth", .13); shake = Math.max(shake, .15);
 }
@@ -211,7 +211,8 @@ function drawGear(g, px, py, dir) {
     for (const [c, w] of [[INK, 3.2], ["#59605c", 1.6]]) { x.strokeStyle = c; x.lineWidth = w; x.beginPath(); x.moveTo(bx, py - 19); x.quadraticCurveTo(px - dir * 2, py - 4, px + dir * 9, py - 22); x.stroke(); }
   }
   const tube = g.weapon === 12; // liegt weiter hinten auf der Schulter
-  x.save(); x.translate(px + dir * (tube ? 6 : 13), py - (tube ? 27 : 24)); x.scale(dir, 1); x.rotate(-g.angle * Math.PI / 180);
+  const drop = tube ? Math.max(0, -Math.sin(g.angle * Math.PI / 180)) * 24 : 0; // nach unten gezielt: Rohr tiefer, das hintere Ende bleibt unter dem Gesicht
+  x.save(); x.translate(px + dir * (tube ? 6 : 13), py - (tube ? 27 : 24) + drop); x.scale(dir, 1); x.rotate(-g.angle * Math.PI / 180);
   GEAR[g.weapon](g.burst > 0 && g.salvo === g.weapon, !g.cd);
   x.restore();
 }

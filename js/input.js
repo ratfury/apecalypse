@@ -135,7 +135,7 @@ SMALL.addEventListener("change", () => labels());
 function labels() {
   document.documentElement.lang = lang === "zh" ? "zh-Hans" : lang;
   document.querySelectorAll("[data-t]").forEach(el => el.innerHTML = TEXTS[lang][el.dataset.t]);
-  $("menu").querySelector("h1").innerHTML = "<span>Ape</span><span>Calypse</span>"; // zwei Zeilen wie auf einem Filmplakat
+  $("menu").querySelector("h1").innerHTML = "<span>Ape</span><span>Calypse</span>" + (CG ? "" : "<b>Beta</b>"); // zwei Zeilen wie auf einem Filmplakat; das Beta-Schild nicht bei CrazyGames
   $("code").placeholder = tr("code");
   $("copy").textContent = tr(copyKey);
   $("status").textContent = tr(status);

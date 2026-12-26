@@ -13,7 +13,7 @@ function updateBalloon(f, dt) {
   const gust = Math.sin(f.age * .9) * 13 + Math.sin(f.age * 2.3 + 1) * 8, want = f.dir * f.speed + wind * .25 + gust, pull = (want - f.vx) * .9;
   f.vx += pull * dt;
   if (f.burn > 0) { f.burn -= dt; f.vy -= 34 * dt; }
-  else { f.vy += 13 * dt; if (f.y > f.base + 9 && f.vy > 0) { f.burn = rnd(.8, 1.4); if (state === "play") tone(120, 55, .7, "sawtooth", .03); } }
+  else { f.vy += 13 * dt; if (f.y > f.base + 9 && f.vy > 0) { f.burn = rnd(.8, 1.4); if (state === "play") sfx("brenner"); } }
   f.vy *= Math.exp(-.45 * dt);
   f.x += f.vx * dt; f.y += f.vy * dt;
   if (f.y < 58) { f.y = 58; f.vy = Math.max(0, f.vy); }
@@ -24,7 +24,7 @@ function updateBalloon(f, dt) {
     const dx = f.x - b.x, dy = f.y + 14 - b.y, d = Math.hypot(dx, dy);
     if (d > 130 || dx * b.vx + dy * b.vy <= 0) continue;
     f.scare = 2.2; f.tiltV += Math.sign(dx || 1) * 1.6;
-    if (f.bags) { f.bags--; f.vy -= 46; f.base = Math.max(70, f.base - 16); addPart({ kind: "sandbag", x: f.x - Math.sin(f.tilt) * 46 + (f.bags % 2 ? 12 : -12), y: f.y + 50, vx: f.vx, vy: 10, life: 9, rot: 0, size: 4 }); tone(260, 90, .25, "triangle", .06); }
+    if (f.bags) { f.bags--; f.vy -= 46; f.base = Math.max(70, f.base - 16); addPart({ kind: "sandbag", x: f.x - Math.sin(f.tilt) * 46 + (f.bags % 2 ? 12 : -12), y: f.y + 50, vx: f.vx, vy: 10, life: 9, rot: 0, size: 4 }); sfx("sack"); }
     break;
   }
   return f.x > -220 && f.x < W + 220;

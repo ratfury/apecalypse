@@ -50,5 +50,5 @@ function resurrect(g) {
   const spot = pick(spots);
   Object.assign(g, { x: spot.x, y: spot.y, vy: 0, fall: 0, dead: false, jump: null, jumpCd: 0, hostage: 0, shieldUsed: false, shield: 1.5, cd: isAI(g) ? 2 : .5, cdMax: COOLDOWN, burst: 0, lead: 0, shots: 0, risen: true, blessT: 1.8, angle: 45 });
   say(["risen", { name: names[g.p] }], [any("divine")], 2);
-  [392, 494, 587, 784].forEach((f, i) => setTimeout(() => tone(f, f, .6, "sine", .05), i * 90));
+  sfx("engel");
 }

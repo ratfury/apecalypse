@@ -24,7 +24,7 @@ function shootBullet(g) {
   b.seen = g.burst < BURST; // der Computer weicht nur einmal je Feuerstoß aus
   b.px = b.x; b.py = b.y;
   bananas.push(b);
-  g.throwT = .12; tone(190, 60, .05, "sawtooth", .05);
+  g.throwT = .12; sfx("schuss");
 }
 // kleine Löcher statt großer Explosion
 function bulletHit(b) {
@@ -42,7 +42,7 @@ function bulletHit(b) {
 }
 function bulletGorilla(g, b) {
   if (gore) spray(b.x, b.y, gore * 7, "blood", 160); else spray(b.x, b.y, 4, "star", 120);
-  tone(150, 90, .08, "square", .08);
+  sfx("treffer");
   if (g.hostage > 0) return sacrifice(g);
   if (++g.lead >= LETHAL) kill(g, false, b.owner);
 }
@@ -57,7 +57,7 @@ function bounce(b, keep = .72) {
   const dot = b.vx * nx + b.vy * ny;
   if (dot < 0) { b.vx = (b.vx - 2 * dot * nx) * keep; b.vy = (b.vy - 2 * dot * ny) * keep; }
   for (let i = 0; i < 20 && solid(b.x, b.y); i++) { b.x += nx; b.y += ny; }
-  b.bounces++; tone(220, 480, .12, "triangle", .08);
+  b.bounces++; sfx(b.w === 11 ? "prall" : "boing");
 }
 // Erdbebenbombe: das Haus sackt ein, Nachbarn etwas weniger
 function collapse(i, d) {
@@ -84,7 +84,7 @@ function maybeCrumble(px, r) {
   const b = buildings.find(b => px >= b.x && px < b.x + b.w);
   if (!b || r < 18 || Math.random() > .3) return;
   pending.push({ by: culprit, b, left: px < b.x + b.w / 2, t: .6, d: rnd(30, 62) | 0 });
-  tone(70, 40, .7, "sawtooth", .12);
+  sfx("broeckeln");
 }
 function crumble(x0, w, d) {
   share("crumble", [x0, w, d]);
@@ -108,7 +108,7 @@ function updatePending(dt) {
     const half = c.b.w / 2, x0 = c.left ? c.b.x : c.b.x + half;
     culprit = c.by; crumble(x0, half, c.d); culprit = null;
     for (let i = 0; i < 3; i++) spray(x0 + rnd(0, half), Math.min(H - 12, c.b.y + c.d), 10, "rubble", 200);
-    boom(.3); shake = .7;
+    sfx("rutsch"); shake = .7;
     return false;
   });
 }
@@ -120,7 +120,7 @@ function quake(px) {
     collapse(k, d);
     spray(b.x + b.w / 2, Math.min(H - 10, b.y), 20, "rubble", 220);
   }
-  boom(.5); shake = 1.2;
+  sfx("beben"); shake = 1.2;
 }
 // Was passiert, wenn ein Geschoss ein Gebäude (oder einen Affen) trifft
 function impact(b) {
@@ -135,13 +135,13 @@ function hitWall(b) {
   if (b.w === 5 && b.bounces < 3) { bounce(b); return true; }
   if (b.w === 6 && !b.drill) {
     const v = Math.hypot(b.vx, b.vy) || 1;
-    b.drill = 55; b.vx *= 170 / v; b.vy *= 170 / v; boom(.1);
+    b.drill = 55; b.vx *= 170 / v; b.vy *= 170 / v; sfx("bohrer");
     return true;
   }
   report(impact(b));
   return false;
 }
 function split(b) {
-  tone(900, 300, .15);
+  sfx("zerlegen");
   return [-130, -65, 0, 65, 130].map(dv => ({ ...b, mini: true, vx: b.vx + dv, vy: b.vy - Math.abs(dv) * .3, px: b.x, py: b.y }));
 }

@@ -12,7 +12,7 @@ const cx = city.getContext("2d", { willReadFrequently: true });
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[Math.random() * a.length | 0];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const store = { get(k, d) { try { return localStorage.getItem(k) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+const store = window.GAME_STORE ?? { get(k, d) { try { return localStorage.getItem(k) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
 
 // CG: CrazyGames-Version mit deren SDK. PG: Playgama-Paket mit deren Bridge (playgama/). PUBLIC: veröffentlichte Fassung (alle drei Pakete). Die Build-Skripte setzen das.
 // Veröffentlicht ist Splatter aus, und es gibt keinen Knopf dafür. An geht er nur mit ?splatter in der Adresse (?splatter=1: etwas weniger).

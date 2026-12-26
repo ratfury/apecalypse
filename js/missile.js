@@ -38,7 +38,7 @@ function loadMissile(g) { g.reload = WEAPONS[3].reload; g.weapon = g.lastW ?? 9;
 function updateMissile(g, dt) {
   if (!(g.reload > 0)) return;
   g.reload = Math.max(0, g.reload - dt);
-  if (!g.reload && isLocal(g)) { tone(620, 930, .12, "triangle", .06); setTimeout(() => tone(930, 1240, .16, "triangle", .06), 110); }
+  if (!g.reload && isLocal(g)) sfx("bereit");
 }
 // Fadenkreuz auf dem Opfer, solange einer unterwegs ist
 function drawLock() {

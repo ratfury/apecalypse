@@ -19,7 +19,7 @@ function spit(m) {
   if (!target) return;
   const dx = target.x - m.x + rnd(-14, 14), dy = target.y - 22 - (m.y - 24), T = clamp(Math.abs(dx) / 220, .9, 2.6);
   slime.push({ x: m.x, y: m.y - 24, vx: dx / T, vy: (dy - .5 * G * grav() * T * T) / T, age: 0, rest: 0 });
-  m.open = .4; tone(260, 90, .2, "sawtooth", .08);
+  m.open = .4; sfx("spucke");
   if (isAI(target) && !target.jump && Math.random() < aiReflex().jump) { // der Computer weicht manchmal aus
     const dirs = [-1, 1].filter(d => { const to = neighbour(target, d); return to && to.y < H - 4 && to.y - target.y <= maxDrop(); });
     if (dirs.length) jump(target, pick(dirs));
@@ -28,7 +28,7 @@ function spit(m) {
 function poison(g) {
   if (g.poison > 0) return kill(g, false, undefined, true);
   g.poison = POISON; g.cd = g.cdMax = Math.max(g.cd, POISON); g.jumpCd = Math.max(g.jumpCd, 2);
-  tone(180, 60, .5, "sawtooth", .15);
+  sfx("schleim");
   say("slimeT", "slimeB");
 }
 function updateMartians(dt) {
@@ -50,7 +50,7 @@ function updateMartians(dt) {
     return s.y < H && s.age < 6;
   });
 }
-function squash(m) { spray(m.x, m.y - 12, 14, "star"); tone(700, 200, .15, "square", .06); }
+function squash(m) { spray(m.x, m.y - 12, 14, "star"); sfx("quetsch"); }
 // Geschosse zermatschen Marsianer und fliegen weiter
 function hitMartians(b) {
   martians = martians.filter(m => { if (Math.hypot(b.x - m.x, b.y - (m.y - 14)) > 16) return true; squash(m); return false; });

@@ -152,7 +152,7 @@ $("lang").onclick = () => { lang = LANGS[(LANGS.indexOf(lang) + 1) % LANGS.lengt
 $("gore").onclick = () => { gore = (gore + 1) % 3; store.set("gt-gore", gore); if (!gore) { stains = []; parts = []; } labels(); $("gore").blur(); };
 $("snd").onclick = () => { // an, ohne Musik, aus
   if (sound && music) music = false; else if (sound) sound = false; else sound = music = true;
-  store.set("gt-snd", sound ? "1" : "0"); store.set("gt-mus", music ? "1" : "0"); wakeAudio(); tone(440, 880, .18, "triangle", .1); labels(); $("snd").blur(); }; // ein Ton zur Probe
+  store.set("gt-snd", sound ? "1" : "0"); store.set("gt-mus", music ? "1" : "0"); wakeAudio(); sfx("probe"); labels(); $("snd").blur(); }; // ein Ton zur Probe
 function showMenu() { cancelScene(); leaveOnline(); if (mode === "online") mode = "ai"; state = "menu"; msg = null; keys.clear(); drags.clear(); keyCharges.clear(); charge = null; $("menu").hidden = false; }
 $("help").addEventListener("toggle", () => { if ($("help").open) $("help").scrollIntoView({ block: "start", behavior: "smooth" }); }); // sonst öffnet sich der Text auf dem Handy hinter der Leiste
 $("home").onclick = () => { showMenu(); $("home").blur(); };

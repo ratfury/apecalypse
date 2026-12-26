@@ -29,7 +29,7 @@ function topple(i, d) {
   const b = buildings[i];
   falling.push({ i, rest: Math.min(d, H - 34 - b.y) | 0, tick: .35 }); // kurz knirschen, dann fällt es
   for (let k = 0; k < 5; k++) spray(b.x + rnd(.1, .9) * b.w, b.y + rnd(4, 40), 3, "rubble", 110);
-  tone(95, 38, 1.1, "sawtooth", .12); shake = Math.max(shake, .5);
+  sfx("knirschen"); shake = Math.max(shake, .5);
 }
 function updateFalling(dt) {
   falling = falling.filter(f => {
@@ -52,7 +52,7 @@ function updateFalling(dt) {
     if (Math.random() < .5) spray(px, b.y + 4, 2, "rubble", 160);
     for (const py of [H - 12, b.y]) addPart({ kind: "smoke", x: b.x + Math.random() * b.w, y: Math.min(H - 12, py), vx: rnd(-70, 70), vy: rnd(-45, -10), life: rnd(1, 2.2), rot: 0, size: rnd(8, 15) });
     if (f.rest > 0) return true;
-    boom(.4); shake = Math.max(shake, .8);
+    sfx("einsturz"); shake = Math.max(shake, .8);
     for (let k = 0; k < 8; k++) spray(b.x + b.w * k / 7, H - 12, 4, k % 2 ? "smoke" : "rubble", 260);
     return false;
   });
@@ -67,8 +67,8 @@ function tieBreak() {
   sudden = { kind, t: 0, next: .8, over: 0, at: -1 };
   if (kind === "wind" && Math.abs(wind) < 30) wind = wind < 0 ? -30 : 30;
   say("suddenT", kind === "quake" ? "suddenQ" : "suddenW", 3);
-  tone(220, 880, .8, "sawtooth", .08);
-  if (kind === "quake") { boom(.5); shake = 1; }
+  sfx("ernst");
+  if (kind === "quake") { sfx("beben"); shake = 1; }
 }
 function updateSudden(dt) {
   const s = sudden;
@@ -83,7 +83,7 @@ function updateSudden(dt) {
     s.next = 3;
     const v = Math.min(170, Math.abs(wind) + 14);
     wind = Math.round(v * Math.sign(wind) * (Math.random() < .15 ? -1 : 1));
-    tone(300, 140, 1.2, "sine", .05);
+    sfx("wind");
   } else {
     s.next = Math.max(1.4, 3.6 - s.t * .07);
     const up = standing();
@@ -99,7 +99,7 @@ function startFate(kind) {
   fate = { kind, t: -WARN, dir: Math.random() < .5 ? 1 : -1, seed: Math.random() * 99, swim: [], rooms: [], x: 0, tick: 0, hit: 2 + (Math.random() * 3 | 0) };
   if (kind === "reactor") Object.assign(fate, plantSpot());
   say(`f_${kind}T`, `f_${kind}B`, 3.2);
-  for (let i = 0; i < 3; i++) setTimeout(() => tone(440, 720, .5, "sawtooth", .05), i * 600);
+  sfx("alarm");
 }
 // Wasserhöhe über der Straße an einer Stelle
 function waterAt(px) {
@@ -137,7 +137,7 @@ function ignite(w) {
   w.burnt = true;
   fate.rooms.push({ x: w.x, y: w.y, w: w.w, h: w.h, t: 0 });
   flee(w, .35);
-  tone(180, 60, .4, "sawtooth", .04);
+  sfx("brand");
 }
 // ausgebranntes Zimmer: schwarz auf der Stadt und auf dem Ausgangsbild der Handwerker
 function char(px, py, w, h) {
@@ -172,12 +172,12 @@ function updateFate(dt) {
     if (beat(.34) && f.x > 8 && f.x < W - 8) {
       const top = roofAt(f.x);
       if (top < H - 30) wreck(f.x, top + 3, rnd(8, 14));
-      tone(rnd(70, 110), 50, .4, "sawtooth", .05);
+      sfx("sturm");
     }
   } else if (f.kind === "flood" || f.kind === "tsunami") {
     if (f.kind === "tsunami") {
       f.x = f.dir > 0 ? f.t * 235 - 60 : W + 60 - f.t * 235;
-      if (f.t > .3 && was <= .3) { boom(.4); shake = .9; }
+      if (f.t > .3 && was <= .3) { sfx("welle"); shake = .9; }
       // die Wucht drückt ein paar Häuser ein
       for (const [i, b] of buildings.entries()) if (b.x < W && !f.rooms.includes(i) && (f.x - b.x - b.w / 2) * f.dir > 0) { f.rooms.push(i); if (buildings[i].y < H - 70 && (f.rooms.length === f.hit || Math.random() < .3)) topple(i, rnd(45, 90)); }
     }
@@ -213,8 +213,8 @@ function updateFate(dt) {
     shake = Math.max(shake, .22);
     if (f.t < 10.5 && beat(2.3)) { const up = standing(); if (up.length) topple(pick(up), rnd(70, 150)); }
   } else if (f.kind === "reactor") {
-    if (was <= 0) { boom(1); shake = 1.2; setTimeout(() => boom(.6), 450); } // das Kraftwerk fliegt in die Luft
-    if (beat(rnd(.08, .5))) tone(1900, 1500, .03, "square", .03); // Geigerzähler
+    if (was <= 0) { sfx("reaktor"); shake = 1.2; } // das Kraftwerk fliegt in die Luft
+    if (beat(rnd(.08, .5))) sfx("geiger"); // Geigerzähler
   }
 }
 // Verstrahlte Bananen: größere Krater

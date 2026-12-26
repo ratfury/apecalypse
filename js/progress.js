@@ -32,12 +32,12 @@ const arsenal = () => mode === "ai" ? unlocked() : ORDER;
 const startWeapon = () => 0;
 function pickWeapon(g, slot) {
   const a = arsenal();
-  if (slot >= 0 && slot < a.length) { g.weapon = a[slot]; tone(500, 700, .06, "square", .03); }
+  if (slot >= 0 && slot < a.length) { g.weapon = a[slot]; sfx("waffe"); }
 }
 function cycleWeapon(g, step = 1) {
   const a = arsenal(), i = a.indexOf(g.weapon);
   g.weapon = a[((i < 0 ? 0 : i) + step + a.length) % a.length];
-  tone(500, 700, .06, "square", .03);
+  sfx("waffe");
 }
 const slotOf = g => Math.max(0, arsenal().indexOf(g.weapon)) + 1;
 // Sieg gegen Bruno: liefert die Nachricht für den Endbildschirm

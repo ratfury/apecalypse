@@ -20,7 +20,7 @@ function shootFlame(g, i) {
   const b = launch(g, g.angle + rnd(-2.6, 2.6), g.power * rnd(.88, 1.05), 10);
   b.seen = i > 0; b.px = b.x; b.py = b.y;
   bananas.push(b);
-  g.throwT = .1; if (i % 3 === 0) tone(rnd(140, 190), 60, .16, "sawtooth", .04);
+  g.throwT = .1; if (i % 3 === 0) sfx("flamme");
 }
 function singe(g, by, heat) { // Schild fängt den ersten Schwall ab
   if (g.dead || g.shield) return;
@@ -39,7 +39,7 @@ function torch(w, by, gen = 0) {
   w.burnt = true;
   blaze.push({ x: w.x, y: w.y, w: w.w, h: w.h, t: 0, by, gen });
   flee(w, .35);
-  tone(180, 60, .4, "sawtooth", .04);
+  sfx("brand");
 }
 function updateBlaze(dt) {
   for (const g of gorillas) g.heat = Math.max(0, (g.heat || 0) - dt * .7);
@@ -88,9 +88,9 @@ const FUSE = 2; // Sekunden vom Wurf bis zum Knall
 // läuft der Zünder noch? Liegt sie, prüft sie den Boden unter sich; auf der Straße springt sie weiter
 function tick(b) {
   if (b.rest && !solid(b.x, b.y + 10) && b.y < H - 8) b.rest = false;
-  if (!b.rest && b.y > H - 5) { b.y = H - 5; b.vy = -Math.abs(b.vy) * .4; b.vx *= .6; tone(240, 160, .05, "triangle", .05); if (Math.abs(b.vy) < 30) b.rest = true; }
+  if (!b.rest && b.y > H - 5) { b.y = H - 5; b.vy = -Math.abs(b.vy) * .4; b.vx *= .6; sfx("klack"); if (Math.abs(b.vy) < 30) b.rest = true; }
   const s = Math.ceil(FUSE - b.age);
-  if (s !== b.sec) { if (b.sec) tone(s < 2 ? 1500 : 1000, s < 2 ? 1500 : 1000, .05, "square", .05); b.sec = s; }
+  if (s !== b.sec) { if (b.sec) sfx("piep", s < 2 ? 1.5 : 1); b.sec = s; }
   return b.age < FUSE;
 }
 function settle(b) { // dumpfer Aufprall, rollt aus
@@ -99,14 +99,14 @@ function settle(b) { // dumpfer Aufprall, rollt aus
 }
 function donk(g, b) { // prallt vom Affen ab und bleibt ihm vor den Füßen liegen
   b.donk = b.age + .5; b.vx *= -.22; b.vy = -70;
-  tone(520, 180, .12, "triangle", .1); spray(b.x, b.y, 3, "star", 70);
+  sfx("donk"); spray(b.x, b.y, 3, "star", 70);
 }
 
 /* ---------- Bazooka ---------- */
 function backblast(g) { // Feuer und Qualm hinten aus dem Rohr
   const a = g.angle * Math.PI / 180, d = facing(g), px = g.x - d * Math.cos(a) * 26, py = g.y - 26 + Math.max(0, Math.sin(a)) * 26; // wie das Rohr in drawGear
   for (let i = 0; i < 14; i++) addPart({ kind: i < 8 ? "fire" : "smoke", x: px, y: py, vx: -d * Math.cos(a) * rnd(60, 300) + rnd(-25, 25), vy: Math.sin(a) * rnd(60, 300) + rnd(-25, 25), life: rnd(.25, i < 8 ? .5 : 1.3), rot: 0, size: rnd(3, 6) });
-  tone(420, 50, .5, "sawtooth", .13); shake = Math.max(shake, .15);
+  sfx("bazooka"); shake = Math.max(shake, .15);
 }
 function contrail(b) { // Rauchfahne rechnet jede Seite selbst
   if ((b.w !== 12 && b.w !== 3) || parts.length > 500) return;
@@ -123,7 +123,7 @@ function shootBunch(g, i) { // die Salve streut abwechselnd nach oben und unten
   const b = launch(g, g.angle + (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 1.7 + rnd(-.5, .5), g.power * rnd(.97, 1.03), 13);
   b.seen = i > 0; b.rot = rnd(0, 6); b.px = b.x; b.py = b.y;
   bananas.push(b);
-  g.throwT = .1; tone(260 + i * 45, 90, .12, "square", .07);
+  g.throwT = .1; sfx("plopp", 1 + i * .17);
 }
 
 /* ---------- Zeichnen ---------- */

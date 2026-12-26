@@ -228,7 +228,7 @@ function pennant(px, top, base, k, t) {
   if (k > .9) { x.translate(px + 41, top + 22 + wave(40)); drawBanana(20); } x.restore();
   cloth(); x.strokeStyle = INK; x.lineWidth = 1.8; x.stroke();
 }
-const rocketCues = [[5.3, () => tone(440, 440, .2)], [5.93, () => tone(440, 440, .2)], [6.56, () => tone(880, 880, .5)], [7.1, () => boom(.6)], [12.3, () => boom(.15)], [15.6, () => tone(160, 80, .2, "square", .1)], [17, () => tone(90, 60, .6, "sawtooth", .08)]];
+const rocketCues = [[5.3, () => sfx("zaehlen")], [5.93, () => sfx("zaehlen")], [6.56, () => sfx("los")], [7.1, () => sfx("raketenstart")], [12.3, () => sfx("puff")], [15.6, () => sfx("klappe")], [17, () => sfx("landung")]];
 // Reise mit Rakete: Start, Flug, Landung
 function voyage(t, o) {
   if (t < 8.2) {
@@ -328,7 +328,7 @@ function airport() {
 const SCENES = {
   plane: {
     dur: 17,
-    cues: [[1, () => tone(300, 500, .2)], [5.2, () => boom(.2)], [10.4, () => tone(900, 300, .8, "triangle", .08)], [12.3, () => boom(.15)], [13.6, () => tone(220, 220, .4, "square", .08)]],
+    cues: [[1, () => sfx("gong")], [5.2, () => sfx("flugzeug")], [10.4, () => sfx("pfeifen")], [12.3, () => sfx("puff")], [13.6, () => sfx("hupe")]],
     draw(t) {
       if (t < 6.4) { // Flughafen
         const go = t < 5 ? 0 : Math.pow(t - 5, 2) * 260;

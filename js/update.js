@@ -57,11 +57,11 @@ function update(dt) {
       step(b, dt / 5);
       trackShot(b);
       if (!b.rest) b.rot += dt / 5 * 12;
-      if (Math.hypot(b.x - SUN.x, b.y - SUN.y) < SUN.r - 5 && !sunHurt && !CITIES[curCity].space) { sunHurt = true; tone(500, 90, .5, "sawtooth"); say("ouch", phase === "night" ? "moon" : "sun"); }
+      if (Math.hypot(b.x - SUN.x, b.y - SUN.y) < SUN.r - 5 && !sunHurt && !CITIES[curCity].space) { sunHurt = true; sfx("sonne"); say("ouch", phase === "night" ? "moon" : "sun"); }
       if (Math.hypot(b.x - SUN.x, b.y - SUN.y) < 95) sunMood = .4;
       hitMartians(b);
       if (hitFlyer(b)) return false;
-      if (heli && !heli.down && Math.abs(b.x - heli.x) < 30 && Math.abs(b.y - heli.y) < 16) { heli.down = true; boom(); spray(b.x, b.y, 30, "fire"); return false; }
+      if (heli && !heli.down && Math.abs(b.x - heli.x) < 30 && Math.abs(b.y - heli.y) < 16) { heli.down = true; sfx("knall"); spray(b.x, b.y, 30, "fire"); return false; }
       if (b.w === 11 && !tick(b)) { report(impact(b)); return false; }
       const g = gorillas.find(g => !g.shield && hits(g, b.x, b.y) && (g.p !== b.owner || b.age > .35) && !(b.donk > b.age));
       if (g) { if (b.w === 8) bulletGorilla(g, b); else if (b.w === 10) singe(g, b.owner, 1); else if (b.w === 11) { donk(g, b); continue; } else { kill(g, false, b.owner); impact(b); } return false; }
@@ -75,7 +75,7 @@ function update(dt) {
         if (b.w === 10) { flameHit(b); return false; }
         if (!hitWall(b)) return false;
       }
-      if (inWater(b)) { spray(b.x, b.y, 8, "star", 130); tone(500, 120, .2, "sine", .07); return false; }
+      if (inWater(b)) { spray(b.x, b.y, 8, "star", 130); sfx("platsch"); return false; }
       if (b.y > H || b.x < -300 || b.x > W + 300 || b.age > (WEAPONS[b.w].life || 12)) return false;
     }
     return true;
@@ -100,8 +100,8 @@ function moveJumper(p, dt) {
   p.y = H - 9;
   if (p.style === "splat" && gore) {
     for (let i = 0; i < 12 * gore; i++) stains.push({ x: p.x + rnd(-14, 14), y: H - rnd(1, 5), r: rnd(1, 3.5) });
-    p.life = 0; tone(120, 40, .2, "sine", .2);
-  } else { p.running = true; p.vx = p.x < W / 2 ? -75 : 75; p.life = 4; tone(300, 500, .1, "square", .03); }
+    p.life = 0; sfx("klatsch");
+  } else { p.running = true; p.vx = p.x < W / 2 ? -75 : 75; p.life = 4; sfx("trippeln"); }
 }
 function updateParts(dt) {
   for (const r of windows) if (r.panic > 0) r.panic -= dt;
@@ -113,7 +113,7 @@ function updateParts(dt) {
     const nx = p.x + p.vx * dt, ny = p.y + p.vy * dt;
     if (p.kind !== "flash" && p.kind !== "fire" && p.kind !== "smoke" && p.kind !== "star" && p.vy > 0 && solid(nx, ny)) {
       if (p.kind === "blood") { stains.push({ x: nx, y: ny, r: p.size }); p.life = 0; }
-      else if (p.kind === "tenant") { if (gore) { for (let i = 0; i < 14; i++) stains.push({ x: nx + rnd(-12, 12), y: ny + rnd(-2, 3), r: rnd(1, 4) }); } tone(120, 40, .2, "sine", .2); p.life = 0; }
+      else if (p.kind === "tenant") { if (gore) { for (let i = 0; i < 14; i++) stains.push({ x: nx + rnd(-12, 12), y: ny + rnd(-2, 3), r: rnd(1, 4) }); } sfx("klatsch"); p.life = 0; }
       else if (Math.abs(p.vy) > 90) { p.vy *= -.35; p.vx *= .6; if (gore && (p.kind === "limb" || p.kind === "head")) stains.push({ x: nx, y: ny, r: 4 }); }
       else p.rest = true;
     } else { p.x = nx; p.y = ny; p.rot += p.vx * dt * .05; }

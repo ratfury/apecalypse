@@ -63,7 +63,7 @@ const greet = async () => send({ hello: await myName() });
 /* ---------- Direkt von Gerät zu Gerät (PeerJS) ---------- */
 // Das Playgama-Paket tauscht diese Leitung gegen seine eigene aus (playgama/leitung.js)
 let wire = (() => {
-  const PREFIX = "apecalypse2-"; // Nummer hochzählen, wenn sich die Nachrichten ändern: Alte und neue Fassung treffen sich dann nicht
+  const PREFIX = "apecalypse3-"; // Nummer hochzählen, wenn sich die Nachrichten ändern: Alte und neue Fassung treffen sich dann nicht
   let peer = null, conn = null;
   const update = joinable => { try { sdk?.game.updateRoom({ roomId: room, isJoinable: joinable, inviteParams: { room } }); } catch {} };
   const link = () => {
@@ -107,7 +107,7 @@ let wire = (() => {
 /* ---------- Gastgeber → Gast ---------- */
 // Jede Nachricht: n = laufende Nummer, e = was passiert ist, d = Änderungen am Spielstand (js/netstate.js), f = der ganze Stand noch einmal.
 // Was die Stadt verändert, merkt sich der Gastgeber: War der Gast kurz weg, bekommt er es nachgereicht.
-const LASTING = new Set(["start", "city", "crater", "darken", "crumble", "collapse", "heap", "char"]), COARSE = new Set(["addPart", "spray", "tone", "boom"]);
+const LASTING = new Set(["start", "city", "crater", "darken", "crumble", "collapse", "heap", "char"]), COARSE = new Set(["addPart", "spray", "sfx"]);
 let shadow = null, stand = null, netN = 0, netT = 0, netBeat = 0, netPot = 0, netSaid = 0, netAgain = null, netLog = [], netHeard = 0, netAsked = 0;
 function netReset() { shadow = newStand(); stand = newStand(); netN = netT = netBeat = netSaid = netHeard = netAsked = 0; netPot = NET.rate; netAgain = null; netLog = []; }
 const coarse = v => typeof v === "number" ? Math.round(v * 100) / 100 : v && typeof v === "object" ? (Array.isArray(v) ? v.map(coarse) : Object.fromEntries(Object.entries(v).map(([k, o]) => [k, coarse(o)]))) : v;
@@ -133,7 +133,7 @@ function netTick(dt) {
   send(m);
 }
 const REPLAY = {
-  tone, boom, say, crater, darken, crumble, addPart: p => { if (gore || !["blood", "limb", "head"].includes(p.kind)) parts.push({ ...p }); },
+  sfx: (n, k) => { if (Object.hasOwn(KLANG, n)) sfx(n, +k || 1); }, say, crater, darken, crumble, addPart: p => { if (gore || !["blood", "limb", "head"].includes(p.kind)) parts.push({ ...p }); },
   spray: (px, py, n, kind, spd) => { if (gore || (kind !== "blood" && kind !== "limb")) spray(px, py, n, kind, spd); },
   city: (seed, ci) => buildCity(seed, CITIES[ci] ? ci : 0),
   heap: px => rubbleHeap(px),

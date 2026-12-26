@@ -148,8 +148,8 @@ function train(px, py, t, rolling) {
 SCENES.travel = {
   dur: TRIP,
   cues: [
-    [.5, () => { const v = TRAVEL[CITIES[wins].id]; if (v === "ship") tone(110, 100, .9, "sawtooth", .08); else if (v === "train") { tone(660, 660, .18, "square", .05); setTimeout(() => tone(520, 520, .3, "square", .05), 200); } else tone(200, 520, 1.1, "sawtooth", .04); }],
-    [7, () => tone(880, 880, .25, "triangle", .08)],
+    [.5, () => { const v = TRAVEL[CITIES[wins].id]; sfx(v === "ship" ? "schiff" : v === "train" ? "zug" : "abflug"); }],
+    [7, () => sfx("glocke")],
   ],
   draw(t) {
     const to = CITIES[wins], how = TRAVEL[to.id] || "plane", from = Math.max(0, wins - (["hosp", "mall"].includes(CITIES[wins - 1]?.id) ? 2 : 1)); // abgereist wird aus der Stadt, nicht aus dem Krankenhaus

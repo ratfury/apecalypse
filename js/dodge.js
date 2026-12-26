@@ -16,7 +16,7 @@ function jump(g, dir) {
   if (!to) return;
   g.jumpDir = dir; noteJump(g);
   g.jump = { x0: g.x, y0: g.y, x1: to.x, y1: to.y, t: 0 }; g.jumpCd = 2;
-  tone(200, 600, .2, "triangle");
+  sfx("sprung");
 }
 function jumpArc(j) {
   const slow = Math.sqrt(grav());
@@ -39,21 +39,21 @@ function addPart(p) { share("addPart", [p]); parts.push({ ...p }); }
 function hostage(g) {
   if (isGuest()) return ask("shield", g);
   if (state !== "play" || g.dead || g.shieldUsed) return;
-  if (MILD) { g.shieldUsed = true; g.hostage = 3; tone(300, 200, .2, "triangle", .07); say("shieldT", "shieldB", 1.5); return; }
+  if (MILD) { g.shieldUsed = true; g.hostage = 3; sfx("schild"); say("shieldT", "shieldB", 1.5); return; }
   const free = windows.filter(w => w.alive);
   if (!free.length) return;
   const w = free.reduce((a, b) => Math.hypot(a.x - g.x, a.y - g.y) < Math.hypot(b.x - g.x, b.y - g.y) ? a : b);
   g.shieldUsed = true; g.hostage = 3;
   darken(w.x, w.y);
-  tone(800, 1200, .3, "triangle", .07);
+  sfx("geisel");
   say("shieldT", "shieldB", 1.5);
 }
 function sacrifice(g) {
   g.hostage = 0; g.shield = .8;
-  if (MILD) { spray(g.x, g.y - 20, 18, "star", 160); boom(.15); say("caughtT", "caughtB"); return; }
+  if (MILD) { spray(g.x, g.y - 20, 18, "star", 160); sfx("puff"); say("caughtT", "caughtB"); return; }
   casualty();
   if (gore) { spray(g.x, g.y - 20, gore * 20, "blood", 200); if (gore === 2) spray(g.x, g.y - 20, 4, "limb", 220); }
-  boom(.15);
+  sfx("puff");
   say("caughtT", "caughtB");
 }
 // Wo und wann schlägt ein Geschoss ein?

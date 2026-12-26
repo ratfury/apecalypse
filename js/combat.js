@@ -31,13 +31,13 @@ function hits(g, px, py, pad = 3) {
 function fire(g) {
   if (isGuest()) return ask("fire", g);
   if (state !== "play" || g.dead || g.jump || g.cd > 0) return;
-  if (g.weapon === 3 && !missileReady(g)) return tone(170, 110, .06, "square", .04); // klick: noch nicht geladen
+  if (g.weapon === 3 && !missileReady(g)) return sfx("klick"); // klick: noch nicht geladen
   noteThrow(g);
   if (g.weapon !== 3) g.lastW = g.weapon;
   if (SALVO[g.weapon]) return startSalvo(g);
   for (const spread of g.weapon === 2 ? [-8, 0, 8] : [0]) bananas.push(launch(g, g.angle + spread, g.power * (1 + spread / 160)));
   g.throwT = .4; g.cd = g.cdMax = WEAPONS[g.weapon].cd;
-  if (g.weapon === 12) backblast(g); else if (g.weapon === 3) { tone(90, 420, .7, "sawtooth", .06); loadMissile(g); } else tone(300, 900, .25);
+  if (g.weapon === 12) backblast(g); else if (g.weapon === 3) { sfx("marsch"); loadMissile(g); } else sfx([0, 11].includes(g.weapon) ? "wurf" : "abschuss");
 }
 
 /* ---------- Zerstörung ---------- */
@@ -59,7 +59,7 @@ function leap() {
     if (style === "splat") casualty();
     darken(w.x, w.y);
     addPart({ kind: "jumper", style, x: w.x, y: w.y, vx: rnd(-55, 55), vy: -90, life: 12, rot: 0, size: 5, look: Math.random() * 12 | 0, running: false });
-    tone(700, 320, .7, "triangle", .06);
+    sfx("schrei");
   }
 }
 function umbrella(w) {
@@ -68,7 +68,7 @@ function umbrella(w) {
 function explode(px, py, r) {
   const hit = windows.filter(w => w.n > 0 && roomDist(w, px, py) < r * .75).map(w => [w, w.n]);
   crater(px, py, r);
-  boom(); shake = .35;
+  sfx("knall"); shake = .35;
   spray(px, py, 26, "fire", 200); spray(px, py, 18, "rubble");
   let victim = null;
   for (const [w, n] of hit) for (let i = 0; i < n; i++) {
@@ -77,7 +77,7 @@ function explode(px, py, r) {
     if (MILD) { umbrella(w); continue; }
     if (gore) { spray(w.x, w.y, gore * 12, "blood", 150); if (gore === 2) spray(w.x, w.y, 3, "limb", 160); }
     addPart({ kind: "tenant", x: w.x, y: w.y, vx: rnd(-60, 60), vy: -80, life: 6, rot: 0, size: 5 });
-    tone(900, 250, .8, "triangle", .07);
+    sfx("sturz");
   }
   leap();
   for (const g of gorillas) if (!g.dead && !g.shield && Math.hypot(g.x - px, g.y - 18 - py) < r + 10) kill(g);
@@ -90,8 +90,8 @@ function kill(g, byFall, by, wilted, line) { // line: eigener Spruch zur Todesar
   if (wilted) { // Marsschleim: kein Knall, der Affe geht einfach ein
     g.deadT = WILT + .4;
     addPart({ kind: "wilt", p: g.p, x: g.x, y: g.y, vx: 0, vy: 0, rot: 0, life: WILT + 1.6, rest: true, size: 0 });
-    tone(330, 60, 1.6, "triangle", .12);
-  } else { boom(.25); shake = .6; }
+    sfx("welken");
+  } else { sfx("affe"); shake = .6; }
   if (wilted) {} else if (gore) {
     spray(g.x, g.y - 20, gore * 45, "blood", 300);
     if (gore === 2) { spray(g.x, g.y - 20, 12, "limb", 340); addPart({ kind: "head", x: g.x, y: g.y - 36, vx: rnd(-120, 120), vy: -340, life: 8, rot: 0, size: 8 }); }
@@ -103,7 +103,7 @@ function kill(g, byFall, by, wilted, line) { // line: eigener Spruch zur Todesar
   score[1 - g.p]++; // auch Eigentore zählen für den anderen
   suddenHit();
   say(["rip", { name: names[g.p] }], [line || (wilted ? any("wilt") : any(byFall ? "fall" : by === g.p ? "self" : "kill")), ["grave", { e: epitaph }]]);
-  dirge();
+  sfx("trauer");
 }
 function report(victim) { if (victim && !gorillas.some(g => g.dead)) { const [k, i] = any("civline"); say("collT", [[k, { i, n: victim.floor }]]); }  }
 // byCiv: bei Gleichstand der Affe, der nach Opfern gewinnt

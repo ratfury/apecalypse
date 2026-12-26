@@ -33,7 +33,7 @@ function hitFlyer(b) {
     if (f.down) continue;
     const hit = f.kind === "plane" ? Math.abs(b.x - f.x) < 36 && Math.abs(b.y - f.y) < 12 : Math.hypot(b.x - f.x, b.y - (f.y + 4)) < 26 || (Math.abs(b.x - f.x + Math.sin(f.tilt) * 46) < 10 && b.y > f.y + 26 && b.y < f.y + 52);
     if (!hit) continue;
-    f.down = true; f.vy = 0; boom(); spray(b.x, b.y, 30, "fire");
+    f.down = true; f.vy = 0; sfx("knall"); spray(b.x, b.y, 30, "fire");
     if (f.kind === "balloon") bailOut(f, b);
     return true;
   }

@@ -1,8 +1,8 @@
 "use strict";
 /* ---------- Hintergrundmusik ---------- */
-// Eine Schleife von 48 Takten. Die Datei hat vorn und hinten eine halbe Sekunde Überlappung, damit der Vorlauf von MP3 nicht zu hören ist.
-// Erzeugt mit promo/musik/spiel.py. Geladen wird erst nach der ersten Eingabe: Vorher darf ohnehin nichts klingen, und das Spiel startet schneller.
-const LOOP = { file: "audio/musik.mp3", from: .5, len: 74.34656, loud: .13, phone: .3 }; // Handylautsprecher geben die Bässe nicht wieder, darum mehr Pegel
+// Schleichende Agentenmusik ohne Kick und Bass: Den Krach machen die Einschläge. Eine Schleife von 28 Takten. Die Datei hat vorn und hinten eine halbe Sekunde Überlappung, damit der Vorlauf von MP3 nicht zu hören ist.
+// Erzeugt mit promo/musik/agent.py, geschnitten mit promo/musik/schleife.py. Geladen wird erst nach der ersten Eingabe: Vorher darf ohnehin nichts klingen, und das Spiel startet schneller.
+const LOOP = { file: "audio/musik.mp3", from: .5, len: 56, loud: .2, phone: .5 }; // kleine Lautsprecher brauchen mehr Pegel
 let music = store.get("gt-mus", "1") === "1", tune = null;
 for (const [l, t] of Object.entries({ de: "Ohne Musik", en: "No music", fr: "Sans musique", es: "Sin música", zh: "无音乐" })) TEXTS[l].nomus = t;
 function startMusic(out) {

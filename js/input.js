@@ -41,9 +41,9 @@ cv.addEventListener("pointerdown", e => {
   const s = pos(e);
   // Tipp auf den Waffennamen: linke Hälfte zurück, rechte vor
   for (const g of gorillas) if (isLocal(g)) {
-    const b = weaponBox(g);
+    const b = weaponBox(g), m = e.pointerType === "mouse" ? 0 : 12; // Finger dürfen etwas danebentippen
     const nearApe = Math.abs(s.x - g.x) < 60 && Math.abs(s.y - (g.y - 20)) < 80; // dort will man zielen, auch wenn die Anzeige darunter liegt
-    if (!nearApe && s.x >= b.x && s.x < b.x + b.w && s.y > b.y && s.y < b.y + b.h) { cycleWeapon(g, s.x < b.x + b.w / 2 ? -1 : 1); return; }
+    if (!nearApe && s.x >= b.x - m && s.x < b.x + b.w + m && s.y > b.y - m && s.y < b.y + b.h + m) { cycleWeapon(g, s.x < b.x + b.w / 2 ? -1 : 1); return; }
   }
   if (!isLocal(gorillas[mousePlayer(s)])) return; // beim Zuschauen steuert niemand
   if (e.pointerType === "mouse") {

@@ -50,10 +50,11 @@ function drawLock() {
     x.restore();
   }
 }
-// Ladeanzeige über der Waffentafel
+// Ladeanzeige neben der Waffentafel, zur Mitte hin
 function drawReload(g, px, py) {
   if (!(g.reload > 0)) return;
   const f = 1 - g.reload / WEAPONS[3].reload;
+  px += g.p ? -118 : 244; py += 30;
   plate(px, py - 30, 112, 25, 10, "150,175,175");
   weaponIcon(3, px + 16, py - 17.5);
   x.fillStyle = "#00000099"; x.beginPath(); x.roundRect(px + 32, py - 21, 46, 7, 3.5); x.fill();

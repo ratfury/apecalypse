@@ -427,15 +427,14 @@ function weaponIcon(w, px, py) { // auch groß auf dem Wurfknopf (touch.js)
   else { x.beginPath(); x.arc(0, 0, 12, 0, 7); x.clip(); const z = [.72, .48, .9, .62, 1, 1, 1, .8, 1, .68][w]; x.scale(z, z); if (w === 2) for (const d of [-7, 0, 7]) { x.save(); x.translate(2, d); drawShot({ x: 0, y: 0, vx: 1, vy: 0, w, rot: 0 }); x.restore(); } else drawShot({ x: 0, y: w >= 4 && w !== 9 ? 2 : 0, vx: 1, vy: -.6, w, rot: 0 }); }
   x.restore();
 }
-// Waffenanzeige unten in der Ecke. Auf dem Handy größer, sonst ist sie kaum zu lesen und schwer zu treffen.
-// Ragen Daumenknöpfe ins Bild (kleine Handys quer, zu zweit), rückt sie so weit ein und die Windanzeige eine Zeile hoch.
-// 1,65 ist das Höchste, bei dem sie hochkant zu zweit noch neben die Windanzeige passt.
+// Waffenanzeige oben unter dem Punktestand: Dort ist in jeder Stadt nur Himmel. Unten verschwanden die Affen dahinter, sobald die Häuser zerschossen waren.
+// Auf dem Handy etwas größer; 1,17 ist das Höchste, bei dem sie noch über den Köpfen auf den höchsten Dächern bleibt (y = 144).
 function weaponBox(g) {
-  const ov = touchUI ? padCover[g.p] : 0, x0 = 8 + ov, s = touchUI ? Math.min(1.65, (W / 2 - (ov ? 6 : 80) - x0) / 238) : 1, w = 238 * s, h = 58 * s;
-  return { x: g.p ? W - x0 - w : x0, y: H - 8 - h, w, h, s };
+  const ov = touchUI ? padCover[g.p] : 0, x0 = 8 + ov, s = touchUI ? 1.17 : 1, w = 238 * s, h = 58 * s;
+  return { x: g.p ? W - x0 - w : x0, y: 72, w, h, s };
 }
-// Steht ein Affe so tief, dass er hinter der Anzeige verschwände (Mond, Mars), wird sie durchsichtig
-const hidesApe = b => gorillas.some(o => !o.dead && o.x + 16 > b.x && o.x - 16 < b.x + b.w && o.y > b.y + 2);
+// Springt gerade ein Affe dahinter vorbei, wird sie durchsichtig
+const hidesApe = b => gorillas.some(o => !o.dead && o.x + 16 > b.x && o.x - 16 < b.x + b.w && o.y > b.y && o.y - 50 < b.y + b.h);
 function drawHud() {
   if (state === "menu") return;
   const who = p => mode === "cpu" || (mode === "ai" && p) ? names[p] + " (CPU)" : names[p];
@@ -459,7 +458,7 @@ function drawHud() {
     else { plate(W / 2 - 44, 6, 88, 32, 16, low ? "230,60,30" : "150,175,175");
     text(`${t / 60 | 0}:${String(t % 60).padStart(2, "0")}`, W / 2, 29, 20, low ? "#ff8a96" : "#fff"); }
     x.restore();
-    // Zielhilfe und Waffe unten
+    // Zielhilfe und Waffe
     for (const g of gorillas) if (isLocal(g)) {
       const box = weaponBox(g), px = 0, py = 0, k = WEAPONS[g.weapon];
       x.save(); x.translate(box.x, box.y); x.scale(box.s, box.s); if (hidesApe(box)) x.globalAlpha = .45;
@@ -478,9 +477,9 @@ function drawHud() {
       x.restore();
     }
   }
-  // Windanzeige; steht eine Zeile höher, wenn die Waffenanzeigen zur Mitte gerückt sind
-  const len = clamp(wind * 1.3, -92, 92), lift = Math.max(0, ...gorillas.filter(g => isLocal(g) && touchUI && padCover[g.p]).map(g => weaponBox(g).h + 6));
-  x.save(); x.translate(0, -lift);
+  // Windanzeige
+  const len = clamp(wind * 1.3, -92, 92);
+  x.save();
   plate(W / 2 - 78, H - 34, 156, 26, 13);
   text(tr("wind"), W / 2 - 52, H - 16, 10, "#b4c8c6");
   if (wind) { const ax = W / 2 + 22; line([[ax - len / 2, H - 21], [ax + len / 2, H - 21]], "#ff5a6e", 3); line([[ax + len / 2 - Math.sign(wind) * 6, H - 26], [ax + len / 2, H - 21], [ax + len / 2 - Math.sign(wind) * 6, H - 16]], "#ff5a6e", 3); }
@@ -510,9 +509,10 @@ function drawHud() {
     x.restore();
   }
 }
-// Oben unter der Uhr, über der Waffenleiste oder dazwischen: die erste freie Höhe gewinnt
+// Oben unter der Uhr (breite Karten unter den Waffenanzeigen), unten über der Windanzeige oder dazwischen: die erste freie Höhe gewinnt
 function cardTop(bw, bh) {
-  const tops = [44, H - 72 - bh, (H - bh) / 2];
+  const under = gorillas.filter(isLocal).map(weaponBox).filter(b => b.x < W / 2 + bw / 2 + 6 && b.x + b.w > W / 2 - bw / 2 - 6).map(b => b.y + b.h + 6);
+  const tops = [Math.max(44, ...under), H - 72 - bh, (H - bh) / 2];
   const covered = y => gorillas.filter(g => !g.dead && Math.abs(g.x - W / 2) < bw / 2 + 24 && g.y > y - 6 && g.y - 70 < y + bh).length;
   return tops.reduce((best, y) => covered(y) < covered(best) ? y : best);
 }

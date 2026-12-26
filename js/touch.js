@@ -45,13 +45,13 @@ function makePad(side, rows) {
 // allein: links ausweichen (Schild, springen), rechts zielen und werfen · zu zweit: jeder hat alles auf seiner Seite.
 // Das Schild sitzt oben am Außenrand, dort verdeckt es auch auf kleinen Handys quer nichts vom Spielfeld.
 const solo = [makePad(0, [["s"], ["jl", "jr"]]), makePad(1, [["u", "d"], ["f"]])], duo = [0, 1].map(s => makePad(s, [["s"], ["u", "d"], ["jl", "jr"], ["f"]]));
-// Wie weit Daumenknöpfe unten links und rechts über der Waffenanzeige liegen, in Einheiten des Spielbilds (draw.js rückt sie ein)
+// Wie weit Daumenknöpfe links und rechts (auf kleinen Handys quer zu zweit) über der Waffenanzeige liegen, in Einheiten des Spielbilds (draw.js rückt sie ein)
 const padCover = [0, 0];
 function measureCover() {
   padCover[0] = padCover[1] = 0;
   const c = cv.getBoundingClientRect(), k = c.width / W;
   if (!k) return;
-  const top = c.top + (H - 8 - 58 * 1.65) * k, bottom = c.top + (H - 8) * k;
+  const top = c.top + 72 * k, bottom = c.top + 140 * k; // Höhe der Tafel, siehe weaponBox
   for (const pad of [...solo, ...duo]) if (!pad.hidden) for (const b of pad.querySelectorAll("button")) {
     const r = b.getBoundingClientRect();
     if (r.top >= bottom - 4 || r.bottom <= top + 4) continue; // ein paar Pixel Berührung am Rand zählen nicht

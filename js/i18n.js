@@ -12,7 +12,7 @@ if (MILD) {
 }
 const LANGS = Object.keys(TEXTS), LABEL = { de: "DE", en: "EN", fr: "FR", es: "ES", zh: "中文" };
 const fromLocale = l => LANGS.find(k => String(l || "").toLowerCase().startsWith(k)) || "en";
-let lang = LANGS.includes(store.get("gt-lang")) ? store.get("gt-lang") : fromLocale(navigator.language);
+let lang = LANGS.includes(store.get("gt-lang")) ? store.get("gt-lang") : fromLocale(PG ? bridge.platform.language : navigator.language);
 
 // Ein Text ist "schlüssel" oder [schlüssel, Nummer oder Werte]. So sieht online jede Seite ihre eigene Sprache.
 function tr(spec) {

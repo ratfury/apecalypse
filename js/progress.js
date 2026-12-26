@@ -1,7 +1,7 @@
 "use strict";
 /* ---------- Fortschritt: Waffen kommen nach und nach ---------- */
 // Reihenfolge, in der Siege gegen den Computer Waffen freischalten (Nummern wie in WEAPONS)
-const ORDER = [0, 9, 2, 11, 4, 5, 13, 1, 10, 3, 12, 6, 8, 7];
+const ORDER = [0, 9, 2, 11, 4, 5, 1, 10, 3, 12, 6, 8, 7, 13]; // der Bananen-Mehrfachwerfer ist die stärkste und kommt zuletzt
 const LAST = CITIES.length - 1; // letztes Level; die Waffen sind schon vorher alle da
 // Testmodus für die Levelübergänge: index.html?test (mit &level=7 ab Level 7). Gegen den Computer dauert ein Match
 // 10 Sekunden und beginnt mit 9:0; der echte Spielstand wird nicht überschrieben. Nur beim lokalen Start.
@@ -19,6 +19,12 @@ let wins = Math.max(0, Math.min(LAST, +store.get("gt-wins", 0) || 0));
 }
 // Wer schon vor den neuen Waffen gespielt hat, behält alles, was in der alten Reihenfolge freigeschaltet war
 if (store.get("gt-arms") == null) store.set("gt-arms", [0, 9, 2, 4, 5, 1, 3, 6, 8, 7].slice(0, Math.max(0, +store.get("gt-wins", 0) || 0) + 1).join());
+// Der Mehrfachwerfer kam früher schon als siebte Waffe: Wer ihn hatte, behält ihn (und alles andere bis dahin)
+if (store.get("gt-order") !== "2") {
+  const w = +store.get("gt-wins", 0) || 0;
+  if (w > 0) store.set("gt-arms", [...new Set([...String(store.get("gt-arms")).split(","), ...[0, 9, 2, 11, 4, 5, 13, 1, 10, 3, 12, 6, 8, 7].slice(0, w + 1)].map(Number))].join());
+  store.set("gt-order", "2");
+}
 const KEPT = String(store.get("gt-arms")).split(",").map(Number);
 const unlocked = () => ORDER.filter((w, i) => i <= wins || KEPT.includes(w));
 // gegen den Computer: nur freigeschaltete Waffen (Bruno hat dieselben); zu zweit und online alle. Waffe 1 ist immer die einzelne Banane

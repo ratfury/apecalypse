@@ -32,6 +32,7 @@ function wakeAudio() {
       const limit = ac.createDynamicsCompressor(), out = ac.createGain(); limit.threshold.value = -8; limit.knee.value = 6; limit.ratio.value = 12; limit.attack.value = .002; limit.release.value = .12;
       out.gain.value = .75; // gleicht die Anhebung aus, die der Begrenzer von sich aus macht
       bus.connect(limit).connect(out).connect(ac.destination);
+      startMusic(limit); // js/music.js; über den Begrenzer: Ein Knall drückt die Musik kurz weg
     }
     bus.gain.value = touchUI ? 5 : 1; // kleine Lautsprecher brauchen mehr Pegel, die Spitzen fängt der Begrenzer ab
     if (ac.state !== "running") { woken = performance.now(); ac.resume().catch(() => {}); const kick = ac.createBufferSource(); kick.buffer = ac.createBuffer(1, 1, ac.sampleRate); kick.connect(ac.destination); kick.start(); }

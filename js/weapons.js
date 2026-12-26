@@ -8,14 +8,14 @@ const WEAPONS = [
   { r: 34, cd: 1.3,   wind: 0,   grav: 1,   speed: .7,  color: "#e8eef5", reload: 30 }, // 3 Marschflugkörper: sucht sein Ziel (js/missile.js), alle 30 Sekunden einer
   { r: 18, cd: 1.3,   wind: 1,   grav: 1,   speed: 1,   color: "#ff8c1a" }, // 4 Streubombe
   { r: 28, cd: 0.9,   wind: .8,  grav: 1,   speed: 1,   color: "#5be37a" }, // 5 Springbombe
-  { r: 40, cd: 1.3,   wind: .6,  grav: 1,   speed: 1,   color: "#c07a45" }, // 6 Bohrbombe
-  { r: 22, cd: 2,   wind: .5,  grav: 1.1, speed: .95, color: "#e8341c" }, // 7 Erdbebenbombe
+  { r: 40, cd: 0.8,   wind: .6,  grav: 1,   speed: 1,   color: "#c07a45" }, // 6 Bohrbombe
+  { r: 22, cd: 1.1, wind: .5,  grav: 1.1, speed: .95, color: "#e8341c" }, // 7 Erdbebenbombe
   { r: 6,  cd: 2.2, wind: .2,  grav: .55, speed: 1.35, color: "#ffd23f" }, // 8 Minigun
   { r: 30, cd: 0.6, wind: 1,   grav: 1,   speed: 1,   color: "#ffe135" }, // 9 Standardrakete
   { r: 5,  cd: 2.4, wind: .5,  grav: 1,   speed: .8,  color: "#ff7a1a", drag: .8, life: 2.1, reach: 430, blast: 34 }, // 10 Flammenwerfer: kurze Reichweite, setzt alles in Brand
-  { r: 44, cd: 1.5, wind: .4,  grav: 1.1, speed: .9,  color: "#8fae4a" }, // 11 Handgranate: springt, rollt und geht nach FUSE Sekunden hoch
-  { r: 30, cd: 2,   wind: 0,   grav: 1.6, speed: .8,  color: "#c9d06a", thrust: 680 }, // 12 Bazooka: zündet durch und fliegt einen flachen Bogen, schlägt hinter der Wand noch einmal ein
-  { r: 17, cd: 1.9, wind: 1,   grav: 1,   speed: 1,   color: "#ffe135", blast: 34 }, // 13 Bananen-Mehrfachwerfer: acht Bananen kurz hintereinander
+  { r: 44, cd: 1.1, wind: .4,  grav: 1.1, speed: .9,  color: "#8fae4a" }, // 11 Handgranate: springt, rollt und geht nach FUSE Sekunden hoch
+  { r: 30, cd: 1.3, wind: 0,   grav: 1.6, speed: .8,  color: "#c9d06a", thrust: 680 }, // 12 Bazooka: zündet durch und fliegt einen flachen Bogen, schlägt hinter der Wand noch einmal ein
+  { r: 17, cd: 2.6, wind: 1,   grav: 1,   speed: 1,   color: "#ffe135", blast: 34 }, // 13 Bananen-Mehrfachwerfer: acht Bananen kurz hintereinander
 ];
 const BURST = 18, LETHAL = 4; // Kugeln je Feuerstoß, Treffer bis zum Tod
 // life = so viele Sekunden fliegt es höchstens, reach = weiter kommt der Computer damit nicht, blast = Wirkung, mit der er rechnet. Dauerfeuer und Flammenwerfer: js/arms.js

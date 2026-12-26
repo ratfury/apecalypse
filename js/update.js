@@ -2,6 +2,7 @@
 /* ---------- Update ---------- */
 function update(dt) {
   if (isGuest()) return guestUpdate(dt);
+  if (mode === "online" && state === "play" && wire.away?.()) { time += dt; netAgain ??= netN; return lagging(); } // der Gegner ist kurz weg: Das Spiel wartet
   time += dt;
   if (msg && (msg.t -= dt) <= 0) msg = null;
   shake = Math.max(0, shake - dt); sunMood = Math.max(0, sunMood - dt);
@@ -87,7 +88,7 @@ function update(dt) {
   const sharing = shareOn; shareOn = false; // Partikel rechnet jede Seite selbst
   fateFx(); blazeFx(); updateParts(dt);
   shareOn = sharing;
-  netTick();
+  netTick(dt);
 }
 // Springer fallen vor der Fassade bis auf die Straße
 function moveJumper(p, dt) {

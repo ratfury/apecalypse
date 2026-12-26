@@ -1,11 +1,12 @@
 "use strict";
-addEventListener("load", async () => {
+const boot = async () => {
   await sdkReady;
-  let code = new URLSearchParams(location.search).get("room");
+  let code = wire.launch ? wire.launch() : new URLSearchParams(location.search).get("room");
   try { code = sdk?.game.getInviteParam("room") || code; sdk?.game.addJoinRoomListener(p => p?.room && joinRoom(p.room)); } catch {}
   if (code) joinRoom(code);
   else if (sdk?.game.isInstantMultiplayer) hostRoom();
-});
+};
+if (document.readyState === "complete") boot(); else addEventListener("load", boot); // im Playgama-Paket ist die Seite schon da, wenn das Spiel lädt
 
 labels();
 if (PUBLIC) $("gore").remove();

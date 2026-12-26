@@ -84,7 +84,7 @@ function flame(px, py, w, h) {
 }
 
 /* ---------- Handgranate ---------- */
-const FUSE = 3.5; // Sekunden vom Wurf bis zum Knall
+const FUSE = 2; // Sekunden vom Wurf bis zum Knall
 // läuft der Zünder noch? Liegt sie, prüft sie den Boden unter sich; auf der Straße springt sie weiter
 function tick(b) {
   if (b.rest && !solid(b.x, b.y + 10) && b.y < H - 8) b.rest = false;

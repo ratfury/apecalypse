@@ -135,13 +135,13 @@ SMALL.addEventListener("change", () => labels());
 function labels() {
   document.documentElement.lang = lang === "zh" ? "zh-Hans" : lang;
   document.querySelectorAll("[data-t]").forEach(el => el.innerHTML = TEXTS[lang][el.dataset.t]);
-  $("menu").querySelector("h1").innerHTML = "<span>Ape</span><span>Calypse</span>" + (CG ? "" : "<b>Beta</b>"); // zwei Zeilen wie auf einem Filmplakat; das Beta-Schild nicht bei CrazyGames
+  $("menu").querySelector("h1").innerHTML = "<span>Ape</span><span>Calypse</span>" + (CG || PG ? "" : "<b>Beta</b>"); // zwei Zeilen wie auf einem Filmplakat; das Beta-Schild nicht bei CrazyGames und Playgama
   $("code").placeholder = tr("code");
   $("copy").textContent = tr(copyKey);
   $("status").textContent = tr(status);
   $("lang").textContent = "🌐 " + LABEL[lang];
   if ($("gore")) $("gore").textContent = `💀 ${tr("gore")}: ${tr(["gorelv", gore])}`;
-  $("snd").textContent = `${sound ? "🔊" : "🔇"} ${tr("sound")}: ${tr(sound ? "on" : "off")}`;
+  $("snd").textContent = sound && !music ? `🔉 ${tr("nomus")}` : `${sound ? "🔊" : "🔇"} ${tr("sound")}: ${tr(sound ? "on" : "off")}`;
   // Anleitung: am Rechner alles, auf dem Handy nur die Fingerbedienung, Schritt für Schritt
   const rows = tr("help").split("<br>"), phone = [rows[0], ...rows[2].replace(/^[^:：]*[:：]\s*/, "").split(/\s*·\s*/), rows[6]];
   $("help").querySelector("summary").textContent = { de: "Steuerung", en: "Controls", fr: "Commandes", es: "Controles", zh: "操作说明" }[lang];
@@ -150,7 +150,9 @@ function labels() {
 }
 $("lang").onclick = () => { lang = LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length]; store.set("gt-lang", lang); labels(); $("lang").blur(); };
 $("gore").onclick = () => { gore = (gore + 1) % 3; store.set("gt-gore", gore); if (!gore) { stains = []; parts = []; } labels(); $("gore").blur(); };
-$("snd").onclick = () => { sound = !sound; store.set("gt-snd", sound ? "1" : "0"); wakeAudio(); tone(440, 880, .18, "triangle", .1); labels(); $("snd").blur(); }; // ein Ton zur Probe
+$("snd").onclick = () => { // an, ohne Musik, aus
+  if (sound && music) music = false; else if (sound) sound = false; else sound = music = true;
+  store.set("gt-snd", sound ? "1" : "0"); store.set("gt-mus", music ? "1" : "0"); wakeAudio(); tone(440, 880, .18, "triangle", .1); labels(); $("snd").blur(); }; // ein Ton zur Probe
 function showMenu() { cancelScene(); leaveOnline(); if (mode === "online") mode = "ai"; state = "menu"; msg = null; keys.clear(); drags.clear(); keyCharges.clear(); charge = null; $("menu").hidden = false; }
 $("help").addEventListener("toggle", () => { if ($("help").open) $("help").scrollIntoView({ block: "start", behavior: "smooth" }); }); // sonst öffnet sich der Text auf dem Handy hinter der Leiste
 $("home").onclick = () => { showMenu(); $("home").blur(); };

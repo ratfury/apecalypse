@@ -30,11 +30,11 @@ function paintPoster() {
       // Dach: meist gerade, oft mit einem großen ausgebissenen Stück
       const roof = [], broken = r() < .55, from = r(-.1, .5), upto = from + r(.35, .65), deep = r(5, 13) * u, kind = r(), steps = 16;
       for (let i = 0; i <= steps; i++) { const t = i / steps, q = broken && t > from && t < upto ? Math.sin((t - from) / (upto - from) * Math.PI) : 0; roof.push([bw * t, top + (q ? deep * Math.pow(q, .6) + r(-.9, .9) * u : 0)]); }
-      if (!broken) { // Aufbauten: Staffelgeschoss, Wassertank, Antenne
+      if (!broken) { // Aufbauten: Staffelgeschoss, Wassertank, Dachantenne mit drei Stäben (mit einem sähe sie aus wie ein Kreuz)
         c.fillStyle = tone[0];
         if (kind < .4) { c.fillRect(bw * .18, top - 3.4 * u, bw * .64, 4 * u); c.fillRect(bw * .34, top - 6.4 * u, bw * .32, 4 * u); c.fillRect(bw * .49, top - 13 * u, .4 * u, 8 * u); }
         else if (kind < .7) { for (const q of [.3, .44, .58]) c.fillRect(bw * q, top - 2.6 * u, .35 * u, 3 * u); c.fillRect(bw * .26, top - 6 * u, bw * .38, 3.8 * u); fill([[bw * .24, top - 6 * u], [bw * .45, top - 7.8 * u], [bw * .66, top - 6 * u]], dark); }
-        else { c.fillRect(bw * .7, top - 8 * u, .35 * u, 8 * u); c.fillRect(bw * .7 - u, top - 6.6 * u, 2.4 * u, .25 * u); c.fillRect(bw * .12, top - 1.6 * u, bw * .3, 2 * u); }
+        else { c.fillRect(bw * .7, top - 8 * u, .35 * u, 8 * u); [[7.6, 1.6], [6.5, 2.2], [5.4, 2.8]].forEach(([q, l]) => c.fillRect(bw * .7 + (.35 - l) * u / 2, top - q * u, l * u, .25 * u)); c.fillRect(bw * .12, top - 1.6 * u, bw * .3, 2 * u); }
       }
       const g = c.createLinearGradient(0, top, 0, base); g.addColorStop(0, tone[0]); g.addColorStop(1, tone[1]);
       c.save(); c.beginPath(); roof.forEach(([p, q], i) => i ? c.lineTo(p, q) : c.moveTo(p, q)); c.lineTo(bw, h + 9); c.lineTo(0, h + 9); c.closePath(); c.fillStyle = g; c.fill(); c.clip();

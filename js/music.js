@@ -22,6 +22,7 @@ async function loadMusic() {
 // Im Match volle Musik; in Menü, Pause und am Matchende leiser und dumpf, wie durch die Clubtür
 function mixMusic() {
   if (!tune || ac.state !== "running") return;
+  gate.gain.setTargetAtTime(sound && !sdkMute ? 1 : 0, ac.currentTime, .015); // Ton aus heißt sofort aus: Auch schon angestoßene Geräusche klingen nicht nach
   const on = sound && music && !sdkMute, live = (state === "play" || state === "scene") && !paused, t = ac.currentTime;
   if (on && !tune.node && !tune.busy && performance.now() > tune.retry) loadMusic();
   tune.gain.gain.setTargetAtTime(on ? (touchUI ? LOOP.phone : LOOP.loud) * (live ? 1 : .6) : 0, t, on ? .25 : .04);

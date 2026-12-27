@@ -32,7 +32,7 @@ function mouseAim(g, s, held = true) {
   g.angle = a < -90 ? 180 : Math.max(MIN_ANGLE, a);
 }
 cv.addEventListener("contextmenu", e => e.preventDefault());
-cv.addEventListener("pointerdown", e => {
+const onDown = e => {
   if (state === "match") {
     nextMatch();
     return;
@@ -58,7 +58,8 @@ cv.addEventListener("pointerdown", e => {
   const g = gorillas[mousePlayer(s)], own = Math.abs(s.x - g.x) < 30 && Math.abs(s.y - (g.y - 20)) < 34;
   drags.set(e.pointerId, { ...s, p: g.p, own }); cv.setPointerCapture(e.pointerId);
   if (!own) mouseAim(g, s);
-});
+};
+cv.addEventListener("pointerdown", onDown);
 cv.addEventListener("pointermove", e => {
   if (state !== "play") return;
   if (e.pointerType === "mouse") { const s = pos(e), g = gorillas[charge ? charge.p : mousePlayer(s)]; if (g && isLocal(g)) mouseAim(g, s, !!charge); }
@@ -129,9 +130,24 @@ function restart() {
   newMatch();
 }
 addEventListener("blur", () => { keys.clear(); keyCharges.clear(); charge = null; });
+// Eigene Symbole statt Emojis: kantig wie die Knöpfe. Fläche in Schriftfarbe, .hot in Glutorange
+const ICONS = {
+  ton: `<path d="M2 9.2 7 8l5.5-4.6v17.2L7 16l-5-1.2z"/><path class="hot line" d="M15.6 8.4c1.9 2 1.9 5.2 0 7.2M18.6 5.4c3.7 3.8 3.7 9.4 0 13.2"/>`,
+  ohneMusik: `<path d="M8 4.4 20 2v13.8a3.4 3 0 1 1-2.6-2.9V7.2L10.6 8.6v10a3.4 3 0 1 1-2.6-2.9z"/><path class="cut wide" d="M3.2 3.6 21 21.4"/><path class="hot line" d="M3.2 3.6 21 21.4"/>`,
+  stumm: `<path d="M2 9.2 7 8l5.5-4.6v17.2L7 16l-5-1.2z"/><path class="hot line" d="m15.4 8.8 6.4 6.4m0-6.4-6.4 6.4"/>`,
+  pause: `<path d="M5 3.6 10.4 3v18L5 20.4zM13.6 3l5.4.6v16.8l-5.4.6z"/>`,
+  weiter: `<path class="hot" d="M5.5 2.8 20.5 12 5.5 21.2z"/>`,
+  sprache: `<circle cx="12" cy="12" r="10"/><path class="cut" d="M2 12h20M12 2v20M12 2C6 7.5 6 16.5 12 22M12 2c6 5.5 6 14.5 0 20"/>`,
+  gewalt: `<path d="M12 2.2c-5.4 0-9 3.5-9 8.2 0 3 1.5 5 3.6 6.2l.4 4.8h10l.4-4.8c2.1-1.2 3.6-3.2 3.6-6.2 0-4.7-3.6-8.2-9-8.2z"/><path class="cut" d="M10.3 18v3.4M13.7 18v3.4"/><path class="hole" d="m5.9 9.6 4.6 1.2-1.2 3-3.2-.8zm12.2 0-4.6 1.2 1.2 3 3.2-.8z"/>`,
+  handy: `<path d="M6 1.8h12v20.4H6z"/><path class="hole" d="M8 4.6h8v12.8H8z"/><path class="hot line" d="M12 6.4v7m-2.8-2.6 2.8 2.8 2.8-2.8"/>`,
+};
+// Beschriftet einen Knopf mit Symbol; nur bei Änderung, sonst ginge ein Klick mitten im Austausch verloren
+function face(el, icon, text) {
+  if (el.dataset.face === icon + text) return;
+  el.dataset.face = icon + text;
+  el.innerHTML = `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${ICONS[icon]}</svg>`; el.append(text);
+}
 let status = null, copyKey = "copy";
-const SMALL = matchMedia("(max-width: 700px), (max-height: 520px)"); // wie in css/style.css
-SMALL.addEventListener("change", () => labels());
 function labels() {
   document.documentElement.lang = lang === "zh" ? "zh-Hans" : lang;
   document.querySelectorAll("[data-t]").forEach(el => el.innerHTML = TEXTS[lang][el.dataset.t]);
@@ -139,13 +155,14 @@ function labels() {
   $("code").placeholder = tr("code");
   $("copy").textContent = tr(copyKey);
   $("status").textContent = tr(status);
-  $("lang").textContent = "🌐 " + LABEL[lang];
-  if ($("gore")) $("gore").textContent = `💀 ${tr("gore")}: ${tr(["gorelv", gore])}`;
-  $("snd").textContent = sound && !music ? `🔉 ${tr("nomus")}` : `${sound ? "🔊" : "🔇"} ${tr("sound")}: ${tr(sound ? "on" : "off")}`;
-  // Anleitung: am Rechner alles, auf dem Handy nur die Fingerbedienung, Schritt für Schritt
+  face($("lang"), "sprache", LABEL[lang]);
+  if ($("gore")) face($("gore"), "gewalt", `${tr("gore")}: ${tr(["gorelv", gore])}`);
+  if ($("install")) face($("install"), "handy", tr("install"));
+  if (sound && !music) face($("snd"), "ohneMusik", tr("nomus")); else face($("snd"), sound ? "ton" : "stumm", `${tr("sound")}: ${tr(sound ? "on" : "off")}`);
+  // Anleitung: am Rechner Maus und Tasten, mit dem Finger nur die Fingerbedienung, Schritt für Schritt. Es zählt das Gerät, nicht die Fenstergröße
   const rows = tr("help").split("<br>"), phone = [rows[0], ...rows[2].replace(/^[^:：]*[:：]\s*/, "").split(/\s*·\s*/), rows[6]];
   $("help").querySelector("summary").textContent = { de: "Steuerung", en: "Controls", fr: "Commandes", es: "Controles", zh: "操作说明" }[lang];
-  $("help").querySelector("div").innerHTML = (SMALL.matches ? phone : rows).map(r => `<p>${r}</p>`).join("");
+  $("help").querySelector("div").innerHTML = (touchUI ? phone : rows.filter((_, i) => i !== 2)).map(r => `<p>${r.replace(/[◀▶▲▼]/g, "$&\uFE0E")}</p>`).join("");
   $("prog").textContent = tr(["prog", { n: unlocked().length, m: ORDER.length }]);
 }
 $("lang").onclick = () => { lang = LANGS[(LANGS.indexOf(lang) + 1) % LANGS.length]; store.set("gt-lang", lang); labels(); $("lang").blur(); };

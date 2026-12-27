@@ -18,7 +18,7 @@ let lang = LANGS.includes(store.get("gt-lang")) ? store.get("gt-lang") : fromLoc
 function tr(spec) {
   if (spec == null) return "";
   const [key, arg] = Array.isArray(spec) ? spec : [spec];
-  let out = TEXTS[lang][key] ?? key;
+  const t = TEXTS[lang]; let out = (/^(tomenu|pausehint|skip)$/.test(key) && touchUI ? t["touch_" + key] : t[key]) ?? key;
   if (Array.isArray(out)) out = out[typeof arg === "number" ? arg : arg.i];
   if (arg && typeof arg === "object") out = out.replace(/\{(\w+)\}/g, (m, k) => k in arg ? (Array.isArray(arg[k]) ? tr(arg[k]) : arg[k]) : m);
   return out;

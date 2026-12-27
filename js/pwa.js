@@ -3,7 +3,7 @@
 // Android/Chrome bietet die Installation selbst an; auf dem iPhone geht es über Teilen → Zum Home-Bildschirm.
 // Der Service Worker läuft nur auf der veröffentlichten Seite (https), nicht beim lokalen Entwickeln und nicht bei CrazyGames.
 const INSTALL = {
-  de: "📲 App installieren", en: "📲 Install app", fr: "📲 Installer l’app", es: "📲 Instalar app", zh: "📲 安装应用",
+  de: "App installieren", en: "Install app", fr: "Installer l’app", es: "Instalar app", zh: "安装应用",
 };
 for (const l in INSTALL) TEXTS[l].install = INSTALL[l];
 let installEvent = null;

@@ -18,9 +18,11 @@ const store = window.GAME_STORE ?? { get(k, d) { try { return localStorage.getIt
 // Veröffentlicht ist Splatter aus, und es gibt keinen Knopf dafür. An geht er nur mit ?splatter in der Adresse (?splatter=1: etwas weniger).
 const CG = !!window.CG, PG = !!window.PG, PUBLIC = CG || PG || !!window.PUBLIC;
 const SPLATTER = (q => q.has("splatter") ? q.get("splatter") === "" ? 2 : clamp(q.get("splatter") | 0, 0, 2) : null)(new URLSearchParams(location.search));
+const FAITH = !PG; // Playgama erlaubt keine religiösen Bezüge: dort ohne Grabkreuze, Minarette und Heiligenschein, Sätze in playgama/worte.js. Die Statue in Rio und das Kreuz in Skopje bleiben als Wahrzeichen überall stehen
 const MILD = (CG || PG) && !SPLATTER; // CrazyGames und Playgama ohne Splatter: niemand kommt zu Schaden, auch mildere Sätze
 let gore = SPLATTER ?? (PUBLIC ? 0 : +store.get("gt-gore", 2)), sound = store.get("gt-snd", "1") === "1";
 let mode = "ai", state = "menu", wind = 0, left = DURATION, windT = 0, heliT = 0, mask;
 let gorillas = [], buildings = [], windows = [], parts = [], stains = [], graves = [];
 let bananas = [], heli = null, ghost = null, msg = null, shake = 0, civ = 0, endT = 0, sunMood = 0, sunHurt = false, time = 0, blessing = 0;
 const score = [0, 0], names = ["Kong", "Bruno"];
+let tall = null; // Hochformat und Quadrat: Lage des Spielfelds, gesetzt in js/weite.js

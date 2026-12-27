@@ -259,7 +259,7 @@ function drawWater() {
   x.save(); shape(0); x.clip();
   for (let i = 0; i < 26; i++) { const px = wrapX(hash(i) * W + time * (big ? fate.dir * 190 : 16 + i % 4 * 6), W + 80) - 40, h = waterAt(px); if (h > 14) oval(px, H - h * (.15 + hash(i + 30) * .75), 14 + hash(i + 60) * 26, 1.6, "#ffffff3a"); }
   if (big) { // Treibgut rollt in der Welle mit
-    ["🛋️", "🚗", "🐄", "🚲", "📺"].forEach((e, i) => { const px = fate.x - fate.dir * (90 + i * 62), h = waterAt(px); if (h < 20) return; x.save(); x.translate(px, H - h * .62 + Math.sin(time * 3 + i) * 9); x.rotate(time * 1.8 * fate.dir + i); text(e, 0, 8, 25); x.restore(); });
+    ["sofa", "car", "cow", "bike", "tv"].forEach((e, i) => { const px = fate.x - fate.dir * (90 + i * 62), h = waterAt(px); if (h < 20) return; x.save(); x.translate(px, H - h * .62 + Math.sin(time * 3 + i) * 9); x.rotate(time * 1.8 * fate.dir + i); stuff(e, 0, 0, 29); x.restore(); });
   }
   x.restore();
   for (const [w, col, dy] of [[5, "#ffffffd8", 0], [2, "#bfeaff99", 7]]) { x.strokeStyle = col; x.lineWidth = w; x.lineJoin = "round"; x.beginPath(); let on = false; for (const [a, b] of surf) { if (b > H) { on = false; continue; } on ? x.lineTo(a, b + dy) : x.moveTo(a, b + dy); on = true; } x.stroke(); }
@@ -269,7 +269,7 @@ function drawTornado() {
   const f = fate, k = seg(f.t, 0, .8) * (1 - seg(f.t, FATES.tornado - .8, FATES.tornado)), foot = clamp(roofAt(clamp(f.x, 1, W - 1)) + 6, 120, H - 4), n = 34;
   const at = i => { const u = i / n; return [f.x + Math.sin(time * 3.2 + u * 5) * (6 + u * 22) - f.dir * u * 46, foot - u * (foot + 14), 9 + Math.pow(u, 1.5) * 92]; };
   x.save(); x.globalAlpha = k;
-  const junk = (i, front) => { const u = .12 + hash(i + 3) * .62, [a, b, r] = at(u * n), s = time * (5.2 - u * 2) + i * 1.9; if (Math.sin(s) > 0 !== front) return; x.save(); x.translate(a + Math.cos(s) * (r + 13), b + Math.sin(s) * r * .24); x.rotate(s * 1.3); if (i < 5) text(["🐄", "🛋️", "🚲", "🚽", "🪑"][i], 0, 7, 21); else rect(-3, -2, 6, 4, ["#b5563f", "#8a7a70", "#e8dcc8"][i % 3]); x.restore(); };
+  const junk = (i, front) => { const u = .12 + hash(i + 3) * .62, [a, b, r] = at(u * n), s = time * (5.2 - u * 2) + i * 1.9; if (Math.sin(s) > 0 !== front) return; x.save(); x.translate(a + Math.cos(s) * (r + 13), b + Math.sin(s) * r * .24); x.rotate(s * 1.3); if (i < 5) stuff(["cow", "sofa", "bike", "toilet", "chair"][i], 0, 0, 25); else rect(-3, -2, 6, 4, ["#b5563f", "#8a7a70", "#e8dcc8"][i % 3]); x.restore(); };
   for (let i = 0; i < 24; i++) junk(i, false);
   for (let i = 0; i <= n; i++) {
     const [a, b, r] = at(i), g = x.createLinearGradient(a - r, 0, a + r, 0);

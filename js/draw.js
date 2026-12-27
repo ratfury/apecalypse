@@ -137,7 +137,8 @@ function drawGorilla(g) {
   if (beat) { circle(px + dir * 2, hy + 5.5, 3, "#3a1010"); rect(px + dir * 2 - 2, hy + 3, 4, 1.4, "#fff"); } // Gebrüll
   else line([[px + dir * 2 - 3, hy + 5.5], [px + dir * 2 + 3, hy + (up ? 6.5 : 5)]], "#3a2418", 1.2);
   }
-  if (g.risen) { x.strokeStyle = "#ffe45c"; x.lineWidth = 2; x.beginPath(); x.ellipse(px, py - 52 + bob, 8, 2.5, 0, 0, 7); x.stroke(); } // Auferstandene tragen Heiligenschein
+  if (g.risen && !FAITH) text("★", px, py - 48 + bob, 11, "#ffe45c");
+  else if (g.risen) { x.strokeStyle = "#ffe45c"; x.lineWidth = 2; x.beginPath(); x.ellipse(px, py - 52 + bob, 8, 2.5, 0, 0, 7); x.stroke(); } // Auferstandene tragen Heiligenschein
   if (state === "play") { rect(px - 14, py + 4, 28, 4, "#0008"); rect(px - 14, py + 4, 28 * (1 - Math.min(1, g.cd / g.cdMax)), 4, g.cd ? "#ff8c1a" : "#7dff6b"); rect(px - 14, py + 9, 28 * (1 - g.jumpCd / 2), 2, "#6bd5ff"); if (!g.shieldUsed) circle(px + 19, py + 7, 3, MILD ? "#d9455f" : "#e8b48c"); } // Nachladen, Sprung, Schild bereit
   if (charge?.p === g.p || keyCharges.has(g.p)) {
     const bx = px - dir * 28;
@@ -313,7 +314,9 @@ function drawGraves() {
     path(INK, () => x.roundRect(-8.2, -20.2, 16.4, 21, [8.2, 8.2, 1, 1]));
     path(grad(-7, 0, 7, 0, ["#d9dce6", "#a6a9b8", "#6c6f82"]), () => x.roundRect(-7, -19, 14, 19, [7, 7, 0, 0]));
     x.strokeStyle = "#ffffff90"; x.lineWidth = 1; x.beginPath(); x.arc(0, -12, 5.4, 3.4, 4.8); x.stroke();
-    rect(-1, -15.5, 2, 9, "#3b3d4e"); rect(-3.4, -13, 6.8, 2, "#3b3d4e"); line([[3.5, -6], [5, -3.5], [4, -1.5]], "#3b3d4e88", .8); // Kreuz und Riss
+    if (FAITH) { rect(-1, -15.5, 2, 9, "#3b3d4e"); rect(-3.4, -13, 6.8, 2, "#3b3d4e"); }
+    else { x.strokeStyle = "#3b3d4e"; x.lineWidth = 2.2; x.beginPath(); x.arc(1.5, -14.5, 5, .6, 2.6); x.stroke(); } // Banane
+    line([[3.5, -6], [5, -3.5], [4, -1.5]], "#3b3d4e88", .8); // Kreuz und Riss
     for (const [a, h] of [[-8, 4], [-5.5, 6], [6, 5], [8.5, 3.5]]) line([[a, 1], [a + (a > 0 ? 1.2 : -1.2), -h]], "#4f9a52", 1.3);
     x.restore();
   });
@@ -361,7 +364,7 @@ function drawAim(g) {
 function drawSilverback(g) {
   const px = 0, py = 0;
   x.save(); x.globalAlpha = Math.min(1, g.blessT);
-  x.fillStyle = "#fff3a055"; x.beginPath(); x.moveTo(g.x - 5, g.y - 100); x.lineTo(g.x + 5, g.y - 100); x.lineTo(g.x + 24, g.y); x.lineTo(g.x - 24, g.y); x.fill();
+  if (FAITH) x.fillStyle = "#fff3a055"; else x.fillStyle = "#0000"; x.beginPath(); x.moveTo(g.x - 5, g.y - 100); x.lineTo(g.x + 5, g.y - 100); x.lineTo(g.x + 24, g.y); x.lineTo(g.x - 24, g.y); x.fill();
   x.translate(g.x, Math.max(75, g.y - 110)); x.scale(.55, .55);
   line([[px - 38, py - 10], [px - 72, py + 8], [px - 82, py - 28]], "#3a3a46", 19); line([[px + 38, py - 10], [px + 72, py + 8], [px + 82, py - 28]], "#3a3a46", 19);
   x.fillStyle = "#3a3a46"; x.beginPath(); x.ellipse(px, py, 46, 40, 0, 0, 7); x.fill();
@@ -369,6 +372,7 @@ function drawSilverback(g) {
   circle(px, py - 46, 27, "#3a3a46"); circle(px, py - 41, 17, "#b08468");
   circle(px - 7, py - 47, 3, "#000"); circle(px + 7, py - 47, 3, "#000"); line([[px - 13, py - 54], [px + 13, py - 54]], "#222", 4);
   x.fillStyle = "#eee"; x.beginPath(); x.moveTo(px - 15, py - 33); x.lineTo(px + 15, py - 33); x.lineTo(px, py + 4); x.fill();
+  if (!FAITH) { line([[px - 26, py - 58], [px + 26, py - 58]], "#f4f6fa", 6); circle(px, py - 62, 9, "#8fa0b8"); circle(px, py - 62, 6, "#e8f2ff"); return x.restore(); } // Doktor mit Stirnspiegel
   x.strokeStyle = "#ffe45c"; x.lineWidth = 4; x.beginPath(); x.ellipse(px, py - 82, 24, 6, 0, 0, 7); x.stroke();
   for (const [dx, r] of [[-60, 18], [-32, 24], [0, 28], [32, 24], [60, 18]]) circle(px + dx, py + 36, r, "#fff");
   x.restore();
@@ -392,18 +396,19 @@ function drawWorld() {
   drawLock();
   for (const banana of bananas) {
     drawShot(banana);
-    if (banana.y < 0 && !SALVO[banana.w]) text("🚀 " + Math.round(-banana.y) + " m", clamp(banana.x, 40, W - 40), 14, 12);
+    if (banana.y < 0 && !SALVO[banana.w] && !(tall && banana.y > -tall.top / tall.k)) { const px = clamp(banana.x, 48, W - 40); stuff("rocket", px - 24, 10, 15); text(Math.round(-banana.y) + " m", px - 13, 14, 12, "#fff", "left"); }
   }
   drawFate();
   if (ghost && ghost.t >= 0 && ghost.t < 4) {
     const gy = ghost.y - ghost.t * 55;
     x.globalAlpha = Math.max(0, 1 - ghost.t / 4); circle(ghost.x, gy, 11, "#fff"); rect(ghost.x - 11, gy, 22, 16, "#fff"); circle(ghost.x - 4, gy - 2, 2, "#000"); circle(ghost.x + 4, gy - 2, 2, "#000");
-    x.strokeStyle = "#ffe45c"; x.lineWidth = 2; x.beginPath(); x.ellipse(ghost.x, gy - 17, 10, 3, 0, 0, 7); x.stroke(); x.globalAlpha = 1;
+    if (FAITH) { x.strokeStyle = "#ffe45c"; x.lineWidth = 2; x.beginPath(); x.ellipse(ghost.x, gy - 17, 10, 3, 0, 0, 7); x.stroke(); }
+    x.globalAlpha = 1;
   }
   if (state === "play") for (const g of gorillas) if (!g.dead && isLocal(g)) {
     drawAim(g);
     // Totenkopf über Nachbardächern, bei denen der Sprung tödlich wäre
-    if (!g.jump) for (const d of [-1, 1]) { const to = neighbour(g, d); if (to && (to.y >= H - 4 || to.y - g.y > maxDrop())) text("☠", to.x, Math.min(H - 36, to.y - 8), 18, "#ff5a6e"); }
+    if (!g.jump) for (const d of [-1, 1]) { const to = neighbour(g, d); if (to && (to.y >= H - 4 || to.y - g.y > maxDrop())) stuff("skull", to.x, Math.min(H - 36, to.y - 8) - 6, 17); }
   }
 }
 // Stahlplatte mit schräg geschnittenen Ecken, Nieten und farbiger Glutkante (hue) unten
@@ -430,84 +435,84 @@ function weaponIcon(w, px, py) { // auch groß auf dem Wurfknopf (touch.js)
 // Waffenanzeige oben unter dem Punktestand: Dort ist in jeder Stadt nur Himmel. Unten verschwanden die Affen dahinter, sobald die Häuser zerschossen waren.
 // Auf dem Handy etwas größer; 1,17 ist das Höchste, bei dem sie noch über den Köpfen auf den höchsten Dächern bleibt (y = 144).
 function weaponBox(g) {
+  if (tall?.hud) { const b = wideBox(g), f = tall.s / tall.k; return { x: b.x * f, y: (b.y * tall.s - tall.top) / tall.k, w: b.w * f, h: b.h * f, s: b.s * f }; } // steht dann über dem Bild, js/weite.js
   const ov = touchUI ? padCover[g.p] : 0, x0 = 8 + ov, s = touchUI ? 1.17 : 1, w = 238 * s, h = 58 * s;
   return { x: g.p ? W - x0 - w : x0, y: 72, w, h, s };
 }
 // Springt gerade ein Affe dahinter vorbei, wird sie durchsichtig
 const hidesApe = b => gorillas.some(o => !o.dead && o.x + 16 > b.x && o.x - 16 < b.x + b.w && o.y > b.y && o.y - 50 < b.y + b.h);
-function drawHud() {
-  if (state === "menu") return;
-  const who = p => mode === "cpu" || (mode === "ai" && p) ? names[p] + " (CPU)" : names[p];
-  // Punktestand links und rechts
-  for (const p of [0, 1]) {
-    const px = p ? W - 168 : 8;
-    plate(px, 6, 160, 36, 12, p ? "200,92,40" : "84,132,170");
-    text(who(p), p ? px + 150 : px + 12, 29, 13, "#fff", p ? "right" : "left");
-    text(String(score[p]), p ? px + 14 : px + 148, 33, 24, "#ffe45c", p ? "left" : "right");
-  }
-  // zivile Opfer unter dem Punktestand dessen, der sie verursacht hat
-  for (const p of [0, 1]) {
-    const toll = tr(["civ", { n: civBy[p] }]); x.font = `700 11px ${FONT}`;
-    const cw = x.measureText(toll).width + 20, px = p ? W - 8 - cw : 8, w = pill(px, 46, 22, toll, 11, "90,30,50");
-    text(toll, px + w / 2, 61, 11, "#ff9aa5");
-  }
-  if (gorillas.length) {
-    const t = Math.ceil(left), low = t <= 15, pulse = low ? 1 + Math.sin(time * 9) * .06 : 1;
-    x.save(); x.translate(W / 2, 22); x.scale(pulse, pulse); x.translate(-W / 2, -22);
-    if (sudden) { plate(W / 2 - 84, 6, 168, 32, 16, "170,20,40"); text(tr("suddenT"), W / 2, 28, 15, "#ffe45c"); }
-    else { plate(W / 2 - 44, 6, 88, 32, 16, low ? "230,60,30" : "150,175,175");
-    text(`${t / 60 | 0}:${String(t % 60).padStart(2, "0")}`, W / 2, 29, 20, low ? "#ff8a96" : "#fff"); }
-    x.restore();
-    // Zielhilfe und Waffe
-    for (const g of gorillas) if (isLocal(g)) {
-      const box = weaponBox(g), px = 0, py = 0, k = WEAPONS[g.weapon];
-      x.save(); x.translate(box.x, box.y); x.scale(box.s, box.s); if (hidesApe(box)) x.globalAlpha = .45;
-      plate(px, py, 238, 58, 14, g.p ? "200,92,40" : "84,132,170");
-      circle(px + 20, py + 18, 12.5, "#00000066"); x.strokeStyle = k.color + "bb"; x.lineWidth = 1.4; x.beginPath(); x.arc(px + 20, py + 18, 12.5, 0, 7); x.stroke();
-      weaponIcon(g.weapon, px + 20, py + 18);
-      text(`◀ ${slotOf(g)} · ${tr(["weapons", g.weapon])} ▶`, px + 36, py + 23, 14, k.color, "left");
-      text(`${Math.round(g.angle)}°`, px + 16, py + 47, 14, "#fff", "left");
-      drawReload(g, px, py);
-      const bx = px + 62, bw = 160, f = clamp((g.power - 1) / 99, 0, 1);
-      x.fillStyle = "#00000099"; x.beginPath(); x.roundRect(bx, py + 38, bw, 12, 6); x.fill();
-      const gg = x.createLinearGradient(bx, 0, bx + bw, 0); gg.addColorStop(0, "#4ade80"); gg.addColorStop(.6, "#ffe45c"); gg.addColorStop(1, "#ff4a4a");
-      x.fillStyle = gg; x.beginPath(); x.roundRect(bx, py + 38, Math.max(8, bw * f), 12, 6); x.fill();
-      x.fillStyle = "#ffffff55"; x.beginPath(); x.roundRect(bx + 2, py + 40, Math.max(4, bw * f - 4), 3, 2); x.fill();
-      text(String(Math.round(g.power)), bx + bw / 2, py + 48.5, 10, "#fff");
-      x.restore();
-    }
-  }
-  // Windanzeige
-  const len = clamp(wind * 1.3, -92, 92);
-  x.save();
-  plate(W / 2 - 78, H - 34, 156, 26, 13);
-  text(tr("wind"), W / 2 - 52, H - 16, 10, "#b4c8c6");
-  if (wind) { const ax = W / 2 + 22; line([[ax - len / 2, H - 21], [ax + len / 2, H - 21]], "#ff5a6e", 3); line([[ax + len / 2 - Math.sign(wind) * 6, H - 26], [ax + len / 2, H - 21], [ax + len / 2 - Math.sign(wind) * 6, H - 16]], "#ff5a6e", 3); }
-  else text("–", W / 2 + 22, H - 16, 12, "#b4c8c6");
+// Die einzelnen Anzeigen. Im normalen Bild setzt drawHud sie zusammen, im Hochformat drawBoard (js/weite.js)
+function scorePlate(p, px, w) {
+  plate(px, 6, w, 36, 12, p ? "200,92,40" : "84,132,170");
+  const s = mode === "cpu" || (mode === "ai" && p) ? names[p] + " (CPU)" : names[p];
+  text(s, p ? px + w - 10 : px + 12, 29, 13, "#fff", p ? "right" : "left");
+  text(String(score[p]), p ? px + 14 : px + w - 12, 33, 24, "#ffe45c", p ? "left" : "right");
+}
+function tollPill(p, wide) { // zivile Opfer unter dem Punktestand dessen, der sie verursacht hat
+  const toll = tr(["civ", { n: civBy[p] }]); x.font = `700 11px ${FONT}`;
+  const cw = x.measureText(toll).width + 20, px = p ? wide - 8 - cw : 8, w = pill(px, 46, 22, toll, 11, "90,30,50");
+  text(toll, px + w / 2, 61, 11, "#ff9aa5");
+}
+function clockPlate(m) {
+  const t = Math.ceil(left), low = t <= 15, pulse = low ? 1 + Math.sin(time * 9) * .06 : 1;
+  x.save(); x.translate(m, 22); x.scale(pulse, pulse); x.translate(-m, -22);
+  if (sudden) { const w = tall?.hud ? 100 : 168; plate(m - w / 2, 6, w, 32, 16, "170,20,40"); text(tr("suddenT"), m, 28, tall?.hud ? 11 : 15, "#ffe45c"); }
+  else { plate(m - 44, 6, 88, 32, 16, low ? "230,60,30" : "150,175,175"); text(`${t / 60 | 0}:${String(t % 60).padStart(2, "0")}`, m, 29, 20, low ? "#ff8a96" : "#fff"); }
   x.restore();
-  if (attract && time % 1.6 < 1.1) { plate(W / 2 - 110, H - 70, 220, 30, 15, "150,100,20"); text(tr("demo"), W / 2, H - 50, 13, "#fff6a8"); }
-  if (msg) {
-    const age = (msg.t0 ??= msg.t) - msg.t, pop = age < .3 ? 1 + (1 - age / .3) * .25 : 1, a = msg.t < .4 ? msg.t / .4 : Math.min(1, age / .12);
-    x.font = `700 14px ${FONT}`;
-    // Umbruch nach Breite; Chinesisch darf zwischen allen Zeichen umbrechen
-    const rows = [];
-    for (const item of msg.body) { // jeder Satz beginnt in einer neuen Zeile
-      rows.push("");
-      for (const w of tr(item).match(/[\u3000-\u9fff\uff00-\uffef]|[^\s\u3000-\u9fff\uff00-\uffef]+\s*|\s+/g) || []) { if (rows.at(-1) && x.measureText(rows.at(-1) + w).width > 520) rows.push(""); rows[rows.length - 1] += w; }
-    }
-    // Nur so breit wie nötig, und dort, wo kein Affe darunter liegt
-    const widest = Math.max(...rows.map(r => x.measureText(r).width));
-    x.font = `400 22px ${TITLE}`;
-    const bw = Math.max(widest, x.measureText(tr(msg.title)).width) + 36, bh = 38 + rows.length * 17;
-    msg.y ??= cardTop(bw, bh);
-    const y = msg.y, mid = y + bh / 2;
-    x.save(); x.globalAlpha = a * .93; x.translate(W / 2, mid); x.scale(pop, pop); x.translate(-W / 2, -mid);
-    plate(W / 2 - bw / 2, y, bw, bh, 14, "255,122,26");
-    x.textAlign = "center"; x.lineJoin = "round"; x.lineWidth = 5; x.strokeStyle = "#0a0f10"; x.strokeText(tr(msg.title), W / 2, y + 26);
-    const tg = x.createLinearGradient(0, y + 8, 0, y + 28); tg.addColorStop(0, "#ffd98a"); tg.addColorStop(.5, "#ff9a3a"); tg.addColorStop(1, "#d9551a"); x.fillStyle = tg; x.fillText(tr(msg.title), W / 2, y + 26);
-    rows.forEach((r, i) => text(r.trim(), W / 2, y + 44 + i * 17, 14));
-    x.restore();
+}
+function weaponPanel(g, box) { // Zielhilfe und Waffe
+  const px = 0, py = 0, k = WEAPONS[g.weapon];
+  x.save(); x.translate(box.x, box.y); x.scale(box.s, box.s); if (!tall?.hud && hidesApe(box)) x.globalAlpha = .45;
+  plate(px, py, 238, 58, 14, g.p ? "200,92,40" : "84,132,170");
+  circle(px + 20, py + 18, 12.5, "#00000066"); x.strokeStyle = k.color + "bb"; x.lineWidth = 1.4; x.beginPath(); x.arc(px + 20, py + 18, 12.5, 0, 7); x.stroke();
+  weaponIcon(g.weapon, px + 20, py + 18);
+  text(`◀\uFE0E ${slotOf(g)} · ${tr(["weapons", g.weapon])} ▶\uFE0E`, px + 36, py + 23, 14, k.color, "left");
+  text(`${Math.round(g.angle)}°`, px + 16, py + 47, 14, "#fff", "left");
+  drawReload(g, px, py);
+  const bx = px + 62, bw = 160, f = clamp((g.power - 1) / 99, 0, 1);
+  x.fillStyle = "#00000099"; x.beginPath(); x.roundRect(bx, py + 38, bw, 12, 6); x.fill();
+  const gg = x.createLinearGradient(bx, 0, bx + bw, 0); gg.addColorStop(0, "#4ade80"); gg.addColorStop(.6, "#ffe45c"); gg.addColorStop(1, "#ff4a4a");
+  x.fillStyle = gg; x.beginPath(); x.roundRect(bx, py + 38, Math.max(8, bw * f), 12, 6); x.fill();
+  x.fillStyle = "#ffffff55"; x.beginPath(); x.roundRect(bx + 2, py + 40, Math.max(4, bw * f - 4), 3, 2); x.fill();
+  text(String(Math.round(g.power)), bx + bw / 2, py + 48.5, 10, "#fff");
+  x.restore();
+}
+function windPlate(m, y, w) {
+  const len = clamp(wind * 1.3, -92, 92) * Math.min(1, w / 156), ax = m + w * .14;
+  plate(m - w / 2, y, w, 26, 13);
+  text(tr("wind"), m - w / 2 + 26, y + 18, 10, "#b4c8c6");
+  if (wind) { line([[ax - len / 2, y + 13], [ax + len / 2, y + 13]], "#ff5a6e", 3); line([[ax + len / 2 - Math.sign(wind) * 6, y + 8], [ax + len / 2, y + 13], [ax + len / 2 - Math.sign(wind) * 6, y + 18]], "#ff5a6e", 3); }
+  else text("–", ax, y + 18, 12, "#b4c8c6");
+}
+// Meldung um die Mitte m, höchstens max breit; place(Breite, Höhe) sagt, wo sie oben beginnt
+function drawCard(m, max, place) {
+  const age = (msg.t0 ??= msg.t) - msg.t, pop = age < .3 ? 1 + (1 - age / .3) * (tall?.hud ? .05 : .25) : 1, a = msg.t < .4 ? msg.t / .4 : Math.min(1, age / .12);
+  x.font = `700 14px ${FONT}`;
+  // Umbruch nach Breite; Chinesisch darf zwischen allen Zeichen umbrechen
+  const rows = [];
+  for (const item of msg.body) { // jeder Satz beginnt in einer neuen Zeile
+    rows.push("");
+    for (const w of tr(item).match(/[\u3000-\u9fff\uff00-\uffef]|[^\s\u3000-\u9fff\uff00-\uffef]+\s*|\s+/g) || []) { if (rows.at(-1) && x.measureText(rows.at(-1) + w).width > max) rows.push(""); rows[rows.length - 1] += w; }
   }
+  const widest = Math.max(...rows.map(r => x.measureText(r).width)); // nur so breit wie nötig
+  x.font = `400 22px ${TITLE}`;
+  const full = x.measureText(tr(msg.title)).width, size = 22 * Math.min(1, (max + 20) / full);
+  const bw = Math.max(widest, full * size / 22) + 36, bh = 38 + rows.length * 17, y = place(bw, bh), mid = y + bh / 2;
+  x.save(); x.globalAlpha = a * .93; x.translate(m, mid); x.scale(pop, pop); x.translate(-m, -mid);
+  plate(m - bw / 2, y, bw, bh, 14, "255,122,26");
+  x.font = `400 ${size}px ${TITLE}`; x.textAlign = "center"; x.lineJoin = "round"; x.lineWidth = 5; x.strokeStyle = "#0a0f10"; x.strokeText(tr(msg.title), m, y + 26);
+  const tg = x.createLinearGradient(0, y + 8, 0, y + 28); tg.addColorStop(0, "#ffd98a"); tg.addColorStop(.5, "#ff9a3a"); tg.addColorStop(1, "#d9551a"); x.fillStyle = tg; x.fillText(tr(msg.title), m, y + 26);
+  rows.forEach((r, i) => text(r.trim(), m, y + 44 + i * 17, 14));
+  x.restore();
+}
+function drawHud() {
+  if (state === "menu" || tall?.hud) return;
+  for (const p of [0, 1]) scorePlate(p, p ? W - 168 : 8, 160);
+  for (const p of [0, 1]) tollPill(p, W);
+  if (gorillas.length) { clockPlate(W / 2); for (const g of gorillas) if (isLocal(g)) weaponPanel(g, weaponBox(g)); }
+  windPlate(W / 2, H - 34, 156);
+  if (attract && time % 1.6 < 1.1) { plate(W / 2 - 110, H - 70, 220, 30, 15, "150,100,20"); text(tr("demo"), W / 2, H - 50, 13, "#fff6a8"); }
+  if (msg) drawCard(W / 2, 520, (bw, bh) => msg.y ??= cardTop(bw, bh)); // dort, wo kein Affe darunter liegt
 }
 // Oben unter der Uhr (breite Karten unter den Waffenanzeigen), unten über der Windanzeige oder dazwischen: die erste freie Höhe gewinnt
 function cardTop(bw, bh) {

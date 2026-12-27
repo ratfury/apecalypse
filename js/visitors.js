@@ -51,7 +51,7 @@ function visitor(v, px, base, t, i, walking) {
   if (k === "selfie") for (let y = -54; y < -30; y += 5) rect(-16, y, 32, 2.2, "#c8404a");
   if (k === "map") { rect(-16, -34, 32, 2.6, "#8a4a14"); for (let q = -12; q < 14; q += 6) line([[q * .6, -31], [q * 1.2, -12]], "#8a4a1455", 1); }
   if (k === "guide") { line([[-5, -58], [-4, -44], [1, -58]], "#ffd23f", 1.4); rect(-8, -45, 8, 6, "#fffdf2"); rect(-7, -43.5, 3, 3, "#8aa0c0"); rect(-3.4, -43, 2.6, 1, "#555"); }
-  if (k === "kid") { circle(-2, -45, 5, "#fff"); text("🍌", -2, -42, 7); }
+  if (k === "kid") { circle(-2, -45, 5, "#fff"); stuff("banana", -2, -45, 9); }
   rect(4, -60, 12, 50, "#00000020"); // Schattenseite
   x.restore();
   if (v.legs) { rect(-9 - b * .5, -32.4, 18 + b * .5, 3, "#3a2a22"); rect(-4 - b * .3, -32.4, 3, 3, "#e0c060"); }

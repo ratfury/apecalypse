@@ -135,7 +135,7 @@ function boarding(t, px, foot, door) {
       actor(p, mix(from, wait, walk) - (p && t > 2.8 ? seg(t, 2.8, 3.6) * 56 : 0), foot - hop, 1.35);
     } else climber(p, px, mix(foot, door + 40, up), 1.35);
   }
-  if (t > 2.6 && t < 3) text("💥", px + 34, foot - 40, 34);
+  if (t > 2.6 && t < 3) stuff("boom", px + 34, foot - 52, 42);
 }
 // Mond- und Marsboden: Gebirge, Hügel, Krater mit Lichtkante, Geröll
 function groundArt(top, mars) {
@@ -200,7 +200,7 @@ function junkRocket(px, base, t) {
   path("#fff6ec", () => { x.moveTo(-18, -129); x.lineTo(18, -129); x.lineTo(13, -138); x.lineTo(-13, -138); }); rect(-33, -113, 66, 5, INK); rect(-32, -112, 64, 3, "#ffa040"); // Baustellenhütchen
   for (const [a, b, c, d] of [[-25, -22, 25, -32], [-25, -60, -10, -52]]) { line([[a, b], [c, d]], "#7a808c", 9); line([[a, b - 1], [c, d - 1]], "#d5d9e2", 6.5); } // Klebeband
   line([[14, -146], [14, -184]], INK, 3.4); line([[14, -146], [14, -184]], "#9aa4b2", 1.8);
-  const wave = Math.sin(t * 9) * 2; edge("#e8333f", () => { x.moveTo(15, -184); x.quadraticCurveTo(28, -188 + wave, 46, -182); x.lineTo(46, -165); x.quadraticCurveTo(28, -171 + wave, 15, -166); }, 1.4); text("🔧", 30, -170 + wave * .5, 12);
+  const wave = Math.sin(t * 9) * 2; edge("#e8333f", () => { x.moveTo(15, -184); x.quadraticCurveTo(28, -188 + wave, 46, -182); x.lineTo(46, -165); x.quadraticCurveTo(28, -171 + wave, 15, -166); }, 1.4); stuff("wrench", 30, -175 + wave * .5, 13);
   x.restore();
 }
 function apeFace(px, py) { circle(px, py, 8, "#eebd96"); circle(px - 3, py - 1, 1.2, "#222"); circle(px + 3, py - 1, 1.2, "#222"); line([[px - 3, py + 4], [px + 3, py + 4]], "#8a3a2a", 1.5); }
@@ -397,7 +397,7 @@ function drawScene(t) {
   try {
     SCENES[scene.name].draw(t);
     x.save(); x.globalCompositeOperation = "multiply"; rect(0, 0, W, H, grad(0, 0, 0, H, ["#a9b8a0", "#dcd6b8", "#f2c79a"])); x.restore(); // Farbstimmung des Plakats
-    text(tr("skip"), W - 14, 24, 12, "#ffffffaa", "right");
+    text(tr("skip"), W - 14, tall?.hud ? 40 : 24, tall?.hud ? 26 : 12, "#ffffffaa", "right");
   } finally { x = keep; } // sonst malt nach einem Fehler das Spiel auf die Sequenz
 }
 function playScene(name, done) {

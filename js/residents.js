@@ -225,7 +225,7 @@ function drawResidents(c, r) {
     stroke(c, [[dx - 2, h - 5], [dx, h - 11], [dx + 2, h - 5]], "#2d6a5a", 2.4); stroke(c, [[dx, h - 11], [dx - 1 - pump * .4, h - 19 + pump * 1.2]], "#3a9a86", 5);
     head(c, dx - 1 - pump * .4, h - 23.5 + pump * 1.2, k + 4); box(c, dx - 4.3 - pump * .4, h - 27.2 + pump * 1.2, 6.6, 2.2, "#2d8a74");
     stroke(c, [[dx - 1, h - 17.5 + pump], [dx - 9, h - 17 + pump * 2.5], [dx - 11, h - 15.5 + pump * 3]], skin, 1.7);
-    if (shock) { c.fillStyle = "#ffe45c"; c.font = "bold 8px monospace"; c.textAlign = "center"; c.fillText("ZACK!", w / 2, 9); c.fillText("⚡", 13, h - 20); c.globalAlpha = .25; box(c, 0, 0, w, h, "#fff"); c.globalAlpha = 1; }
+    if (shock) { c.fillStyle = "#ffe45c"; c.font = "bold 8px monospace"; c.textAlign = "center"; c.fillText("ZACK!", w / 2, 9); poly2(c, [[14.5, h - 27], [10, h - 22.6], [12.6, h - 22.6], [11.4, h - 18.6], [16, h - 23.4], [13.4, h - 23.4]], "#ffe45c"); c.globalAlpha = .25; box(c, 0, 0, w, h, "#fff"); c.globalAlpha = 1; }
     c.strokeStyle = shock ? "#ffe45c" : "#d33"; c.lineWidth = .7; c.beginPath(); c.moveTo(w - 12, 7.5); c.lineTo(w - 2, 7.5); c.stroke();  // Monitor: Nulllinie
   }
   else if (r.type === "fashion") {

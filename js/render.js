@@ -57,6 +57,7 @@ class GameScene extends Phaser.Scene {
     if (changed || n % 4 === 1) { drawLife(changed); this.lifeLayer.tex.refresh(); }
     this.paint(this.world, drawWorld);
     if (changed || n % 4 === 2) this.paint(this.hud, drawHud);
+    renderWide(); // js/weite.js
     this.sprites();
     const dx = shake ? rnd(-9, 9) * shake * RES : 0, dy = shake ? rnd(-9, 9) * shake * RES : 0;
     for (const l of [this.cityLayer, this.lifeLayer, this.world]) l.img.setPosition(dx, dy);

@@ -20,7 +20,7 @@ function reportPlaying() {
 }
 
 /* ---------- Ton ---------- */
-let ac, bus, woken = 0;
+let ac, bus, gate, woken = 0; // gate: letzte Stufe vor dem Lautsprecher, js/music.js schließt sie bei „Ton aus“
 // Browser geben den Ton erst nach einer Eingabe frei, und das Handy nimmt ihn bei Sperrbildschirm, Anruf oder App-Wechsel wieder weg.
 // Darum sieht jede Eingabe nach, ob er noch läuft, nicht nur die erste.
 function wakeAudio() {
@@ -29,9 +29,9 @@ function wakeAudio() {
     if (navigator.audioSession) navigator.audioSession.type = sound ? "playback" : "ambient";
     if (!ac) {
       ac = new AudioContext(); bus = ac.createGain();
-      const limit = ac.createDynamicsCompressor(), out = ac.createGain(); limit.threshold.value = -8; limit.knee.value = 6; limit.ratio.value = 12; limit.attack.value = .002; limit.release.value = .12;
+      const limit = ac.createDynamicsCompressor(), out = ac.createGain(); gate = ac.createGain(); limit.threshold.value = -8; limit.knee.value = 6; limit.ratio.value = 12; limit.attack.value = .002; limit.release.value = .12;
       out.gain.value = .75; // gleicht die Anhebung aus, die der Begrenzer von sich aus macht
-      bus.connect(limit).connect(out).connect(ac.destination);
+      bus.connect(limit).connect(out).connect(gate).connect(ac.destination);
       loadSounds(); // js/klang.js
       startMusic(limit); // js/music.js; über den Begrenzer: Ein Knall drückt die Musik kurz weg
     }

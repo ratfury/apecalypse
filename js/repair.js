@@ -5,9 +5,9 @@ const pristine = document.createElement("canvas"); pristine.width = CW * RES; pr
 const pcx = pristine.getContext("2d", { willReadFrequently: true });
 let holes = [], crews = [];
 const KINDS = {
-  tenant: { hat: "#e8e0d0", shirt: "#7a8fd0", icon: "🩹" },
-  caretaker: { hat: "#4a6a8a", shirt: "#3a5a8a", icon: "🔧" },
-  roofer: { hat: "#ffb020", shirt: "#e8531c", icon: "🔨" },
+  tenant: { hat: "#e8e0d0", shirt: "#7a8fd0", icon: "plaster" },
+  caretaker: { hat: "#4a6a8a", shirt: "#3a5a8a", icon: "wrench" },
+  roofer: { hat: "#ffb020", shirt: "#e8531c", icon: "hammer" },
 };
 // cap: größtes Loch, das sie noch zubekommen; n: gleichzeitige Trupps; wait/pace: Verzögerung und Tempo
 const skill = () => ({ cap: 72 - wins * 6, n: Math.max(1, 5 - (wins >> 1)), wait: 2 + wins * 1.2, pace: 1 + wins * .25 });
@@ -135,6 +135,6 @@ function drawCrews() {
       circle(wx, wy - 18, 3.6, "#eebd96");
       x.fillStyle = k.hat; x.beginPath(); x.arc(wx, wy - 19, 4.2, Math.PI, 0); x.fill();
     }
-    text(k.icon, px, py - r - 9, 12);
+    stuff(k.icon, px, py - r - 13, 14);
   }
 }

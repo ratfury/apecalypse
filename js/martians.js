@@ -78,5 +78,5 @@ function drawMartians() {
 // gelbe Tropfen am vergifteten Affen
 function drawPoison(g) {
   for (let i = 0; i < 5; i++) { const f = (time * 1.4 + i * .2) % 1; circle(g.x - 14 + i * 7, g.y - 40 + f * 34, 2.8 * (1 - f * .5), "#e8e020"); }
-  text("☣ " + Math.ceil(g.poison), g.x, g.y - 58, 13, "#eaff40");
+  stuff("slime", g.x - 9, g.y - 63, 14); text(String(Math.ceil(g.poison)), g.x + 2, g.y - 58, 13, "#eaff40", "left");
 }

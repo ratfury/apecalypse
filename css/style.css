@@ -25,6 +25,8 @@ button:hover{filter:brightness(1.25)}
 button:active{transform:translateY(2px);filter:brightness(.85)}
 button:focus-visible{outline:none;box-shadow:inset 0 0 0 3px var(--gold)}
 input:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.icon{width:1.35em;height:1.35em;margin:-.3em .5em -.3em 0;vertical-align:middle;fill:currentColor;pointer-events:none;flex:none}
+.icon .hot{fill:#ff9a3d} .icon .line{fill:none;stroke:#ff9a3d;stroke-width:2.4} .icon .cut{fill:none;stroke:#141f21;stroke-width:1.9} .icon .wide{stroke-width:6} .icon .hole{fill:#141f21}
 #bar button{font-size:12px;padding:10px 14px;--cut:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px);color:#c4d2cf;background:linear-gradient(#6f8586 1px,#0000 0),linear-gradient(#27383ae8,#0f191bf0)}
 #menu [data-mode="ai"],#join{color:#fff3da;font-size:21px;background:radial-gradient(circle 1.8px at 14px 50%,#ffe0b0 60%,#0009 62%,#0000 100%),radial-gradient(circle 1.8px at calc(100% - 14px) 50%,#ffe0b0 60%,#0009 62%,#0000 100%),
     linear-gradient(#0000 calc(100% - 3px),#3a0f04 0),linear-gradient(#ffc98a 1px,#0000 0),linear-gradient(174deg,#e8752a,#c04a14 46%,#8e2a0a 47%,#a83a10)}
@@ -160,3 +162,12 @@ body:has(#menu:not([hidden])) #bar button,body:has(#lobby:not([hidden])) #bar bu
 #hunt.found{color:#1a0d04;background:var(--gold)} #hunt.found i{background:#1a0d04;animation:none}
 @keyframes hunt{50%{opacity:.2;transform:scale(.6)}}
 @media (max-aspect-ratio:1/1){#hunt{position:fixed;top:auto;left:50%;width:max-content;max-width:94vw;font-size:14px;transform:translate(-50%,-100%);margin-top:-14px}}
+/* Hochformat und Quadrat im Spiel: Himmel und Untergrund füllen die ganze Seite, siehe js/weite.js */
+#weite,#tafel{position:fixed;inset:0;width:100vw;height:100%;z-index:-1}
+#tafel{z-index:5;pointer-events:none}
+#weite[hidden],#tafel[hidden]{display:none}
+body.tall{background:none;touch-action:none;cursor:crosshair;justify-content:flex-start;box-sizing:border-box;padding-top:var(--oben,0)!important;padding-bottom:0!important}
+body.tall #wrap{width:100vw;flex:none;border-radius:0;box-shadow:none}
+body.tafel #hunt{top:var(--oben);left:50%;margin-top:-8px;position:fixed;width:max-content;max-width:94vw;font-size:14px;transform:translate(-50%,-100%)}
+body.tall #pauseveil{position:fixed;z-index:7}
+body.tall #bar{position:relative;z-index:8}

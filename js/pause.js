@@ -16,9 +16,9 @@ veil.append(veilTitle, veilHint); $("wrap").append(veil);
 function showPause() {
   if (paused && !canPause()) paused = false; // Menü oder neues Match hebt die Pause auf
   $("pause").hidden = !canPause();
-  $("pause").textContent = `${paused ? "▶" : "⏸"} ${tr(paused ? "resume" : "pause")}${touchUI ? "" : " (P)"}`;
+  face($("pause"), paused ? "weiter" : "pause", `${tr(paused ? "resume" : "pause")}${touchUI ? "" : " (P)"}`);
   veil.hidden = !paused;
-  veilTitle.textContent = `⏸ ${tr("pause")}`; veilHint.textContent = tr("pausehint");
+  veilTitle.textContent = tr("pause"); veilHint.textContent = tr("pausehint");
 }
 function setPaused(on) {
   paused = on && canPause();

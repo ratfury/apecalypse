@@ -3,7 +3,12 @@
 // ◀ ▶ springen · ▲ ▼ Winkel · Wurfknopf halten lädt die Stärke, loslassen wirft · Schildknopf: Mieter vorhalten, einmal pro Leben.
 // Zielen geht auch mit dem Finger im Bild (input.js).
 let touchUI = matchMedia("(pointer: coarse)").matches;
-addEventListener("pointerdown", e => { if (e.pointerType === "touch") touchUI = true; }, true);
+addEventListener("pointerdown", e => { if (e.pointerType === "touch" && !touchUI) { touchUI = true; labels(); } }, true);
+// Hinweise ohne Tasten: Auf dem Handy gibt es weder Leertaste noch P. tr() nimmt sie, sobald mit dem Finger gespielt wird
+for (const [l, [tomenu, pausehint, skip]] of Object.entries({
+  de: ["(Tippen: weiter)", "Tippen zum Weiterspielen", "Tippen: überspringen"], en: ["(Tap: next match)", "Tap to resume", "Tap to skip"],
+  fr: ["(Toucher : suite)", "Toucher pour reprendre", "Toucher pour passer"], es: ["(Toca: siguiente)", "Toca para seguir", "Toca para saltar"], zh: ["（点击继续）", "点击继续", "点击跳过"],
+})) Object.assign(TEXTS[l], { touch_tomenu: tomenu, touch_pausehint: pausehint, touch_skip: skip });
 
 // iPhone: Nur ein abgefangenes touchstart verhindert Lupe, Markierung und Zoom beim Halten; die Pointer-Ereignisse kommen trotzdem an
 const noTouch = el => { for (const ev of ["touchstart", "touchmove", "touchend"]) el.addEventListener(ev, e => { if (e.cancelable) e.preventDefault(); }, { passive: false }); };
@@ -50,7 +55,7 @@ const padCover = [0, 0];
 function measureCover() {
   padCover[0] = padCover[1] = 0;
   const c = cv.getBoundingClientRect(), k = c.width / W;
-  if (!k) return;
+  if (!k || tall?.hud) return;
   const top = c.top + 72 * k, bottom = c.top + 140 * k; // Höhe der Tafel, siehe weaponBox
   for (const pad of [...solo, ...duo]) if (!pad.hidden) for (const b of pad.querySelectorAll("button")) {
     const r = b.getBoundingClientRect();

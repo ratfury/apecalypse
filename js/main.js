@@ -14,7 +14,7 @@ buildCity();
 const webgl = !!document.createElement("canvas").getContext("webgl");
 const game = new Phaser.Game({
   type: webgl ? Phaser.WEBGL : Phaser.CANVAS, // Phaser verlangt bei eigener Zeichenfläche eine feste Wahl
-  canvas: cv, width: W * RES, height: H * RES,
+  canvas: cv, width: W * VIEW, height: H * VIEW,
   scene: GameScene, banner: false,
   scale: { mode: Phaser.Scale.NONE },
   audio: { noAudio: true }, // Töne macht js/platform.js selbst

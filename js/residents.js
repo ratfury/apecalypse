@@ -376,17 +376,36 @@ function drawWalls(c) {
     }
   }
 }
-// Bewohner nur dort zeigen, wo das Haus noch steht
-// Die Stadt liegt für die Trefferprüfung im Arbeitsspeicher. Zum Zuschneiden dient eine Kopie
-// auf der Grafikkarte, die nur nach Schäden erneuert wird.
-const outline = document.createElement("canvas"); outline.width = CW * RES; outline.height = H * RES;
-function drawLife(changed = true) {
-  if (changed) { const o = outline.getContext("2d"); o.clearRect(0, 0, outline.width, outline.height); o.drawImage(city, 0, 0); buildSheen(); }
-  const c = life.getContext("2d");
-  c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = "source-over"; c.clearRect(0, 0, life.width, life.height);
-  c.setTransform(RES, 0, 0, RES, 0, 0);
-  for (const r of windows) if (r.n > 0) drawResidents(c, r);
-  drawWalls(c);
+// Drei Flächen in Anzeigefeinheit: outline = die Stadt, life = Bewohner (bewegt), front = Mauern und Glanz davor.
+// outline und front ändern sich nur bei Schäden und dann nur im getroffenen Ausschnitt.
+const likeLife = () => { const c = document.createElement("canvas"); c.width = life.width; c.height = life.height; return c; };
+const outline = likeLife(), front = likeLife();
+let cutRooms = new Set(); // Zimmer, bei denen ein Stück fehlt: Nur dort müssen die Bewohner zugeschnitten werden
+const ROOM_RIM = 8; // so weit ragen Bewohner höchstens aus dem Zimmer
+function drawFront() {
+  const o = outline.getContext("2d"), c = front.getContext("2d"), area = dirtyArea();
+  for (const q of [o, c]) { q.save(); q.setTransform(1, 0, 0, 1, 0, 0); q.beginPath(); q.rect(...area); q.clip(); q.clearRect(...area); }
+  o.setTransform(VIEW, 0, 0, VIEW, 0, 0); o.drawImage(city, 0, 0, CW, H);
+  buildSheen(area);
+  c.setTransform(VIEW, 0, 0, VIEW, 0, 0); drawWalls(c);
   c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(sheen, 0, 0);
   c.globalCompositeOperation = "destination-in"; c.drawImage(outline, 0, 0);
+  for (const q of [o, c]) q.restore();
+  cutRooms = new Set(windows.filter(r => {
+    const x0 = Math.max(0, r.x - r.w / 2 | 0), x1 = Math.min(CW, r.x + r.w / 2), y0 = Math.max(0, r.y - r.h / 2 | 0), y1 = Math.min(H, r.y + r.h / 2);
+    for (let j = y0; j < y1; j++) for (let i = x0; i < x1; i++) if (mask[j * CW + i] < 250) return true;
+    return false;
+  }));
+}
+function drawLife() {
+  const c = life.getContext("2d");
+  c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = "source-over"; c.clearRect(0, 0, life.width, life.height);
+  c.setTransform(VIEW, 0, 0, VIEW, 0, 0);
+  const seen = windows.filter(r => r.n > 0 && r.x - r.w / 2 < W + 20), cut = seen.filter(r => cutRooms.has(r));
+  for (const r of seen) drawResidents(c, r);
+  if (!cut.length) return;
+  c.save(); c.beginPath(); // ein gemeinsamer Ausschnitt, damit sich nichts doppelt abzieht
+  for (const r of cut) c.rect(r.x - r.w / 2 - ROOM_RIM, r.y - r.h / 2 - ROOM_RIM, r.w + 2 * ROOM_RIM, r.h + 2 * ROOM_RIM);
+  c.clip(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = "destination-in"; c.drawImage(outline, 0, 0);
+  c.restore();
 }

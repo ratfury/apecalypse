@@ -9,11 +9,11 @@ const scenery = { key: "", sky: null, far: null };
 function onCanvas(target, fn) {
   const keep = x, c = target.getContext("2d");
   c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = "source-over"; c.globalAlpha = 1; c.clearRect(0, 0, target.width, target.height);
-  c.setTransform(RES, 0, 0, RES, 0, 0); x = c;
+  const k = target.fine ?? RES; c.setTransform(k, 0, 0, k, 0, 0); x = c;
   try { fn(); } finally { x = keep; }
   return target;
 }
-const sheet = (w = W, h = H) => { const c = document.createElement("canvas"); c.width = w * RES; c.height = h * RES; return c; };
+const sheet = (w = W, h = H, fine = RES) => { const c = document.createElement("canvas"); c.width = w * fine; c.height = h * fine; c.fine = fine; return c; };
 
 // Plakatfarben: rauchiges Blaugrün oben, Glut am Horizont
 const AIR = {
@@ -251,7 +251,7 @@ function paintSpaceFar(id) {
 function drawSky() {
   const c = CITIES[curCity], key = c.id + phase;
   if (scenery.key !== key) {
-    scenery.key = key; scenery.sky ||= sheet(); scenery.far ||= sheet();
+    scenery.key = key; scenery.sky ||= sheet(W, H, VIEW); scenery.far ||= sheet(W, H, VIEW);
     onCanvas(scenery.sky, paintSky); onCanvas(scenery.far, () => c.space ? paintSpaceFar(c.id) : paintFar());
   }
   x.drawImage(scenery.sky, 0, 0, W, H);

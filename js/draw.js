@@ -444,8 +444,11 @@ const hidesApe = b => gorillas.some(o => !o.dead && o.x + 16 > b.x && o.x - 16 <
 // Die einzelnen Anzeigen. Im normalen Bild setzt drawHud sie zusammen, im Hochformat drawBoard (js/weite.js)
 function scorePlate(p, px, w) {
   plate(px, 6, w, 36, 12, p ? "200,92,40" : "84,132,170");
-  const s = mode === "cpu" || (mode === "ai" && p) ? names[p] + " (CPU)" : names[p];
-  text(s, p ? px + w - 10 : px + 12, 29, 13, "#fff", p ? "right" : "left");
+  let s = mode === "cpu" || (mode === "ai" && p) ? names[p] + " (CPU)" : names[p];
+  const room = w - 34 - 14 * String(score[p]).length, wide = (t, n) => { x.font = `700 ${n}px ${FONT}`; return x.measureText(t).width; }; // lange Namen sollen nicht in die Punkte laufen
+  let size = 13; while (size > 10 && wide(s, size) > room) size -= .5;
+  while (s.length > 2 && wide(s, size) > room) s = s.replace(/.…?$/u, "…");
+  text(s, p ? px + w - 10 : px + 12, 29, size, "#fff", p ? "right" : "left");
   text(String(score[p]), p ? px + 14 : px + w - 12, 33, 24, "#ffe45c", p ? "left" : "right");
 }
 function tollPill(p, wide) { // zivile Opfer unter dem Punktestand dessen, der sie verursacht hat

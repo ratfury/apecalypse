@@ -12,12 +12,13 @@ class GameScene extends Phaser.Scene {
       const tex = this.textures.addCanvas(key, source);
       return { tex, ctx: source.getContext("2d"), img: this.add.image(0, 0, key).setOrigin(0).setDepth(depth) };
     };
-    this.sky = layer("sky", canvas(W * RES, H * RES), 0);
-    this.cityLayer = layer("city", city, 1);
+    this.sky = layer("sky", canvas(W * VIEW, H * VIEW), 0);
+    this.cityLayer = layer("city", outline, 1);
     this.lifeLayer = layer("life", life, 2);
-    this.cityLayer.img.setTint(0xe0e2d6); this.lifeLayer.img.setTint(0xdcdfd4); // leicht ins Blaugrün gedämpft, passend zum Plakat
-    this.world = layer("world", canvas(W * RES, H * RES), 3);
-    this.hud = layer("hud", canvas(W * RES, H * RES), 5);
+    this.frontLayer = layer("front", front, 2);
+    this.cityLayer.img.setTint(0xe0e2d6); for (const l of [this.lifeLayer, this.frontLayer]) l.img.setTint(0xdcdfd4); // leicht ins Blaugrün gedämpft, passend zum Plakat
+    this.world = layer("world", canvas(W * VIEW, H * VIEW), 3);
+    this.hud = layer("hud", canvas(W * VIEW, H * VIEW), 5);
     this.makeShapes();
     this.pool = [];
     this.acc = 0; this.frameNo = 0;
@@ -42,8 +43,8 @@ class GameScene extends Phaser.Scene {
 
   paint(layer, fn) {
     x = layer.ctx;
-    x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, W * RES, H * RES);
-    x.setTransform(RES, 0, 0, RES, 0, 0);
+    x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, W * VIEW, H * VIEW);
+    x.setTransform(VIEW, 0, 0, VIEW, 0, 0);
     fn();
     layer.tex.refresh();
   }
@@ -52,15 +53,16 @@ class GameScene extends Phaser.Scene {
     const n = this.frameNo++, changed = cityDirty;
     // selten Bewegtes seltener hochladen
     const blast = fate?.kind === "reactor" && fate.t > -.1 && fate.t < 4.5; // die Explosion am Horizont soll nicht ruckeln
-    if (n % 4 === 3 || n === 0 || blast) this.paint(this.sky, drawSky); // sonst reicht es, damit das Sonnenbaby blinzeln kann
-    if (changed) { this.cityLayer.tex.refresh(); cityDirty = false; }
-    if (changed || n % 4 === 1) { drawLife(changed); this.lifeLayer.tex.refresh(); }
+    if (n % (VIEW < RES && !fate ? 8 : 4) === 3 || n === 0 || blast) this.paint(this.sky, drawSky); // sonst reicht es, damit das Sonnenbaby blinzeln kann
+    if (changed) { drawFront(); this.cityLayer.tex.refresh(); this.frontLayer.tex.refresh(); cityDirty = false; }
+    if (changed || n % 4 === 1) { drawLife(); this.lifeLayer.tex.refresh(); }
     this.paint(this.world, drawWorld);
-    if (changed || n % 4 === 2) this.paint(this.hud, drawHud);
+    const blank = state === "menu" || !!tall?.hud; // hochkant stehen die Anzeigen auf der Tafel (js/weite.js), dann bleibt diese Ebene leer
+    if (changed || n % 4 === 2) { if (!blank || !this.blank) this.paint(this.hud, drawHud); this.blank = blank; }
     renderWide(); // js/weite.js
     this.sprites();
-    const dx = shake ? rnd(-9, 9) * shake * RES : 0, dy = shake ? rnd(-9, 9) * shake * RES : 0;
-    for (const l of [this.cityLayer, this.lifeLayer, this.world]) l.img.setPosition(dx, dy);
+    const dx = shake ? rnd(-9, 9) * shake * VIEW : 0, dy = shake ? rnd(-9, 9) * shake * VIEW : 0;
+    for (const l of [this.cityLayer, this.lifeLayer, this.frontLayer, this.world]) l.img.setPosition(dx, dy);
     this.offset = [dx, dy];
   }
 
@@ -70,7 +72,7 @@ class GameScene extends Phaser.Scene {
     const add = (key, px, py, size, tint, alpha = 1, glow = false) => {
       const s = this.pool[used] ||= this.add.image(0, 0, key).setDepth(4);
       used++;
-      s.setTexture(key).setPosition(px * RES + ox, py * RES + oy).setDisplaySize(size * RES, size * RES).setTint(tint).setAlpha(alpha)
+      s.setTexture(key).setPosition(px * VIEW + ox, py * VIEW + oy).setDisplaySize(size * VIEW, size * VIEW).setTint(tint).setAlpha(alpha)
         .setBlendMode(glow ? Phaser.BlendModes.ADD : Phaser.BlendModes.NORMAL).setVisible(true);
     };
     if (state !== "menu") for (const p of parts) {

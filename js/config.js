@@ -4,10 +4,14 @@ const W = 960, H = 540, CW = 1320, STREET = 22, G = 260, DURATION = 120, COOLDOW
 const MIN_ANGLE = -45;
 const $ = id => document.getElementById(id);
 const cv = $("c");
-let x = null, cityDirty = true; // Zeichenziel der aktuellen Ebene
-const RES = 2;
+var x = null; // Zeichenziel der aktuellen Ebene. Muss var sein: Der Bot-Schutz auf Playgamas Seite legt selbst ein x an, mit let startet das Spiel dann nicht
+let cityDirty = true;
+const RES = 2; // Feinheit der Stadt im Speicher (Treffer, Löcher)
+// Feinheit der sichtbaren Ebenen. Safari braucht für jede ganze Fläche viel länger als Chrome, und Handys zeigen so viele Punkte gar nicht
+const PHONE = matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) < 600;
+const VIEW = PHONE ? 1.25 : /^Apple/.test(navigator.vendor) ? 1.5 : RES;
 const city = document.createElement("canvas"); city.width = CW * RES; city.height = H * RES;
-const life = document.createElement("canvas"); life.width = CW * RES; life.height = H * RES; // Bewohner
+const life = document.createElement("canvas"); life.width = (W + 12) * VIEW; life.height = H * VIEW; // Bewohner, etwas breiter als das Bild, weil es bei Treffern wackelt
 const cx = city.getContext("2d", { willReadFrequently: true });
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[Math.random() * a.length | 0];

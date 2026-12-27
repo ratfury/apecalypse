@@ -37,6 +37,7 @@ async function hostData(d) {
     if (shareOn) return; // läuft schon
     const guest = String(d.hello).slice(0, 16), own = await myName();
     names[0] = own || "Kong"; names[1] = guest || "Bruno";
+    if (names[0].toLowerCase() === names[1].toLowerCase()) names[1] = names[1].slice(0, 14) + " 2"; // sonst weiß niemand, wer gewonnen hat
     send({ names: [...names] });
     wire.full?.();
     $("lobby").hidden = true; netReset(); shareOn = true; newMatch();

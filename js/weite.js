@@ -154,11 +154,13 @@ function drawBoard() {
     // Wind: neben der Waffe, wenn dort Platz ist, sonst eine Zeile tiefer
     const boxes = mine.map(wideBox), a = Math.max(0, ...boxes.filter(b => b.x < 20).map(b => b.x + b.w)) + 8, b = Math.min(bw, ...boxes.filter(q => q.x >= 20).map(q => q.x)) - 8, side = b - a >= 118, w = side ? Math.min(156, b - a) : 156, wy = side ? 88 : 72 + (boxes[0]?.h ?? 0) + 6;
     windPlate(side ? (a + b) / 2 : m, wy, w);
+    tall.sky = Math.max(134, wy + 30); if (!msg) tall.room = false; // ab hier ist der Himmel frei
     if (attract && time % 1.6 < 1.1) { plate(m - 110, wy + 32, 220, 30, 15, "150,100,20"); text(tr("demo"), m, wy + 52, 13, "#fff6a8"); }
     if (msg) drawCard(m, Math.min(520, bw - 48), (cw, ch) => {
       if (tall.lean) return bottom / s - ch - 4; // ganz unten im Bild, auf den Häusern, nicht auf den Affen
       // im Himmel zwischen Tafel und Bild; ist dort zu wenig Platz, ragt sie ins Bild
-      const sign = document.getElementById("hunt"), low = (top - (sign && !sign.hidden ? 40 : 6)) / s, high = Math.max(134, wy + 30);
+      const sign = document.getElementById("hunt"), low = (top - (sign && !sign.hidden ? 40 : 6)) / s, note = lesson.n < 3 ? lesson.h / s : 0; // darüber steht im ersten Match der Hinweis aus js/lehre.js
+      let high = tall.sky; tall.room = low - high - note >= ch; if (tall.room) high += note;
       return low - high >= ch ? high + (low - high - ch) / 2 : Math.max(high, Math.min(high, low - ch));
     });
   });

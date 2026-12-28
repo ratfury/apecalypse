@@ -162,6 +162,13 @@ body:has(#menu:not([hidden])) #bar button,body:has(#lobby:not([hidden])) #bar bu
 #hunt.found{color:#1a0d04;background:var(--gold)} #hunt.found i{background:#1a0d04;animation:none}
 @keyframes hunt{50%{opacity:.2;transform:scale(.6)}}
 @media (max-aspect-ratio:1/1){#hunt{position:fixed;top:auto;left:50%;width:max-content;max-width:94vw;font-size:14px;transform:translate(-50%,-100%);margin-top:-14px}}
+/* Hinweise im ersten Match (js/lehre.js): unten im Bild, über der Windanzeige */
+#lehre{position:absolute;z-index:6;left:50%;bottom:11.5%;transform:translateX(-50%);width:max-content;max-width:62%;box-sizing:border-box;display:flex;gap:.7em;align-items:center;pointer-events:none;padding:.5em .9em;font:700 clamp(12px,1.35vw,18px)/1.2 var(--font);color:#eef4f2;background:#0a1416e6;box-shadow:inset 0 -2px 0 var(--ember)}
+#lehre[hidden]{display:none}
+#lehre b{flex:none;font:400 .95em/1 var(--title);color:var(--gold)}
+body.tafel #lehre{bottom:6px;max-width:94%;font-size:14px}
+body.tafel #lehre.sky{position:fixed;bottom:auto;max-width:94vw}
+@media (max-width:380px){body.tafel #lehre{font-size:13px;line-height:1.1;padding:.25em .7em}}
 /* Hochformat und Quadrat im Spiel: Himmel und Untergrund füllen die ganze Seite, siehe js/weite.js */
 #weite,#tafel{position:fixed;inset:0;width:100vw;height:100%;z-index:-1}
 #tafel{z-index:5;pointer-events:none}
